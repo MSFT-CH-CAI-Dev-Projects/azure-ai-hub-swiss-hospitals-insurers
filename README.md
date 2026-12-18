@@ -2,7 +2,7 @@
 
 <img src="docs/assets/readme-hero.jpg" alt="A modern Swiss hospital in an alpine valley beneath a network of glowing AI connections" width="100%">
 
-# 🇨🇭 Azure AI Demo Hub for Swiss Hospitals 🏥🤖
+# <img src="docs/assets/swiss-flag.svg" alt="Swiss flag" height="32"> Azure AI Demo Hub for Swiss Hospitals 🏥🤖
 
 **Hands-on demos that show Swiss hospital teams how Azure AI could support their everyday work.**
 
