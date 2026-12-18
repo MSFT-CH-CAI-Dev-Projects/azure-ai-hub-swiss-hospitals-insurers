@@ -26,6 +26,7 @@ Place new files according to this layout. If something doesn't fit, ask rather t
 - **Stack:** Not chosen yet. When the first app is added, record its build, run, and test commands here.
 - **Azure:** Infrastructure is Bicep deployed with `azd`. No Azure region is fixed yet. Take the location from parameters or environment, never hard-code it.
 - **Authentication:** Use `DefaultAzureCredential` (or the language equivalent) with managed identity in Azure and the developer's `az login` locally. Don't use API keys or connection strings.
+- **UI design:** Frontends must look deliberately designed, not generic. Use the `frontend-design` skill for any UI work.
 - **Languages:** Demos support German, French, Italian, and English. AI prompts and outputs must follow the language the user selects.
 - **Current APIs:** Azure AI and Foundry SDKs change quickly. Before writing or changing Azure SDK, Foundry, or Bicep code, check current usage with the Microsoft Learn MCP server or the Azure skills when they're available, rather than relying on memory.
 
