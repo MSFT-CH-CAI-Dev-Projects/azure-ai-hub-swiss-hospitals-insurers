@@ -4,9 +4,16 @@ applyTo: "src/frontends/**"
 
 # Demo frontends
 
-- **Design quality is a requirement.** The hub must look deliberately designed, inspired by premium product websites with a Swiss, Azure, and hospital character, not like a generic AI-generated UI. Before creating or restyling a page, screen, or component, use the `frontend-design` skill. Use only the shared design tokens and components; don't add one-off colors, font sizes, or spacing.
+- **Design quality is a requirement.** The hub must look deliberately designed, inspired by premium product websites with a Swiss, Azure, and healthcare character, not like a generic AI-generated UI. Before creating or restyling a page, screen, or component, use the `frontend-design` skill. Use only the shared design tokens and components; don't add one-off colors, font sizes, or spacing.
 - **Languages:** Every user-facing string must be available in German, French, Italian, and English. Keep strings in translation resources rather than in components, and let the presenter switch language at runtime. Use German as the default unless the use case spec says otherwise. Send the selected language to the backend so AI output matches it.
-- **Mark AI output clearly.** Label generated content as AI-generated, show the sources or inputs it is based on when available, and give the user an explicit step to review, edit, accept, or reject it. Never present AI output as a final clinical decision.
+- **Always show the perspective.** Every demo screen shows whether it is the hospital view or the insurer view.
+  - Use the perspective indicator from the `frontend-design` skill: a label, an icon, and the perspective accent color. Never rely on color alone.
+  - Place it in the header so it stays visible while scrolling and at every screen width.
+  - When the use case supports both perspectives, use the perspective switch instead of the indicator so the presenter can switch at runtime. Its selected segment is the indicator, so there is only one perspective control in the header. Switching changes the selected segment, content, and reviewer role together and keeps the open case and language.
+  - Translate the labels like any other string: DE "Spitalansicht" / "Versicherungsansicht", FR "Vue hôpital" / "Vue assureur", IT "Vista ospedale" / "Vista assicuratore", EN "Hospital view" / "Insurer view".
+  - Send the selected perspective to the backend with the language, so AI output matches the perspective shown.
+  - Shared pages, such as the hub landing page, label each use case with the perspectives it supports instead of showing a current view.
+- **Mark AI output clearly.** Label generated content as AI-generated, show the sources or inputs it is based on when available, and give the user an explicit step to review, edit, accept, or reject it. Name the role that reviews it in the current perspective, for example "Review by the clinical coder" or "Review by the medical examiner". Never present AI output as a final clinical, coding, or coverage decision.
 - **Show that data is synthetic.** Display a visible "Synthetic demo data" notice on every demo screen.
 - **Clinical clarity:** Use calm, uncluttered layouts with readable type, sufficient contrast, and status shown by more than color alone. Follow Swiss conventions for dates (`dd.mm.yyyy`), times (24-hour), and units. Target WCAG 2.2 AA.
 - When the Playwright MCP server is available, use it to check the UI in a browser after visible changes, including at least one non-default language.

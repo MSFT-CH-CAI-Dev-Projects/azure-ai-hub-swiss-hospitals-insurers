@@ -1,6 +1,6 @@
 ---
 name: change-request
-description: Draft, implement, and close change requests for the Swiss Hospitals Azure AI Demo Hub. Use when the user asks to change, extend, or fix the behavior of a demo or the hub, gives a feature list, or asks to implement or close an existing change request.
+description: Draft, implement, and close change requests for the Swiss Healthcare Azure AI Demo Hub. Use when the user asks to change, extend, or fix the behavior of a demo or the hub, gives a feature list, or asks to implement or close an existing change request.
 ---
 
 # Change request workflow

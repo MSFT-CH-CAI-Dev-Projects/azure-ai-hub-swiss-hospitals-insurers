@@ -119,6 +119,10 @@ Use `font-variant-numeric: tabular-nums` for every clinical value, time, table c
 | `--azure-text` | `#0067B8` | Text links and Azure-blue text | 5.8:1 |
 | `--azure-tint` | `#F3F8FD` | AI-output panel background | n/a |
 | `--swiss-red` | `#DA291C` | Hub signature mark and one accent moment per page; never for errors | 4.9:1 |
+| `--persp-hospital` | `#00695C` | Hospital perspective indicator and header rule only | 6.6:1 |
+| `--persp-hospital-tint` | `#EEF6F4` | Hospital perspective indicator background | n/a |
+| `--persp-insurer` | `#5C2D91` | Insurer perspective indicator and header rule only | 9.4:1 |
+| `--persp-insurer-tint` | `#F5F1FA` | Insurer perspective indicator background | n/a |
 | `--success` / `--warning` / `--danger` | Fluent semantic palette | Status, always with an icon or text | AA required |
 
 Neutrals are tinted slightly cool toward Azure, the way strong brands tint their neutrals toward their brand color. In dark sections, invert to `--surface-inverse` with `#F5F6F8` text and `rgba(255,255,255,.64)` secondary text.
@@ -191,3 +195,5 @@ A reveal moves at most 16–24 px and fades from 0 to 1 opacity. It runs once, w
 | AI-output panel | `--azure-tint` background, 3 px `--azure` left rule, `--radius-card`. Header shows "AI draft" (localized), model or source chips, and a timestamp. Footer has Accept, Edit, and Reject actions. |
 | Synthetic-data notice | Small, persistent pill in the nav or page footer: "Synthetic demo data" (localized) with an info icon. Calm, never alarming. |
 | Language switcher | Pill segmented control DE · FR · IT · EN, current language in semibold. |
+| Perspective indicator | Used when the use case has a single perspective. Pill in the header, left of the language switcher. It has a perspective tint background, a 16 px icon and a 14 px semibold label in the perspective accent: a hospital building for "Hospital view", a shield for "Insurer view" (both localized). A 3 px rule in the same accent runs along the header's bottom edge. At 390 px, keep the icon and a short label ("Spital" / "Versicherung"); never hide it. |
+| Perspective switch | Shown only when the use case supports both perspectives. Pill segmented control in the same header position, replacing the indicator; never show both. The selected segment uses the indicator styling (tint, icon, label, accent, and header rule), the other is neutral. At 390 px, both segments keep their icon and short label. Switching uses `--duration-base` and keeps scroll position, open case, and language. |

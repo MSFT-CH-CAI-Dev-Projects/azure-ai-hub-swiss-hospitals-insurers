@@ -6,5 +6,5 @@ Describe the current agreed scope in the spec. Link to technical docs and source
 
 No use cases have been added yet. Add a row when you create the first spec.
 
-| ID | Use case | Status |
-| --- | --- | --- |
+| ID | Use case | Perspectives | Status |
+| --- | --- | --- | --- |

@@ -2,7 +2,11 @@
 
 **Status:** Draft / Scoped / Implemented / Retired
 
-## Hospital workflow and value
+**Perspectives:** Hospital / Insurer / Hospital and insurer
+
+## Workflow and value
+
+If the use case supports both perspectives, repeat these bullets under a "Hospital" and an "Insurer" subheading.
 
 - **Audience and setting:** Who uses this and where does it fit in their work?
 - **Current workflow and problem:** What happens today, and where is the friction?
@@ -10,9 +14,9 @@
 
 ## Demo scope
 
-- **Scenario:** What synthetic input does the presenter use, and what steps do they show?
+- **Scenario:** What synthetic input does the presenter use, and what steps do they show? For both perspectives, describe what each side shows and how the presenter switches between them.
 - **AI contribution:** What does AI do? What output should the audience see?
-- **Human oversight and limitations:** What must a person verify or decide? What is out of scope?
+- **Human oversight and limitations:** Who must verify or decide in each perspective (for example, clinical coder or medical examiner)? What is out of scope?
 - **Demo acceptance criteria:** What observable behavior makes the demo ready to show?
 
 ## Implementation links

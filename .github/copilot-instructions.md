@@ -1,6 +1,6 @@
-# Copilot instructions for the Swiss Hospitals Azure AI Demo Hub
+# Copilot instructions for the Swiss Healthcare Azure AI Demo Hub
 
-This repository is a demo hub that shows Swiss hospital teams how Azure AI could support their daily work. The demos use synthetic data only and are not for clinical or production use. The root [README](../README.md) describes the layout and workflow. Follow the conventions below without being asked.
+This repository is a demo hub that shows teams at Swiss hospitals and Swiss health insurers how Azure AI could support their daily work. The demos use synthetic data only and are not for clinical or production use. The root [README](../README.md) describes the layout and workflow. Follow the conventions below without being asked.
 
 ## Where things belong
 
@@ -28,10 +28,11 @@ Place new files according to this layout. If something doesn't fit, ask rather t
 - **Authentication:** Use `DefaultAzureCredential` (or the language equivalent) with managed identity in Azure and the developer's `az login` locally. Don't use API keys or connection strings.
 - **UI design:** Frontends must look deliberately designed, not generic. Use the `frontend-design` skill for any UI work.
 - **Languages:** Demos support German, French, Italian, and English. AI prompts and outputs must follow the language the user selects.
+- **Perspectives:** Every use case shows the hospital perspective, the insurer perspective, or both, and its spec says which. Every demo screen must make the current perspective visible, and AI prompts and outputs must follow the selected perspective. Frontend rules are in `.github/instructions/frontend.instructions.md`.
 - **Current APIs:** Azure AI and Foundry SDKs change quickly. Before writing or changing Azure SDK, Foundry, or Bicep code, check current usage with the Microsoft Learn MCP server or the Azure skills when they're available, rather than relying on memory.
 
 ## Non-negotiable rules
 
-- Never add real patient, staff, or hospital data, even if de-identified, and never copy content from production systems. Fabricate all data. This keeps the demos clear of personal data under the Swiss Federal Act on Data Protection (nDSG/revFADP).
+- Never add real patient, insured-person, staff, hospital, or insurer data, even if de-identified, and never copy content from production systems. Fabricate all data. This keeps the demos clear of personal data under the Swiss Federal Act on Data Protection (nDSG/revFADP).
 - Never commit credentials, keys, or connection strings. Use managed identity or Key Vault references in code and infrastructure.
-- Demos must present AI output as decision support that a qualified person reviews, not as an autonomous clinical decision.
+- Demos must present AI output as decision support that a qualified person reviews, not as an autonomous clinical, coding, or coverage decision.

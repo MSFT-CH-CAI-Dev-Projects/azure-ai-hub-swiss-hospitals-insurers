@@ -2,9 +2,9 @@
 
 <img src="docs/assets/readme-hero.jpg" alt="A modern Swiss hospital in an alpine valley beneath a network of glowing AI connections" width="100%">
 
-# <img src="docs/assets/swiss-flag.svg" alt="Swiss flag" height="32"> Azure AI Demo Hub for Swiss Hospitals 🏥🤖
+# <img src="docs/assets/swiss-flag.svg" alt="Swiss flag" height="32"> Azure AI Demo Hub for Swiss Healthcare 🏥🛡️🤖
 
-**Hands-on demos that show Swiss hospital teams how Azure AI could support their everyday work.**
+**Hands-on demos that show Swiss hospital and health insurer teams how Azure AI could support their everyday work.**
 
 ![Azure AI](https://img.shields.io/badge/Azure%20AI-Foundry-0078D4?logo=microsoftazure&logoColor=white)
 ![Languages](https://img.shields.io/badge/languages-DE%20%7C%20FR%20%7C%20IT%20%7C%20EN-DA291C)
@@ -17,6 +17,8 @@
 
 > [!IMPORTANT]
 > All demos use **synthetic data only** and are **not intended for clinical or production use**. AI output is decision support that a qualified person reviews.
+
+Demos show the **hospital** perspective, the **insurer** perspective, or both. Every demo screen shows which perspective is active.
 
 ## 🗂️ Repository layout
 

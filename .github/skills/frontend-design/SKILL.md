@@ -1,11 +1,11 @@
 ---
 name: frontend-design
-description: Design and build distinctive, polished UI for the Swiss Hospitals Azure AI Demo Hub instead of generic AI-generated layouts. Use when creating, redesigning, restyling, or reviewing any page, screen, component, layout, design token, or visual asset in src/frontends/.
+description: Design and build distinctive, polished UI for the Swiss Healthcare Azure AI Demo Hub instead of generic AI-generated layouts. Use when creating, redesigning, restyling, or reviewing any page, screen, component, layout, design token, or visual asset in src/frontends/.
 ---
 
 # Frontend design
 
-The hub must feel deliberately designed. Aim for the calm precision of the best premium product websites, with a Swiss, Microsoft Azure, and hospital character. Generic AI-generated UI undermines the message that AI can be used with care, so treat visual quality as a requirement, not a polish step.
+The hub must feel deliberately designed. Aim for the calm precision of the best premium product websites, with a Swiss, Microsoft Azure, and healthcare character. Generic AI-generated UI undermines the message that AI can be used with care, so treat visual quality as a requirement, not a polish step.
 
 This skill explains how to get that result. [reference.md](./reference.md) holds the measured design patterns and the starter tokens (type scale, colors, spacing, radii, shadows, motion, component specs). Read both before building the design foundation or a new kind of screen.
 
@@ -37,6 +37,7 @@ Well-designed sites differ in style but share a handful of mechanics. Apply each
    - Azure blue means "you can act here."
    - Swiss red is the signature: the hub mark plus at most one accent moment per page, such as an eyebrow or a key number.
    - Semantic colors are reserved for status.
+   - Perspective accents (`--persp-hospital`, `--persp-insurer`) only mark which perspective is shown. Use them in the perspective indicator and its header rule, never for actions or status.
    - Neutrals are slightly tinted, never pure `#000`/`#808080`.
 6. **Show the real thing.**
    - The strongest pages show the product itself: the actual app as the hero, or the product shown large and cropped.
@@ -90,6 +91,9 @@ A typical use case intro page is: hero statement, statement paragraph, steps, a 
 - **States.** Design empty, loading, streaming, error, and reviewed states for every AI interaction.
   - Streaming text appears progressively, with skeleton lines before the first token.
   - Keep layout shifts to a minimum.
+- **Perspective.** Every screen shows the current perspective in the header with one control from [reference.md](./reference.md#component-specs). Use the perspective indicator when the use case has a single perspective. When it supports both, use the perspective switch instead: its selected segment is styled as the indicator. Never show both controls.
+  - Switching keeps the layout, open case, and language. It changes only the content, the reviewer role, and the accent.
+  - When a case has both sides (for example, the hospital's cost approval request and the insurer's review of it), show the side that isn't selected only as a clearly labelled reference, never mixed into the current view.
 - **AI output.** Always use the AI-output panel from [reference.md](./reference.md#component-specs): tinted surface, label, sources, and Accept, Edit, and Reject actions. It must look reviewable and provisional, never final.
 - **Keyboard and focus.** A visible 2 px `--azure` focus ring with a 2 px offset, a logical tab order, and Esc to close panels.
 
@@ -141,6 +145,7 @@ Most of the effort goes into the foundation once. Each new screen should then co
 - [ ] Showcase pages are composed from the recipes, and workspace screens follow the workspace recipe.
 - [ ] Nothing from the "Avoid the generic AI look" list is present.
 - [ ] The layout works at 390 px and 1440 px, display type scales down to about 55–60 % on mobile, and German labels fit.
-- [ ] AI output uses the AI-output panel with review actions, and the synthetic-data notice is visible.
+- [ ] AI output uses the AI-output panel with review actions and names the reviewing role, and the synthetic-data notice is visible.
+- [ ] Every demo screen shows the current perspective (label, icon, and accent) at 390 px and 1440 px, using the indicator for one perspective or the switch for two, never both. Where both perspectives exist, the switch works and the selected segment, content, and reviewer role change together.
 - [ ] Contrast meets WCAG 2.2 AA, focus states are visible, and motion respects `prefers-reduced-motion`.
-- [ ] Imagery is original or generated for this hub, with no real patients, staff, hospitals, or third-party brand assets.
+- [ ] Imagery is original or generated for this hub, with no real patients, staff, hospitals, insurers, or third-party brand assets.
