@@ -1,0 +1,32 @@
+---
+name: change-request
+description: Draft, implement, and close change requests for the Swiss Hospitals Azure AI Demo Hub. Use when the user asks to change, extend, or fix the behavior of a demo or the hub, gives a feature list, or asks to implement or close an existing change request.
+---
+
+# Change request workflow
+
+## Decide whether a request is needed
+
+- Wording fixes and clarifications that don't change behavior: edit the spec directly and skip the request.
+- Behavior changes, new features, and anything that needs implementation or acceptance testing: continue below.
+- A feature list with several independent changes: create one request per independently deliverable change, and tell the user how you split them.
+
+## Draft the request
+
+1. Identify the target from `use-cases/README.md`: a `uc-NNN` spec, `hub`, or `new` for a new use case. Read the target spec.
+2. Copy `changes/_template.md` to `changes/cr-NNN-<target>-short-title.md` using the next free `cr-NNN` number.
+3. Fill in Why, Requested change (including what must stay unchanged and what is out of scope), and concrete acceptance criteria that can be checked against synthetic inputs.
+4. Leave the status as Proposed and ask the user to confirm the scope. Set it to Accepted once they agree.
+
+## Implement the request
+
+1. Set the status to In progress.
+2. Make the code, infrastructure, and synthetic data changes needed. Stay within the requested scope.
+3. Verify each acceptance criterion and tick it off. If one can't be met, stop and discuss it with the user rather than quietly changing the criterion.
+
+## Close the request
+
+1. Update the target spec so it describes the new current behavior, and update the catalog row if the title or status changed.
+2. Update affected docs and diagrams in `docs/`.
+3. Fill in the Outcome section with links to the updated spec, the implementation or pull request, and how it was verified. Set the status to Implemented.
+4. If the request is declined or abandoned, set the status to Closed and record why in Outcome.
