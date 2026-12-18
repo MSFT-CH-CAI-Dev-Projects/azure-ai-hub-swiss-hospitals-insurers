@@ -23,4 +23,17 @@ The document also describes how ideas 1, 2, and 3 could be chained into one bill
 
 ## Next steps
 
-Each of the eight ideas will get its own spec in [use-cases/](../../use-cases/README.md) that links back to this folder. Specs cover every perspective the idea describes, hospital, insurer, or both. The numbers in this table are for the workshop only. The `uc-NNN` IDs are assigned when the specs are created.
+Each idea now has a Draft spec in [use-cases/](../../use-cases/README.md):
+
+| # | Spec |
+| --- | --- |
+| 1 | [UC-001: Individual-medicine cost approval](../../use-cases/uc-001-cost-approval.md) |
+| 2 | [UC-002: Clinical coding audit](../../use-cases/uc-002-clinical-coding-audit.md) |
+| 3 | [UC-003: Outpatient invoice and tariff check](../../use-cases/uc-003-invoice-tariff-check.md) |
+| 4 | [UC-004: Document and claim intake](../../use-cases/uc-004-document-claim-intake.md) |
+| 5 | [UC-005: Bed and theatre forecast with fair shift replanning](../../use-cases/uc-005-capacity-forecast-shift-replanning.md) |
+| 6 | [UC-006: Swiss German voice and triage agent](../../use-cases/uc-006-voice-triage-agent.md) |
+| 7 | [UC-007: Registry extraction, de-identification, and case risk flags](../../use-cases/uc-007-registry-deidentification-case-risk.md) |
+| 8 | [UC-008: Long case-file and hospital policy agent](../../use-cases/uc-008-case-file-policy-agent.md) |
+
+The specs narrow some ideas from the source document so that AI output stays decision support that a person reviews. For example, idea 1 covers only individual-medicine reimbursement, idea 4 has no automatic payouts or rejections, and idea 7 flags cases with explained indicators instead of a probability score. Each spec lists the assumptions that still need validation with hospital and insurer users before it moves to Scoped.
