@@ -5,9 +5,9 @@ description: Design and build distinctive, polished UI for the Swiss Hospitals A
 
 # Frontend design
 
-The hub must feel deliberately designed. Aim for the calm precision of the best product sites (Apple, Tesla, Microsoft Surface, Stripe, Linear), with a Swiss, Microsoft Azure, and hospital character. Generic AI-generated UI undermines the message that AI can be used with care, so treat visual quality as a requirement, not a polish step.
+The hub must feel deliberately designed. Aim for the calm precision of the best premium product websites, with a Swiss, Microsoft Azure, and hospital character. Generic AI-generated UI undermines the message that AI can be used with care, so treat visual quality as a requirement, not a polish step.
 
-This skill explains how to get that result. [reference.md](./reference.md) holds the measured observations from those sites and the starter tokens (type scale, colors, spacing, radii, shadows, motion, component specs). Read both before building the design foundation or a new kind of screen.
+This skill explains how to get that result. [reference.md](./reference.md) holds the measured design patterns and the starter tokens (type scale, colors, spacing, radii, shadows, motion, component specs). Read both before building the design foundation or a new kind of screen.
 
 ## The principles, and how to apply them
 
@@ -39,7 +39,7 @@ Well-designed sites differ in style but share a handful of mechanics. Apply each
    - Semantic colors are reserved for status.
    - Neutrals are slightly tinted, never pure `#000`/`#808080`.
 6. **Show the real thing.**
-   - The strongest pages show the product itself. Linear's hero is its actual app, and Apple shows the device large and cropped.
+   - The strongest pages show the product itself: the actual app as the hero, or the product shown large and cropped.
    - For our demos, show the real demo screen with synthetic data, framed and large, rather than abstract illustrations.
    - Atmospheric imagery follows the hub's visual language in `docs/assets/readme-hero.jpg`: bright Swiss alpine light, modern hospital architecture, subtle network motifs.
 7. **Motion explains, then gets out of the way.**
@@ -56,7 +56,7 @@ Well-designed sites differ in style but share a handful of mechanics. Apply each
 
 | | **Showcase** (hub landing, use case intro pages) | **Workspace** (the demo tool itself) |
 | --- | --- | --- |
-| Reference feel | Apple product pages, Tesla, Microsoft Surface | Linear, Fluent 2, the Microsoft 365 apps |
+| Reference feel | Premium product storytelling pages | Focused productivity apps, Fluent 2, the Microsoft 365 apps |
 | Type | Showcase scale: 44–80 px display, 17 px body | Workspace scale: 20 px titles, 14 px body, 13 px meta |
 | Density | One idea per viewport, lots of space | Information-dense but calm, aligned on a tight grid |
 | Shape | Pill CTAs, 28 px tiles | 8 px controls, 16 px panels, 1 px hairlines |
@@ -74,7 +74,7 @@ Compose showcase pages from these patterns instead of inventing a new layout eac
 - **Eyebrow and headline.** A small semibold eyebrow (the use case or department) directly above a large headline, left-aligned, with the action aligned to the right on the same baseline.
 - **Statement paragraph.** One centered 24–32 px paragraph of two to four lines in generous white space. Use it once per page to explain the "why".
 - **Tile rail.** Large `--radius-tile` cards with soft tinted backgrounds, each with a short headline top-left and media bleeding off the bottom edge. Let the last card cut off at the viewport edge to signal horizontal scrolling.
-- **Stats row.** Three or four big numbers with small labels (Tesla, MacBook spec pages). Only use figures stated in the use case spec, and label them as illustrative when they aren't measured.
+- **Stats row.** Three or four big numbers with small labels, as on product spec pages. Only use figures stated in the use case spec, and label them as illustrative when they aren't measured.
 - **Full-bleed moment.** One edge-to-edge image or dark section with text placed in the image's empty area. Use at most one per page.
 - **Steps.** A numbered three-step flow (input, AI draft, human review) with short labels. It makes "a qualified person reviews" visible as part of the story.
 
@@ -109,7 +109,7 @@ Don't produce these unless a spec explicitly asks for them:
 
 ## Fonts
 
-Use Microsoft fonts on every device, never Apple's, Google's, or other vendors' fonts:
+Use Microsoft fonts on every device, never other vendors' fonts:
 
 - **Font stack:** `"Segoe UI Variable Text", "Segoe UI", "Selawik", sans-serif`, with the Display optical size for headlines. Bundle Microsoft's open-source [Selawik](https://github.com/microsoft/Selawik) (SIL Open Font License) as the web font.
 - **Licensing:** Don't serve Segoe UI as a web font. Its license only covers use on Windows.

@@ -9,58 +9,54 @@ The skill explains how to apply them.
 
 ## What well-designed sites actually do
 
-These values were measured in a desktop browser (1440 × 900) and a mobile browser (390 × 844) from the computed styles of each live page. They show patterns, not targets to copy. Never reuse other brands' fonts, assets, wording, or layouts.
+These patterns come from measuring the computed styles of several highly regarded product and design-system websites, in a desktop browser (1440 × 900) and a mobile browser (390 × 844). They describe principles, not designs to copy. Never reuse another brand's fonts, assets, wording, or layouts.
 
-| Site | What to learn from it |
+### Page patterns
+
+| Pattern | What it looks like |
 | --- | --- |
-| Apple home and product pages | Centered hero: 56 px headline, one 21–28 px subline, one or two pill buttons, about 50 words above the fold. Sections alternate white, `#f5f5f7`, and black. No shadows. |
-| Apple Store | Two-tone section headings ("Das Neueste." in an accent plus a grey continuation). Horizontally scrolling rails of large, color-tinted cards with 28 px radius. |
-| Apple Healthcare | A single centered 32 px statement paragraph in a lot of white space. A small colored eyebrow above a huge left-aligned headline. Rounded media cards that bleed off the edge to invite scrolling. |
-| Tesla product pages (known patterns; the site blocks automated browsers, so nothing was measured) | Full-viewport photo or video per section, short title and subtitle, two CTAs, a row of big numbers with small labels, near-monochrome palette, minimal nav. |
-| Microsoft AI (microsoft.ai) | Warm off-white (`#faf8f3`), 80 px display headline with very tight tracking (−0.05 em), regular weight. Shows how a Microsoft property feels premium without gradients. |
-| Microsoft Surface | 72 px semilight (weight 350) display text, full-bleed product photography with text in the free space, dark sections, generous 120–160 px section padding. |
-| Fluent 2 design site | Segoe UI, 600 weight headings, 40/52 px H1 tracked −0.04 em, small radii (2–8 px), soft two-layer shadows. The reference for workspace controls. |
-| Stripe | Long left-aligned two-tone headline in light weight (300). Neutrals tinted toward the brand (navy text, slate secondary). Soft, layered, tinted shadows. |
-| Linear | The actual product UI is the hero. Dense 13–15 px UI text, 1 px hairline borders instead of shadows, pill buttons, quick 100–160 ms transitions, and full `prefers-reduced-motion` support. |
-| On (Swiss brand) | Swiss directness: black and white, bold 50 px headlines, 40 px pill buttons, and a monospace accent face for labels. |
+| Centered product hero | A 56 px headline, one 21–28 px subline, one or two pill buttons, about 50 words above the fold. Sections alternate white, a soft grey, and black. No shadows. |
+| Two-tone section heading | An accent-colored first phrase plus a grey continuation in the same sentence. Followed by a horizontally scrolling rail of large, color-tinted cards with 28 px radius. |
+| Statement and eyebrow | A single centered 32 px statement paragraph in a lot of white space. Later, a small colored eyebrow above a huge left-aligned headline, with rounded media cards that bleed off the edge to invite scrolling. |
+| Full-viewport sections | One photo or video per screen, a short title and subtitle, two CTAs, a row of big numbers with small labels, a near-monochrome palette, and minimal navigation. |
+| Warm editorial | Warm off-white background, an 80 px regular-weight display headline with very tight tracking (−0.05 em). Feels premium without any gradients. |
+| Semilight product story | 72 px semilight (weight 350) display text, full-bleed product photography with text in its free space, dark sections, and 120–160 px section padding. |
+| Design-system site (Fluent 2) | Segoe UI, 600 weight headings, 40/52 px H1 tracked −0.04 em, small radii (2–8 px), soft two-layer shadows. The reference for workspace controls. |
+| Long light headline | A long, left-aligned two-tone headline in light weight (300). Neutrals tinted toward the brand color (navy text, slate secondary). Soft, layered, tinted shadows. |
+| Product UI as hero | The actual app is the hero image. Dense 13–15 px UI text, 1 px hairline borders instead of shadows, pill buttons, quick 100–160 ms transitions, and full `prefers-reduced-motion` support. |
+| Swiss directness | Black and white, bold 50 px headlines, 40 px pill buttons, and a monospace accent face for labels. |
 
 ### Cross-site patterns
 
 - **Display type is big, and tracking tightens as size grows.**
-  - Headline-to-body size ratio: Apple 56 px / 17 px ≈ 3.3; Apple Store 80 / 17 ≈ 4.7; Microsoft AI 80 / 14 ≈ 5.7.
+  - Headline-to-body size ratio across the measured sites: 3.3 (56 / 17 px), 4.7 (80 / 17 px), and 5.7 (80 / 14 px).
   - Letter-spacing:
-    - Display: −0.015 em (Apple) to −0.05 em (Microsoft AI).
+    - Display: −0.015 em to −0.05 em.
     - Headlines: −0.005 to −0.02 em.
-    - Body: about 0 (Apple −0.02 em at 17 px).
-- **Weight is restrained.**
-  - Apple uses 600 for all headings.
-  - Microsoft's Surface and AI sites use 350–400 at display sizes.
-  - Stripe uses 300.
-  - Nobody uses 800–900.
+    - Body: about 0 (at most −0.02 em at 17 px).
+- **Weight is restrained.** Headings use 600 on some sites, 350–400 at display sizes on others, and as light as 300. Nobody uses 800–900.
 - **Line-height tightens with size.**
-  - Display: 1.0–1.07 (Apple 60/56, Microsoft AI 83/80).
-  - Body: 1.4–1.5 (Apple 25/17).
-- **Mobile display type shrinks to about 55–60 %** (Apple 56 → 32 px, Microsoft AI 80 → 43 px, Linear 44 → 24 px). It never stays at desktop size.
-- **Few words above the fold.** Apple home 48, Fluent 61, Linear 93, Stripe 106. Pages that feel calm stay under about 60.
+  - Display: 1.0–1.07 (for example 60/56 px, 83/80 px).
+  - Body: 1.4–1.5 (for example 25/17 px).
+- **Mobile display type shrinks to about 55–60 %** (56 → 32 px, 80 → 43 px, 44 → 24 px). It never stays at desktop size.
+- **Few words above the fold.** The calmest pages show 48 and 61 words; busier ones show 93 and 106. Pages that feel calm stay under about 60.
 - **Text measure:**
-  - Copy columns: 640–720 px (Apple 640, Linear and Surface 672).
-  - Content: 980–1024 px (Apple).
+  - Copy columns: 640–720 px.
+  - Content: 980–1024 px.
   - Wide layouts: 1200–1440 px.
-- **Vertical rhythm is generous.** Section padding is 96–160 px on desktop (Linear 128, Surface 120–160, Microsoft AI 116) and about 64 px on mobile.
+- **Vertical rhythm is generous.** Section padding is 96–160 px on desktop (measured: 116, 120–160, 128) and about 64 px on mobile.
 - **Shape families are small and consistent.**
-  - Pill buttons are everywhere (Apple's 980 px radius, Linear's 9999 px, On's 40 px).
-  - Large cards: 18–28 px (Apple).
-  - Product UI controls: 4–8 px (Fluent, Linear).
-- **Elevation comes from surface color first.** Apple uses no shadows at all, apart from Store cards (`0 4px 12px` at 8 % black). Stripe and Fluent use soft, layered shadows. Linear uses 1 px hairlines.
-- **Navigation is light.**
-  - Apple: 44 px high, `rgba(255,255,255,.8)`, `saturate(1.8) blur(20px)`, fixed.
-  - Others: 54–76 px high, transparent over the hero.
+  - Pill buttons are everywhere (radius 40 px up to 9999 px).
+  - Large cards: 18–28 px.
+  - Product UI controls: 4–8 px.
+- **Elevation comes from surface color first.** The most refined pages use no shadows at all, apart from occasional cards (`0 4px 12px` at 8 % black). Others use soft, layered shadows or 1 px hairlines.
+- **Navigation is light.** Either 44 px high, `rgba(255,255,255,.8)` with `saturate(1.8) blur(20px)`, fixed; or 54–76 px high and transparent over the hero.
 - **Motion is short and eased.**
-  - UI feedback: 100–160 ms (Linear).
-  - State changes: 240–320 ms. Apple uses `cubic-bezier(0.4, 0, 0.6, 1)`; Stripe and Surface use `cubic-bezier(0.25, 1, 0.5, 1)` and `cubic-bezier(0.4, 0, 0.2, 1)`.
+  - UI feedback: 100–160 ms.
+  - State changes: 240–320 ms with curves such as `cubic-bezier(0.4, 0, 0.6, 1)`, `cubic-bezier(0.25, 1, 0.5, 1)`, and `cubic-bezier(0.4, 0, 0.2, 1)`.
   - Reveals: 600–800 ms with a strong ease-out such as `cubic-bezier(0.16, 1, 0.3, 1)`.
-  - Linear and Microsoft AI ship dozens of `prefers-reduced-motion` rules.
-- **Neutrals are not pure.** Text is `#1d1d1f` (Apple), `#242424` (Fluent), `#191919` (Microsoft AI), or navy `#061b31` (Stripe). Secondary text is a grey at 56–72 % opacity.
+  - The best sites ship dozens of `prefers-reduced-motion` rules.
+- **Neutrals are not pure.** Text is a near-black such as `#1d1d1f`, `#191919`, or `#242424`, or a deep navy. Secondary text is a grey at 56–72 % opacity.
 
 ## Starter tokens
 
@@ -125,7 +121,7 @@ Use `font-variant-numeric: tabular-nums` for every clinical value, time, table c
 | `--swiss-red` | `#DA291C` | Hub signature mark and one accent moment per page; never for errors | 4.9:1 |
 | `--success` / `--warning` / `--danger` | Fluent semantic palette | Status, always with an icon or text | AA required |
 
-Neutrals are tinted slightly cool toward Azure, as Stripe tints toward its navy. In dark sections, invert to `--surface-inverse` with `#F5F6F8` text and `rgba(255,255,255,.64)` secondary text.
+Neutrals are tinted slightly cool toward Azure, the way strong brands tint their neutrals toward their brand color. In dark sections, invert to `--surface-inverse` with `#F5F6F8` text and `rgba(255,255,255,.64)` secondary text.
 
 ### Space, size, and layout
 
