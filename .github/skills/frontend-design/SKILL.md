@@ -5,74 +5,142 @@ description: Design and build distinctive, polished UI for the Swiss Hospitals A
 
 # Frontend design
 
-The hub must feel deliberately designed: the calm precision of Apple and Tesla product pages, with a Swiss, Microsoft Azure, and hospital character. Generic AI-generated UI undermines the message that AI can be used with care, so treat visual quality as a requirement, not a polish step.
+The hub must feel deliberately designed. Aim for the calm precision of the best product sites (Apple, Tesla, Microsoft Surface, Stripe, Linear), with a Swiss, Microsoft Azure, and hospital character. Generic AI-generated UI undermines the message that AI can be used with care, so treat visual quality as a requirement, not a polish step.
 
-## Design direction
+This skill explains how to get that result. [reference.md](./reference.md) holds the measured observations from those sites and the starter tokens (type scale, colors, spacing, radii, shadows, motion, component specs). Read both before building the design foundation or a new kind of screen.
 
-Borrow principles from Apple and Tesla, never their assets, fonts, wording, or layouts one-to-one.
+## The principles, and how to apply them
 
-- **One idea per view.** Each section or screen has one clear message and one primary action. Remove anything that doesn't support it.
-- **Type does the work.** Large, tightly set headlines, short sentences, and strong size contrast between headline and body. Hierarchy comes from size, weight, and space before color, borders, or boxes.
-- **Generous whitespace.** Wide margins, large vertical rhythm between sections, and content aligned to a consistent grid.
-- **Imagery carries emotion.** Full-bleed or large, high-quality imagery with minimal text overlay. Match the hub's visual style in `docs/assets/readme-hero.jpg`: bright, calm, Swiss alpine light, modern hospital architecture, subtle AI network motifs.
-- **Restraint with color.** A mostly neutral interface with one purposeful accent per role.
-- **Quiet, meaningful motion.** Short, eased transitions that explain change (reveal, expand, progress). No decorative animation loops.
-- **Swiss character.** Precise grid, clear typography, factual tone, and attention to detail. Use the Swiss red sparingly, as a signature, not a theme.
+Well-designed sites differ in style but share a handful of mechanics. Apply each one deliberately.
+
+1. **Type is the main visual element.** Premium pages rely on large, tightly set headlines rather than decoration.
+   - Make the display size 3.5–5× the body size. A shy 32 px headline over 16 px body text looks generic; 56–80 px over 17 px looks intentional.
+   - Tighten tracking as size grows: about −0.02 em for display text, about −0.012 em for headlines, and 0 for body text.
+   - Tighten line-height as size grows: 1.05 for display, 1.47 for body.
+   - Use regular to semibold weights (400–600). Never use 800–900, and never use bold body text for emphasis.
+   - Limit each view to four font sizes at most.
+2. **One idea per view, said in few words.**
+   - Each showcase section makes one statement: a headline of 2–8 words, one supporting sentence, and one or two actions.
+   - Keep showcase heroes under about 60 words above the fold. Calm sites measured 48–61 words; busy ones measured over 100.
+   - Copy is specific and factual, taken from the use case spec ("Discharge letter draft in 40 seconds, reviewed by the attending physician"). Avoid slogans.
+3. **Space is the layout tool.** Hierarchy comes from space before borders, boxes, or color.
+   - Use `--section-pad` (64–144 px) between showcase sections.
+   - Keep copy columns at 680 px at most.
+   - Leave visible empty space around the single most important element.
+   - Group by proximity: related items 8–16 px apart, unrelated groups 48 px or more apart.
+4. **Surfaces, not shadows, create structure.**
+   - Alternate section backgrounds (white, `--surface-soft`, and an occasional dark `--surface-inverse` section) to pace the scroll.
+   - Cards sit on a contrasting surface or a 1 px hairline.
+   - Reserve shadows for elements that genuinely float, such as menus, popovers, and dialogs.
+5. **Restraint with color, with each color doing one job.**
+   - The interface is 90 % neutral.
+   - Azure blue means "you can act here."
+   - Swiss red is the signature: the hub mark plus at most one accent moment per page, such as an eyebrow or a key number.
+   - Semantic colors are reserved for status.
+   - Neutrals are slightly tinted, never pure `#000`/`#808080`.
+6. **Show the real thing.**
+   - The strongest pages show the product itself. Linear's hero is its actual app, and Apple shows the device large and cropped.
+   - For our demos, show the real demo screen with synthetic data, framed and large, rather than abstract illustrations.
+   - Atmospheric imagery follows the hub's visual language in `docs/assets/readme-hero.jpg`: bright Swiss alpine light, modern hospital architecture, subtle network motifs.
+7. **Motion explains, then gets out of the way.**
+   - Use 120 ms for feedback, 240 ms for state changes, and 600 ms with a strong ease-out for one-time reveals of 16–24 px.
+   - Nothing loops, bounces, or parallaxes.
+   - Everything collapses under `prefers-reduced-motion`.
+8. **Swiss precision in the details.**
+   - Align everything to one grid and the 4/8 px spacing scale.
+   - Use tabular numerals for values.
+   - Use correct Swiss formats: `dd.mm.yyyy`, 24-hour times, `CHF 1'200.–`, and the Swiss German "ss" instead of "ß".
+   - Use sentence-case headings and real typographic quotes. Make sure German labels fit.
 
 ## Two kinds of surfaces
 
-Apply the direction differently depending on the surface:
-
-| Surface | Examples | Style |
+| | **Showcase** (hub landing, use case intro pages) | **Workspace** (the demo tool itself) |
 | --- | --- | --- |
-| **Showcase** | Hub landing page, use case overview and intro pages | Apple/Tesla-style storytelling: large hero, scroll-paced sections, big statements of value, few words per screen. |
-| **Workspace** | The demo tool a clinician or administrator interacts with | Calm, focused, and denser. Crafted details (spacing, alignment, states, transitions) matter more than large imagery. Never sacrifice readability of clinical information for visual effect. |
+| Reference feel | Apple product pages, Tesla, Microsoft Surface | Linear, Fluent 2, the Microsoft 365 apps |
+| Type | Showcase scale: 44–80 px display, 17 px body | Workspace scale: 20 px titles, 14 px body, 13 px meta |
+| Density | One idea per viewport, lots of space | Information-dense but calm, aligned on a tight grid |
+| Shape | Pill CTAs, 28 px tiles | 8 px controls, 16 px panels, 1 px hairlines |
+| Imagery | Large, full-bleed or cropped | Only the content itself; no decorative images |
+| Motion | One-time reveals on scroll | Fast feedback and panel transitions only |
 
-## Design foundation
+Never sacrifice the readability of clinical information for visual effect.
 
-Build the foundation once, before the first screen, and reuse it everywhere. Implement tokens as CSS custom properties (or the chosen framework's theme equivalent) and record the decisions in `docs/design-system.md`.
+## Showcase page recipes
 
-- **Typography:** Use Microsoft fonts on every device, never Apple's, Google's, or other vendors' system fonts. Use Segoe UI where Windows provides it, and bundle Microsoft's open-source [Selawik](https://github.com/microsoft/Selawik) (SIL Open Font License) as the web font everywhere else: `"Segoe UI Variable Text", "Segoe UI", "Selawik", sans-serif`. Don't serve Segoe UI as a web font; its license only covers use on Windows. Selawik lacks Segoe UI's kerning, so check headings on a non-Windows browser and adjust letter spacing in the tokens if needed. Define a small type scale with a large display size for showcase headlines, and use tabular numerals for clinical values.
-- **Color roles:**
-  - Neutrals carry the interface: white, a soft off-white surface, and a near-black (not pure black) for text.
-  - Swiss red (`#DA291C`) is a brand signature for the logo, key moments, and small accents. Don't use it for errors or warnings, which need their own semantic colors.
-  - Azure blue (`#0078D4`) marks interactive elements and Azure-related content.
-  - A dedicated, subtle style marks AI-generated content, consistent across all demos.
-  - Semantic colors for success, warning, and error, always paired with an icon or text.
-- **Spacing and shape:** A 4- or 8-point spacing scale, one consistent corner radius family, and soft, minimal shadows used only to show elevation.
-- **Components:** Navigation (minimal, sticky, translucent is acceptable), buttons (one primary style per view), language switcher (DE/FR/IT/EN), synthetic-data notice, AI-output panel with review/accept/reject actions, and loading or streaming states for AI responses.
-- **Icons:** One consistent line icon set (for example, Fluent UI System Icons). No emojis in the product UI.
+Compose showcase pages from these patterns instead of inventing a new layout each time. Each pattern fills one section.
+
+- **Hero statement.** Centered or left-aligned display headline, one lead sentence in `--ink-secondary`, a pill primary button, and a secondary text link with a chevron. Below them, a large framed screenshot of the demo or one atmospheric image.
+- **Two-tone headline.** The first phrase in `--ink`, the continuation in `--ink-secondary` within the same sentence: "Discharge letters, drafted. Reviewed by your team in minutes." Use it for section intros; it replaces a separate subtitle.
+- **Eyebrow and headline.** A small semibold eyebrow (the use case or department) directly above a large headline, left-aligned, with the action aligned to the right on the same baseline.
+- **Statement paragraph.** One centered 24–32 px paragraph of two to four lines in generous white space. Use it once per page to explain the "why".
+- **Tile rail.** Large `--radius-tile` cards with soft tinted backgrounds, each with a short headline top-left and media bleeding off the bottom edge. Let the last card cut off at the viewport edge to signal horizontal scrolling.
+- **Stats row.** Three or four big numbers with small labels (Tesla, MacBook spec pages). Only use figures stated in the use case spec, and label them as illustrative when they aren't measured.
+- **Full-bleed moment.** One edge-to-edge image or dark section with text placed in the image's empty area. Use at most one per page.
+- **Steps.** A numbered three-step flow (input, AI draft, human review) with short labels. It makes "a qualified person reviews" visible as part of the story.
+
+A typical use case intro page is: hero statement, statement paragraph, steps, a tile rail or stats row, a full-bleed moment, and a final call to open the demo.
+
+## Workspace screen recipe
+
+- **Layout.**
+  - Left navigation (about 240 px, collapsible).
+  - A main column with the record or input (max about 760 px for reading).
+  - An optional right panel (360–420 px) for AI output, so source and draft can be read side by side.
+- **Hierarchy.** A 20 px semibold page title, 13 px `--ink-tertiary` meta, and sections separated by space and one hairline rather than nested cards.
+- **States.** Design empty, loading, streaming, error, and reviewed states for every AI interaction.
+  - Streaming text appears progressively, with skeleton lines before the first token.
+  - Keep layout shifts to a minimum.
+- **AI output.** Always use the AI-output panel from [reference.md](./reference.md#component-specs): tinted surface, label, sources, and Accept, Edit, and Reject actions. It must look reviewable and provisional, never final.
+- **Keyboard and focus.** A visible 2 px `--azure` focus ring with a 2 px offset, a logical tab order, and Esc to close panels.
 
 ## Avoid the generic AI look
 
 Don't produce these unless a spec explicitly asks for them:
 
-- Purple-to-blue or rainbow gradients, gradient text, and glowing blobs.
-- Glassmorphism on everything, or heavy drop shadows on every card.
+- Purple-to-blue or rainbow gradients, gradient text, glowing blobs, and mesh backgrounds.
+- Glassmorphism on everything, or drop shadows on every card.
 - Rows of identical cards with an icon, title, and two lines of text as the main layout.
 - Sparkle (✨) or robot icons to signal AI.
 - Dashboards filled with invented KPI tiles and charts that don't serve the scenario.
 - Unmodified component-library defaults (for example, default shadcn/ui, Material, or Bootstrap styling) shipped as the final look.
-- Everything centered, everything in boxes, or every element with the same weight.
-- Placeholder copy such as "Unlock the power of AI" or "Revolutionize healthcare". Write specific, factual copy tied to the hospital workflow in the use case spec.
+- Everything centered, everything in boxes, every element with the same weight, or small headlines.
+- Heavy 700–900 weights at display sizes, or all-caps headings.
+- Placeholder copy such as "Unlock the power of AI" or "Revolutionize healthcare".
+
+## Fonts
+
+Use Microsoft fonts on every device, never Apple's, Google's, or other vendors' fonts:
+
+- **Font stack:** `"Segoe UI Variable Text", "Segoe UI", "Selawik", sans-serif`, with the Display optical size for headlines. Bundle Microsoft's open-source [Selawik](https://github.com/microsoft/Selawik) (SIL Open Font License) as the web font.
+- **Licensing:** Don't serve Segoe UI as a web font. Its license only covers use on Windows.
+- **Kerning:** Selawik lacks Segoe UI's kerning, which is why the tracking tokens are conservative. Check display headlines on a non-Windows browser.
+- **Monospace:** Use Cascadia Mono when you need it, for example for codes or IDs.
 
 ## Process and effort budget
 
 Most of the effort goes into the foundation once. Each new screen should then cost little extra.
 
-1. **Brief.** Before coding a new screen, write a three-line brief in your plan: its audience and surface type, its one message, and its primary action, all taken from the use case spec.
-2. **Foundation first.** If tokens and core components don't exist yet, build them before any screen. Don't introduce one-off colors, sizes, or spacing values in a screen.
-3. **Build** the screen with real synthetic content from `data/synthetic/`, not lorem ipsum.
-4. **Review visually.** When the Playwright MCP server is available, take screenshots at desktop (1440 px) and mobile (390 px) widths and check them against the checklist below. Fix what fails.
-5. **Stop after two review rounds.** If the result still falls short, report what remains and ask the user, rather than iterating at length.
+1. **Brief.** Before coding a new screen, write a three-line brief in your plan, taken from the use case spec:
+   - the surface type and audience,
+   - its one message,
+   - its primary action.
+
+   Then pick the recipes you'll use.
+2. **Foundation first.** If the tokens and core components from [reference.md](./reference.md) don't exist yet, build them before any screen and document them in `docs/design-system.md`. Don't introduce one-off colors, sizes, or spacing values in a screen.
+3. **Build** with real synthetic content from `data/synthetic/`, never lorem ipsum, and in German first, because it has the longest labels.
+4. **Review visually.** When the Playwright MCP server is available, take screenshots at 1440 px and 390 px wide. Review them with the checklist below, including a squint test: blur your view and check that the one important thing still stands out.
+5. **Stop after two review rounds.** If the result still falls short, report what remains and ask the user rather than iterating at length.
 
 ## Review checklist
 
-- [ ] The view has one clear message and one primary action.
-- [ ] Hierarchy is readable in a quick glance, from type and space rather than boxes and color.
-- [ ] Only tokens are used; there are no one-off values.
+- [ ] The view has one message and one primary action, and the showcase hero has about 60 words or fewer above the fold.
+- [ ] The display headline is at least 3.5× the body size, uses tightened tracking, and stays at weight 600 or below.
+- [ ] Each view uses no more than four font sizes and only tokens, with no one-off values.
+- [ ] Structure comes from space and surfaces; shadows appear only on floating elements.
+- [ ] Swiss red appears at most once as an accent; Azure blue marks only interactive elements.
+- [ ] Showcase pages are composed from the recipes, and workspace screens follow the workspace recipe.
 - [ ] Nothing from the "Avoid the generic AI look" list is present.
-- [ ] The layout works at 390 px and 1440 px, and in German (the longest labels) as well as the other languages.
-- [ ] AI output is visibly marked and has review actions; the synthetic-data notice is visible.
+- [ ] The layout works at 390 px and 1440 px, display type scales down to about 55–60 % on mobile, and German labels fit.
+- [ ] AI output uses the AI-output panel with review actions, and the synthetic-data notice is visible.
 - [ ] Contrast meets WCAG 2.2 AA, focus states are visible, and motion respects `prefers-reduced-motion`.
 - [ ] Imagery is original or generated for this hub, with no real patients, staff, hospitals, or third-party brand assets.
