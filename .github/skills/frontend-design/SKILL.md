@@ -32,7 +32,7 @@ Apply the direction differently depending on the surface:
 
 Build the foundation once, before the first screen, and reuse it everywhere. Implement tokens as CSS custom properties (or the chosen framework's theme equivalent) and record the decisions in `docs/design-system.md`.
 
-- **Typography:** Use the system font stack so Apple devices get San Francisco and Windows gets Segoe UI Variable: `-apple-system, BlinkMacSystemFont, "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif`. Don't bundle Apple's SF Pro; its license doesn't allow web use. Define a small type scale with a large display size for showcase headlines, and use tabular numerals for clinical values.
+- **Typography:** Use Microsoft fonts on every device, never Apple's, Google's, or other vendors' system fonts. Use Segoe UI where Windows provides it, and bundle Microsoft's open-source [Selawik](https://github.com/microsoft/Selawik) (SIL Open Font License) as the web font everywhere else: `"Segoe UI Variable Text", "Segoe UI", "Selawik", sans-serif`. Don't serve Segoe UI as a web font; its license only covers use on Windows. Selawik lacks Segoe UI's kerning, so check headings on a non-Windows browser and adjust letter spacing in the tokens if needed. Define a small type scale with a large display size for showcase headlines, and use tabular numerals for clinical values.
 - **Color roles:**
   - Neutrals carry the interface: white, a soft off-white surface, and a near-black (not pure black) for text.
   - Swiss red (`#DA291C`) is a brand signature for the logo, key moments, and small accents. Don't use it for errors or warnings, which need their own semantic colors.
