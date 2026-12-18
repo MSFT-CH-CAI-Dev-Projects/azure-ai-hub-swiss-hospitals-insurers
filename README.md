@@ -26,6 +26,7 @@ Demos show the **hospital** perspective, the **insurer** perspective, or both. E
 | --- | --- |
 | 📋 [use-cases/](use-cases/README.md) | One current business and demo specification per use case. |
 | 🔄 [changes/](changes/README.md) | Proposed features, changes to existing demos, and new use case requests that need review or implementation. |
+| 🗃️ [backlog/](backlog/README.md) | Ideas parked for a much later time. Not planned and not worked on until promoted to a change request or use case. |
 | 🖥️ [src/frontends/](src/frontends/README.md) | The hub UI and any independently runnable demo frontends. |
 | ⚙️ [src/backends/](src/backends/README.md) | APIs, workflows, and Azure AI integration code. |
 | ☁️ [infra/](infra/README.md) | Azure infrastructure as code (Bicep, deployed with `azd`). |
@@ -38,14 +39,16 @@ Demos show the **hospital** perspective, the **insurer** perspective, or both. E
 ```mermaid
 flowchart LR
     A["💡 Workshop idea"] --> B["📋 Use case spec"]
-    B --> C["🔄 Change request"]
-    C --> D["🛠️ Implement & verify"]
+    A -. not now .-> F["🗃️ Backlog"]
+    F -. promote later .-> B
+    B --> D["🛠️ Implement & verify"]
     D --> E["✅ Update spec & docs"]
-    E -. next iteration .-> C
+    E -. later change .-> C["🔄 Change request"]
+    C --> D
 ```
 
-1. **Capture an idea.** Put rough workshop material in [workshops/](workshops/README.md). When an idea is ready to scope, create a spec from the [use case template](use-cases/_template.md) and add it to the [catalog](use-cases/README.md).
-2. **Describe the change.** Edit the spec directly for clarifications. For a behavior change that needs review or implementation, use the [change request template](changes/_template.md). For example: “For `uc-001`, add a French demo scenario. Keep German as the default. Done when both scenarios run against synthetic inputs.” For a new use case that needs review before scoping, start with a request instead.
+1. **Capture an idea.** Put rough workshop material in [workshops/](workshops/README.md). When an idea is ready to scope, create a spec from the [use case template](use-cases/_template.md) and add it to the [catalog](use-cases/README.md). If an idea is worth keeping but not for now, park it as a short note in the [backlog](backlog/README.md). Nobody works on backlog ideas until they are promoted to a spec or change request.
+2. **Describe the change.** Until a use case's implementation has started, edit its spec directly for any change, including new behavior. Once implementation has started, use the [change request template](changes/_template.md) for behavior changes. For example: “For `uc-001`, add a French demo scenario. Keep German as the default. Done when both scenarios run against synthetic inputs.”
 3. **Implement and verify.** Link the relevant code, fixtures, and technical docs. Check the request's acceptance criteria against the demo.
 4. **Update the baseline.** Once delivered, update the use case spec and relevant docs. Close or mark the request as implemented; it records why the change was made, not how the demo currently works.
 
@@ -57,7 +60,7 @@ Copilot follows this workflow without being reminded:
 
 - [.github/copilot-instructions.md](.github/copilot-instructions.md) applies to every request.
 - [.github/instructions/](.github/instructions/) adds folder-specific rules, such as clinical UI and Bicep conventions, only when Copilot works on matching files.
-- [.github/skills/](.github/skills/) guides Copilot through adding a use case and handling change requests.
+- [.github/skills/](.github/skills/) guides Copilot through turning workshops into use cases without duplicates, adding a use case, handling change requests, and parking or promoting backlog ideas.
 
 Update these files if the workflow changes.
 
@@ -66,6 +69,10 @@ Update these files if the workflow changes.
 - **VS Code:** Accept the recommended extensions when prompted. The Azure MCP extension also installs the [Azure Skills plugin](https://github.com/microsoft/azure-skills), which adds Azure and Foundry skills plus the Azure and Foundry MCP servers. Start the Microsoft Learn and Playwright MCP servers from [.vscode/mcp.json](.vscode/mcp.json) so Copilot can check current Azure documentation and test demos in a browser.
 - **Copilot CLI:** Install the Azure Skills plugin with `/plugin marketplace add microsoft/azure-skills` and `/plugin install azure@azure-skills`. Add the Microsoft Learn and Playwright MCP servers with `/mcp add`, using the settings in [.vscode/mcp.json](.vscode/mcp.json).
 - **Azure access:** Sign in with `az login` and `azd auth login`. The Azure MCP servers need Node.js 18 or later.
+
+## 🔭 Future idea
+
+Once several use cases are implemented, we may add an explorable 2D or 3D "AI healthcare enterprise of the future". Visitors walk through a hospital or insurer building as its IT officer and meet each use case where it would happen. It's parked in the [backlog](backlog/explorable-ai-enterprise.md).
 
 ## 📄 License and security
 

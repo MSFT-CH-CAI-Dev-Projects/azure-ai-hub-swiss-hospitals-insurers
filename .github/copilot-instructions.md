@@ -5,7 +5,8 @@ This repository is a demo hub that shows teams at Swiss hospitals and Swiss heal
 ## Where things belong
 
 - `use-cases/` has one current spec per demo, named `uc-NNN-short-name.md`, plus the catalog in `use-cases/README.md`.
-- `changes/` holds change requests for new use cases, behavior changes, and hub-wide changes that need review, implementation, or testing.
+- `changes/` holds change requests for use cases whose implementation has already started, and for hub-wide changes to existing code or infrastructure.
+- `backlog/` holds ideas parked for much later. Don't work on a backlog idea unless the user asks to promote it to a change request or use case.
 - `src/frontends/` and `src/backends/` hold application code. `infra/` holds Azure infrastructure as code.
 - `data/synthetic/` holds maintained synthetic fixtures, grouped by `uc-NNN/` or `shared/`.
 - `workshops/YYYY-MM-DD-topic/` holds rough envisioning material. `docs/` holds maintained hub-wide documentation, and maintained diagrams go in `docs/diagrams/`.
@@ -16,7 +17,10 @@ Place new files according to this layout. If something doesn't fit, ask rather t
 
 - **The use case spec is the source of truth** for what a demo should do. Read the relevant spec before changing its implementation, and don't implement behavior that contradicts it.
 - **Clarifications** (wording, typos, details that don't change behavior) can be edited directly in the spec.
-- **Behavior changes, new features, and new use cases** need a change request. If the user asks for one and no request exists, use the `change-request` skill to draft it, confirm the scope with the user, then implement. For a brand-new use case, use the `new-use-case` skill.
+- **Changes before implementation** go directly into the spec. While a use case has no implementation yet (status Draft or Scoped, with no code linked), update its spec for any change, including new behavior or scope. Don't create a change request.
+- **Changes after implementation has started** need a change request. If the user asks for one and no request exists, use the `change-request` skill to draft it, confirm the scope with the user, then implement.
+- **New use cases** get a spec directly. Use the `new-use-case` skill for a single idea, and the `workshop-to-use-cases` skill to turn a workshop into use cases. Both check first that the idea isn't already covered by an existing spec, because the same idea often comes up in several workshops.
+- **Ideas for much later** go to `backlog/` as a short note, not a change request. If the user says an idea isn't for now, park it there.
 - **Close the loop.** After implementing a request, update the spec and any affected docs, fill in the request's Outcome section, and mark it Implemented. A request must not end in Implemented while the spec still describes the old behavior.
 - Keep `uc-NNN` IDs stable. Reference them in change requests, fixture folders, and workshop links. Use `hub` for changes that span the whole hub.
 - If the project uses GitHub Issues for change requests, use the issue instead of creating a duplicate Markdown file.

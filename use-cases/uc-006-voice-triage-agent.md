@@ -4,6 +4,8 @@
 
 **Perspectives:** Hospital and insurer
 
+**Priority:** 6/10. Hospitals and insurers handle many routine calls, but after removing clinical triage the remaining value is mainly administrative call handling.
+
 ## Workflow and value
 
 ### Hospital
@@ -64,3 +66,10 @@
 
 - VarDial 2020 (ACL Anthology): [ASR for non-standardised languages with dialectal variation: the case of Swiss German](https://aclanthology.org/2020.vardial-1.2/). Regional variation and the lack of a standard spelling make Swiss German speech recognition particularly difficult. Not a benchmark for current systems.
 - ACL 2023: [STT4SG-350, a speech corpus for all Swiss German dialect regions](https://aclanthology.org/2023.acl-short.150/). A research corpus with per-dialect test sets that could be used to check recognition quality. It doesn't measure performance on healthcare calls.
+
+## Critique
+
+- Voice demos impress audiences, but a live speech recognition failure in front of Swiss customers would hurt credibility. Keep the pre-recorded synthetic audio and don't promise live Swiss German recognition.
+- Swiss German dialects vary widely. Don't claim any recognition quality until it has been tested with representative synthetic recordings.
+- Clinical triage could make the software a medical device. Keep clinical questions with staff, as the spec says, and don't let the title or the presenter suggest otherwise.
+- Telephone triage and telemedicine services already exist in Switzerland. The demo shouldn't look like a replacement for them.

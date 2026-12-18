@@ -4,6 +4,8 @@
 
 **Perspectives:** Hospital and insurer
 
+**Priority:** 6/10. TARDOC started on 1 January 2026 and invoice errors are a real problem, but insurers and hospitals already run deterministic rule engines for tariff checks.
+
 ## Workflow and value
 
 ### Hospital
@@ -41,6 +43,7 @@
 ## Implementation links
 
 - Workshop: [2026-12-18-swiss-healthcare-ai-use-cases](../workshops/2026-12-18-swiss-healthcare-ai-use-cases/README.md), idea 3 (PDF section 1C)
+- Workshop: [2026-12-17-more-ai-use-cases-swiss-healthcare](../workshops/2026-12-17-more-ai-use-cases-swiss-healthcare/README.md), idea 4 (medical coding, outpatient TARDOC part)
 
 ### Process and rules
 
@@ -53,3 +56,10 @@
 - Suva: [Suva saves CHF 123 million in medical costs (2026)](https://www.suva.ch/de-ch/ueber-uns/magazin-und-medien/medien/heilkostenmanagement). In 2025 Suva ran 2.9 million invoice checks and returned 297,000 invoices for correction, combining automated checks with staff expertise. Covers accident insurance and isn't specific to TARDOC.
 - SRF Kassensturz/Espresso: [Doctor tariffs: system errors lead to huge invoices (2026)](https://www.srf.ch/sendungen/kassensturz-espresso/espresso/tardoc-und-ambulante-pauschale-arzt-tarife-fehler-im-system-fuehren-zu-horrenden-rechnungen). Reports disputed tariff valuations after the switch, and FMH says many hundreds of tariff positions need adjusting.
 - santésuisse: [tarifsuisse annual report 2025](https://geschaeftsbericht.santesuisse.ch/fr/tarifsuisse-sa/). Preparation for the new outpatient tariff happened under time pressure, and data-based tariff controls are used to detect excessive or incorrect invoices.
+
+## Critique
+
+- Tariff validation is deterministic. If the demo uses a language model to apply tariff rules, billing experts will distrust it. Use a rules engine or fixed synthetic rules for the check itself.
+- Let AI do what a rules engine can't: explain each rejection in plain language in the selected language, point to the documentation, and suggest a correction for a person to confirm.
+- Insurers already run automated invoice checks at scale (for example, Suva reports millions of checks a year). Show the demo as an extension of these checks, not a replacement.
+- TARDOC and the outpatient flat rates are revised regularly. Label the synthetic rules with a tariff version so the demo doesn't look outdated or wrong.

@@ -4,6 +4,8 @@
 
 **Perspectives:** Hospital and insurer
 
+**Priority:** 5/10. Cancer registry reporting and removing identifiers for research are real hospital needs, but the insurer case flags are weaker and sensitive.
+
 ## Workflow and value
 
 ### Hospital
@@ -61,3 +63,10 @@
 
 - Applied Clinical Informatics: [A transformer-based pipeline for German clinical document de-identification (2025)](https://pmc.ncbi.nlm.nih.gov/articles/PMC11710903/). A German hospital study reached a macro F1 of 0.95. That's good but not perfect, which is why the demo shows where each redaction happened and doesn't present the result as legally de-identified. Not evidence of Swiss legal compliance.
 - Systematic Reviews: [Work-related interventions for return to work in people on sick leave (2022)](https://pmc.ncbi.nlm.nih.gov/articles/PMC9446672/). International review that found no conclusive evidence on which intervention works best. That's why the demo flags cases for review and makes no prognosis.
+
+## Critique
+
+- This use case combines two unrelated ideas. Consider splitting it: registry extraction and identifier removal for hospitals (about 7/10) and case flags for insurers (about 4/10).
+- Insurer side: flagging people on sick leave can sound like surveillance to a Swiss audience. Keep the flags administrative and transparent, never a prognosis or score about a person.
+- There is no conclusive evidence on which return-to-work interventions work best. Don't suggest that an early flag improves outcomes.
+- Removing identifiers is good but not perfect even in published research. Don't present the redacted output as legally anonymised.

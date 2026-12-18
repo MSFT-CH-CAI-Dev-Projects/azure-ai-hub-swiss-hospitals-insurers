@@ -4,6 +4,8 @@
 
 **Perspectives:** Hospital and insurer
 
+**Priority:** 9/10. Hospitals and insurers both handle a high and rising number of individual-case requests, and the review is criticised as not very transparent (FOPH 2020 evaluation).
+
 ## Workflow and value
 
 ### Hospital
@@ -46,3 +48,10 @@
 ### Challenge and evidence
 
 - Swiss Federal Office of Public Health: [Evaluation of Art. 71a–71d KVV, executive summary (2020, PDF)](https://www.bag.admin.ch/dam/de/sd-web/pT3RYbEO5lzl/2020-evaluation-art-71a-71d-kvv-executive-summary.pdf). It reports a high and steadily rising number of cost-approval requests. Providers and patient organisations describe the insurers' review as not very transparent.
+
+## Critique
+
+- This is the strongest candidate for the first demo. Both perspectives do real reading and evidence-assembly work, which is where AI helps most.
+- The medical examiner's judgment is the core of the process. The demo must assemble and cite evidence, never suggest an approval, rejection, or reimbursement percentage.
+- Medical examiners and oncologists will check the cited evidence. The synthetic study summaries and guideline excerpts must be plausible, and every statement must link to its source.
+- Request volume and time savings are not measured. Don't claim them until users have confirmed them.

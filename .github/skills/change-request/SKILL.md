@@ -1,15 +1,18 @@
 ---
 name: change-request
-description: Draft, implement, and close change requests for the Swiss Healthcare Azure AI Demo Hub. Use when the user asks to change, extend, or fix the behavior of a demo or the hub, gives a feature list, or asks to implement or close an existing change request.
+description: Draft, implement, and close change requests for the Swiss Healthcare Azure AI Demo Hub. Use when the user asks to change, extend, or fix the behavior of a demo whose implementation has already started, or a hub-wide change to existing code, or asks to implement or close an existing change request. Before implementation starts, update the use case spec directly instead.
 ---
 
 # Change request workflow
 
 ## Decide whether a request is needed
 
+- Use case not yet implemented (status Draft or Scoped, with no code linked): don't create a request. Update the spec directly, including for new behavior or scope, and keep it consistent with the template.
 - Wording fixes and clarifications that don't change behavior: edit the spec directly and skip the request.
-- Behavior changes, new features, and anything that needs implementation or acceptance testing: continue below.
+- Behavior changes to a use case whose implementation has started, and hub-wide changes to existing code or infrastructure: continue below.
 - A feature list with several independent changes: create one request per independently deliverable change, and tell the user how you split them.
+- An idea the user doesn't want to pursue now: add it to `backlog/` instead of drafting a request.
+- Promoting a backlog idea: draft the request below, then delete the backlog file and its row in `backlog/README.md`.
 
 ## Draft the request
 

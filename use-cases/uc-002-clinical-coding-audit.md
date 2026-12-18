@@ -4,6 +4,8 @@
 
 **Perspectives:** Hospital
 
+**Priority:** 8/10. Under SwissDRG, coding drives hospital revenue and is checked in an annual coding audit, and experienced coders are scarce.
+
 ## Workflow and value
 
 - **Audience and setting:** Clinical coders and medical controlling staff in a hospital, after an inpatient discharge and before the invoice is generated. The demo covers acute-somatic inpatient stays, which are billed as a SwissDRG case that depends on the ICD-10-GM diagnosis and CHOP procedure codes assigned to the case.
@@ -36,6 +38,7 @@
 ## Implementation links
 
 - Workshop: [2026-12-18-swiss-healthcare-ai-use-cases](../workshops/2026-12-18-swiss-healthcare-ai-use-cases/README.md), idea 2 (PDF section 1B)
+- Workshop: [2026-12-17-more-ai-use-cases-swiss-healthcare](../workshops/2026-12-17-more-ai-use-cases-swiss-healthcare/README.md), idea 4 (medical coding, inpatient part)
 
 ### Process and rules
 
@@ -48,3 +51,10 @@
 
 - Studies in Health Technology and Informatics: [Improving Meditron for medical coding through fine-tuning (2026)](https://ebooks.iospress.nl/doi/10.3233/SHTI260356). A Lausanne study on synthetic vignettes found plausible labels with invalid codes, which is why the coder accepts or rejects every finding against the quoted source text. Not a SwissDRG audit evaluation.
 - BMC Medical Informatics and Decision Making: [Can LLMs effectively assist medical coding? (2025)](https://pmc.ncbi.nlm.nih.gov/articles/PMC12362839/). International (US MS-DRG). The authors conclude the models can't yet replace expert judgment.
+
+## Critique
+
+- Coding-support software already exists in Swiss hospitals. The demo must show what is new: finding treated conditions buried in free text and codes without documentation, with the quoted source next to each finding.
+- Coders will spot invalid or implausible ICD-10-GM and CHOP codes immediately. Validate every code the demo shows against the current catalogues, and don't let the model invent codes.
+- Never show a revenue effect or suggest coding for revenue. Physician queries must stay neutral.
+- Hospital-only, so it appeals mainly to medical controlling and finance, not to insurers.

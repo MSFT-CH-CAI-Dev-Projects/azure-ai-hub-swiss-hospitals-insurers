@@ -1,14 +1,52 @@
 ---
 name: new-use-case
-description: Scope and add a new demo use case to the Swiss Healthcare Azure AI Demo Hub. Use when the user proposes a new demo idea, wants to turn a workshop idea into a use case, or asks to add a use case to the catalog.
+description: Scope and add a new demo use case to the Swiss Healthcare Azure AI Demo Hub, after checking that it isn't already covered. Use when the user proposes a new demo idea, wants to turn a workshop idea into a use case, or asks to add a use case to the catalog.
 ---
 
 # Add a new use case
 
-1. **Check for overlap.** Read `use-cases/README.md` and skim existing specs. If the idea overlaps an existing use case, propose a change request for that use case instead, and stop unless the user disagrees.
-2. **Gather context.** If the idea came from a workshop, read the relevant `workshops/YYYY-MM-DD-topic/` folder.
-3. **Clarify gaps.** Every section of `use-cases/_template.md` must be answerable. Ask the user about anything you can't reasonably infer, especially the supported perspectives (hospital, insurer, or both), the audience and current workflow for each perspective, the pain point, the expected benefit, the demo scenario, and what a person must still verify. Don't invent clinical claims or measured benefits.
-4. **Create the spec.** Copy the template to `use-cases/uc-NNN-short-name.md` using the next free number. Set the status to Draft unless the user has agreed the scope, in which case use Scoped.
-5. **Update the catalog.** Add a row to `use-cases/README.md` and remove the "No use cases have been added yet" line if present.
-6. **Link related material.** Link the workshop folder and any change request that proposed the use case. If a `cr-NNN-new-*` request triggered this work, record the new spec in its Outcome section and mark it Implemented.
-7. **Summarize.** Tell the user what you created and list open questions that still need an answer before implementation.
+## 1. Check for duplicates
+
+Each use case exists once, even if several workshops raise it. Before writing anything:
+
+1. Read `use-cases/README.md`, every existing `uc-NNN-*.md` spec in full (not only the titles), and `backlog/`.
+2. Compare the idea with each spec on three points: the audience, the workflow step it supports, and the AI contribution. Titles and keywords are not enough. For example, "voice agent" can mean inbound calls or staff dictation.
+3. Classify the idea:
+   - **Duplicate:** an existing spec already covers it. Add the workshop link to that spec's Implementation links and stop.
+   - **Extension:** an existing spec covers the core, but the idea adds behavior, for example a new scenario or perspective. Don't create a new spec. If the existing use case isn't implemented yet, add the behavior to its spec directly. If implementation has started, propose a change request with the `change-request` skill. Add the workshop link either way.
+   - **New:** the audience, workflow, or AI contribution is substantially different from every spec. Continue below.
+   - **For later:** the user wants to keep it but not now. Add it to `backlog/` and stop.
+4. Show the user the classification with a one-line reason per idea and the closest existing spec. Wait for confirmation before creating specs or change requests.
+
+## 2. Gather context and clarify
+
+- If the idea came from a workshop, read the relevant `workshops/YYYY-MM-DD-topic/` folder.
+- Every section of `use-cases/_template.md` must be answerable. Ask the user about anything you can't reasonably infer, especially the supported perspectives (hospital, insurer, or both), the audience and current workflow for each perspective, the pain point, the expected benefit, the demo scenario, and what a person must still verify. Don't invent clinical claims or measured benefits.
+
+## 3. Research sources
+
+- Find Swiss official sources for the process or legal basis, and evidence that the problem is real or that AI can help. For several use cases, research them in parallel with one research agent each.
+- Open every URL before citing it. Note each source's limits, for example international, a preprint, or draft law.
+
+## 4. Write the spec
+
+1. Copy `use-cases/_template.md` to `use-cases/uc-NNN-short-name.md` using the next free number. Keep every section in order and replace all template guidance with content.
+2. Set the status to Draft unless the user has agreed the scope, in which case use Scoped.
+3. Set the priority (N/10) based on real Swiss need and the sources, not on implementation effort.
+4. Put the sources under Process and rules, and Challenge and evidence. Make sure each "that's why the demo…" remark matches what the spec actually says.
+5. Fill in the Critique: existing products, credibility risks with domain experts, overlap with other use cases and how this one differs, and anything that makes it a generic demo.
+
+## 5. Review
+
+1. Ask a rubber-duck agent to review the spec against the template, the hub rules (synthetic data, visible perspective, four languages, AI as decision support), and the duplicate check. Apply its valid feedback.
+2. Check that the acceptance criteria are observable with synthetic inputs and cover source links, the visible perspective, and the selected language.
+
+## 6. Update the catalog and links
+
+1. Add a row to `use-cases/README.md` with the same ID, title, perspectives, priority, and status, and remove the "No use cases have been added yet" line if present.
+2. Link the workshop folder and any change request that proposed the use case. If a `cr-NNN-new-*` request triggered this work, record the new spec in its Outcome section and mark it Implemented. If the idea came from `backlog/`, delete its backlog file and row.
+3. In the workshop's README, link each idea to its spec, or to the existing spec it duplicates.
+
+## 7. Summarize
+
+Tell the user what you created, which ideas were duplicates or extensions and where they went, and which open questions still need an answer before implementation.
