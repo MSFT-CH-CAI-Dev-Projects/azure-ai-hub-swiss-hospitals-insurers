@@ -29,7 +29,7 @@ description: Draft, implement, and close change requests for the Swiss Healthcar
 
 ## Close the request
 
-1. Update the target spec so it describes the new current behavior, and update the catalog row if the title or status changed.
+1. Update the target spec so it describes the new current behavior, including At a glance in English and German, the diagrams, the worked example, and any new foreign-language terms in Key terms. Update the catalog row if the title, status, or "In short" sentence changed.
 2. Update affected docs and diagrams in `docs/`.
 3. Fill in the Outcome section with links to the updated spec, the implementation or pull request, and how it was verified. Set the status to Implemented.
 4. If the request is declined or abandoned, set the status to Closed and record why in Outcome.

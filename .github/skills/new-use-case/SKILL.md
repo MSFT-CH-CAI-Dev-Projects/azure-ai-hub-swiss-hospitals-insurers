@@ -22,10 +22,12 @@ Each use case exists once, even if several workshops raise it. Before writing an
 
 - If the idea came from a workshop, read the relevant `workshops/YYYY-MM-DD-topic/` folder.
 - Every section of `use-cases/_template.md` must be answerable. Ask the user about anything you can't reasonably infer, especially the supported perspectives (hospital, insurer, or both), the audience and current workflow for each perspective, the pain point, the expected benefit, the demo scenario, and what a person must still verify. Don't invent clinical claims or measured benefits.
+- The spec must also let an engineer who has never worked in Swiss healthcare understand the use case. Before writing, be able to say who the actors are, which real documents or data go in and what they look like, what happens step by step, and what comes out. If you can't, research the real process first (step 3) or ask the user.
 
 ## 3. Research sources
 
 - Find Swiss official sources for the process or legal basis, and evidence that the problem is real or that AI can help. For several use cases, research them in parallel with one research agent each.
+- Research the real process, not only the law: which documents, forms, data formats, standards, and systems exist, and who exchanges what with whom. Use this to write the actors, the documents and data, the process flow, and the input excerpt.
 - Open every URL before citing it. Note each source's limits, for example international, a preprint, or draft law.
 
 ## 4. Write the spec
@@ -33,17 +35,22 @@ Each use case exists once, even if several workshops raise it. Before writing an
 1. Copy `use-cases/_template.md` to `use-cases/uc-NNN-short-name.md` using the next free number. Keep every section in order and replace all template guidance with content.
 2. Set the status to Draft unless the user has agreed the scope, in which case use Scoped.
 3. Set the priority (N/10) based on real Swiss need and the sources, not on implementation effort.
-4. Put the sources under Process and rules, and Challenge and evidence. Make sure each "that's why the demo…" remark matches what the spec actually says.
-5. Fill in the Critique: existing products, credibility risks with domain experts, overlap with other use cases and how this one differs, and anything that makes it a generic demo.
+4. Write At a glance first, as the executive summary: a short paragraph and the five-row table (Input, AI step, Output, Person decides, What we build), then the German version under `### Auf einen Blick (Deutsch)` with the rows Eingabe, KI-Schritt, Ergebnis, Entscheidung durch Menschen, and Was wir bauen. Then explain the terms, actors, and documents in Key terms and Actors and data. Key terms must list every German, French, or Italian term, abbreviation, and law, form, institution, code, or tariff name the spec uses, even if the Swiss healthcare primer (`docs/swiss-healthcare-primer.md`) defines it too.
+5. Draw the process today and with the demo as Mermaid diagrams, with the actors as lanes or participants and each step marked as Rule, AI, or Person. Add an `erDiagram` or `classDiagram` when the documents and their relations aren't obvious.
+6. Make it concrete: a short synthetic input excerpt, the processing steps, an example of the output, one worked example with a fictional case, and one case where the AI finds nothing or hands over to a person. List the synthetic cases the demo needs.
+7. Put the sources under Process and rules, and Challenge and evidence. Make sure each "that's why the demo…" remark matches what the spec actually says. Mark every step, friction point, or document detail that no source supports as an assumption to validate.
+8. Fill in the Critique: existing products, credibility risks with domain experts, overlap with other use cases and how this one differs, and anything that makes it a generic demo. Put open questions for users in Open questions.
 
 ## 5. Review
 
 1. Ask a rubber-duck agent to review the spec against the template, the hub rules (synthetic data, visible perspective, four languages, AI as decision support), and the duplicate check. Apply its valid feedback.
 2. Check that the acceptance criteria are observable with synthetic inputs and cover source links, the visible perspective, and the selected language.
+3. Re-read the finished spec and check that every foreign-language domain term and abbreviation in it has a Key terms row, and that the English and German At a glance say the same thing.
+4. Check that a technical reader who has never heard of the use case can state its input, processing, and output after reading the spec once. Check that every Mermaid diagram renders and that no line of the spec states an unsupported figure as fact.
 
 ## 6. Update the catalog and links
 
-1. Add a row to `use-cases/README.md` with the same ID, title, perspectives, priority, and status, and remove the "No use cases have been added yet" line if present.
+1. Add a row to `use-cases/README.md` with the same ID, title, perspectives, priority, status, and the one-sentence "In short" taken from At a glance. Remove the "No use cases have been added yet" line if present.
 2. Link the workshop folder and any change request that proposed the use case. If a `cr-NNN-new-*` request triggered this work, record the new spec in its Outcome section and mark it Implemented. If the idea came from `backlog/`, delete its backlog file and row.
 3. In the workshop's README, link each idea to its spec, or to the existing spec it duplicates.
 

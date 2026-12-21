@@ -11,8 +11,8 @@ description: Turn the ideas from a workshop folder into use case specs for the S
 4. **Confirm with the user.** Present a table with the idea, the classification (duplicate, extension, new, or for later), the closest existing spec, and the reason. Wait for the user to confirm or adjust it before changing any spec.
 5. **Handle each idea:**
    - Duplicate: add the workshop link to the existing spec's Implementation links.
-   - Extension: add the workshop link. If the use case isn't implemented yet, update its spec directly, keeping the template structure, and revisit its priority and critique. Otherwise draft a change request with the `change-request` skill.
-   - New: create the spec with steps 2–6 of the `new-use-case` skill, including source research and the rubber-duck review.
+   - Extension: add the workshop link. If the use case isn't implemented yet, update its spec directly, keeping the template structure and keeping At a glance (English and German), Key terms, the diagrams, and the worked example consistent with the new behavior, and revisit its priority and critique. Otherwise draft a change request with the `change-request` skill.
+   - New: create the spec with steps 2–6 of the `new-use-case` skill, including the real-process research, the diagrams and worked example the template requires, and the rubber-duck review.
    - For later: add a note to `backlog/`.
 6. **Close the loop.** Update the workshop README so each idea links to its spec, change request, or backlog note. Check that every spec has a matching catalog row and that `git diff --check` is clean.
 7. **Summarize.** List the new specs with their priority, the duplicates and extensions with where they went, and open questions.
