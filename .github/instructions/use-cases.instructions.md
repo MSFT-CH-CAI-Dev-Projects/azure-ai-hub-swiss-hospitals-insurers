@@ -7,7 +7,7 @@ applyTo: "use-cases/**"
 ## One spec per use case
 
 - Each use case exists once. Before creating a spec, run the duplicate check in the `new-use-case` skill against the catalog, every existing spec, and `backlog/`. The same idea often comes up in several workshops.
-- If an idea is already covered, don't create a new spec. Add the workshop link to the existing spec's Implementation links. If the idea adds behavior the spec doesn't cover, update the spec directly while its implementation hasn't started, or propose a change request once it has.
+- If an idea is already covered, don't create a new spec. Add the workshop link to the existing spec's Implementation links. If the idea adds behavior the spec doesn't cover, update the spec directly while it isn't Implemented, or propose a change request issue once it is. If the idea is a requirement for every demo rather than a demo, add it to `docs/hub-requirements.md` with the `hub-requirement` skill.
 - Create a new spec only when the audience, the workflow, or the AI contribution is substantially different from every existing spec. State in the new spec's Critique how it differs from the closest existing use case.
 
 ## Structure and content
@@ -15,7 +15,13 @@ applyTo: "use-cases/**"
 - Base each new spec on `use-cases/_template.md` and keep its sections in order: Status, Perspectives, Priority, At a glance, Key terms, Actors and data, Workflow and value, Process flow, Inputs, processing, and outputs, Worked example, Demo scope, Synthetic data to prepare, Implementation links (with Process and rules, and Challenge and evidence), Critique, and Open questions. Name it `uc-NNN-short-name.md`, using the next free number from the catalog.
 - Every spec must have a matching row in the `use-cases/README.md` catalog with the same ID, title, perspectives, priority, status, and the "In short" sentence taken from At a glance. Update the row whenever one of these changes.
 - The priority (N/10) rates the real need of Swiss hospitals or insurers, not implementation effort. Keep the Critique section current so known risks are addressed during implementation.
-- Describe the current agreed scope only. Don't keep a history of changes in the spec. Before implementation starts, update the spec directly. After that, the history of behavior changes lives in `changes/`.
+- Describe the current agreed scope only. Don't keep a history of changes in the spec. Until the status is Implemented, update the spec directly, including during the build with the user's agreement. After that, behavior changes need a change request issue, and their history lives in the issues and pull requests.
+- **Status:**
+  - **Draft:** being written or refined.
+  - **Scoped:** passed the readiness check in the `implement-use-case` skill, with the user's sign-off. Only that check moves a spec to Scoped.
+  - **Implemented:** the demo is verified against every acceptance criterion and the Implementation links point to the code, the plan, and the parent issue.
+  - **Retired:** no longer shown, with the date and reason. Retire a Draft or Scoped spec directly. An Implemented one is retired through a change request, which also removes it from the hub landing page.
+- Don't repeat hub requirements (`docs/hub-requirements.md`) in a spec. Mention only use-case-specific deviations, for example a different default language, and agree them with the user.
 - State the supported perspectives (hospital, insurer, or both) in the spec and the catalog. For a use case with both, describe the audience, current workflow, value, scenario, and reviewing role for each perspective under Hospital and Insurer subheadings.
 - At a glance is the executive summary of the spec. It must let a reader who has two minutes understand who has which problem, what we build, and what a person still decides, and it must match the rest of the spec. Its table has the rows Input, AI step, Output, Person decides, and What we build. Directly after it, add the subsection `### Auf einen Blick (Deutsch)` with the same summary in German (Swiss High German spelling, official Swiss terms, natural wording) and the rows Eingabe, KI-Schritt, Ergebnis, Entscheidung durch Menschen, and Was wir bauen. Keep both versions in sync, and use `###` so the `##` section order stays unchanged.
 - Key terms lists every German, French, or Italian domain term, abbreviation, and name of a law, form, institution, code, or tariff that the spec uses, as "English or plain name (German term, abbreviation)" with a one-line meaning. Check the whole spec, including diagrams, examples, and wireframes, and list a term even when the primer defines it too. Put the core terms first.

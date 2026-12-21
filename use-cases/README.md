@@ -2,7 +2,9 @@
 
 Each use case has one canonical specification named `uc-NNN-short-name.md`, created from the [template](_template.md). Keep the ID stable if the title changes. Priority rates the real need of Swiss hospitals or insurers out of 10. Each spec's Critique section lists risks to watch for during implementation.
 
-Describe the current agreed scope in the spec. Link to technical docs and source code instead of duplicating implementation details. Track proposed changes separately in [changes](../changes/README.md) until delivered.
+Describe the current agreed scope in the spec. Link to technical docs and source code instead of duplicating implementation details. Until a use case is Implemented, change its spec directly. After that, changes go through change request issues. The [implementation plans](../docs/implementation/README.md) describe how each demo is built, and the [hub requirements](../docs/hub-requirements.md) apply to every demo.
+
+**Status:** Draft (being written), Scoped (passed the readiness check), Implemented (demo built and verified), or Retired.
 
 **How to read a spec.** New to Swiss healthcare? Read the [Swiss healthcare primer](../docs/swiss-healthcare-primer.md) first. Each spec then starts with At a glance (input, AI step, output, who decides), explains its terms, actors, and documents, draws the process today and with the demo, and ends with a worked example, the synthetic data to prepare, the sources, and the critique. The "In short" column repeats the At a glance idea in one sentence.
 

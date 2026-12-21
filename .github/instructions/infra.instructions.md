@@ -4,6 +4,8 @@ applyTo: "infra/**,azure.yaml"
 
 # Azure infrastructure
 
+These rules put HUB-012 and HUB-013 in `docs/hub-requirements.md` and decision 0001 into practice.
+
 - Write infrastructure in Bicep under `infra/`, with `infra/main.bicep` as the entry point. Deploy with the Azure Developer CLI (`azd`) using `azure.yaml` at the repository root.
 - Prefer Azure Verified Modules over hand-written resources when a module exists.
 - Use Microsoft Entra ID authentication. Set `disableLocalAuth: true` on Azure AI and other services that support it. Grant access with managed identities and least-privilege role assignments, not keys or connection strings.

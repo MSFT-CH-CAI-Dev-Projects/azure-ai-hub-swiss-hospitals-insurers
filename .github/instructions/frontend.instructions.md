@@ -4,6 +4,8 @@ applyTo: "src/frontends/**"
 
 # Demo frontends
 
+These rules put the hub requirements in `docs/hub-requirements.md` into practice, mainly HUB-002 to HUB-011. If a rule here and a requirement disagree, ask the user and fix the one that is wrong.
+
 - **Design quality is a requirement.** The hub must look deliberately designed, inspired by premium product websites with a Swiss, Azure, and healthcare character, not like a generic AI-generated UI. Before creating or restyling a page, screen, or component, use the `frontend-design` skill. Use only the shared design tokens and components; don't add one-off colors, font sizes, or spacing.
 - **Languages:** Every user-facing string must be available in German, French, Italian, and English. Keep strings in translation resources rather than in components, and let the presenter switch language at runtime. Use German as the default unless the use case spec says otherwise. Send the selected language to the backend so AI output matches it.
 - **Always show the perspective.** Every demo screen shows whether it is the hospital view or the insurer view.

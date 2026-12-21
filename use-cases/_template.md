@@ -105,7 +105,7 @@ Which fictional cases and files the demo needs, so fixtures can be built before 
 ## Implementation links
 
 - Workshop: link to the workshop folder and idea number this use case came from. Add each later workshop that raised the same idea.
-- Add links to the frontend, backend, Azure design, synthetic fixtures, and related requests as they exist. Record technical details in the relevant documentation rather than duplicating them here.
+- Add links as they exist: the implementation plan in `docs/implementation/`, the parent issue, the frontend, the backend, the synthetic fixtures, and change request issues. Record technical details in the plan or other documentation rather than duplicating them here.
 
 ### Process and rules
 
@@ -121,4 +121,4 @@ Which fictional cases and files the demo needs, so fixtures can be built before 
 
 ## Open questions
 
-- Questions to validate with hospital or insurer users before the status moves to Scoped.
+- Questions to validate with hospital or insurer users. The readiness check in the `implement-use-case` skill resolves them, or records them as accepted assumptions, before the status moves to Scoped.

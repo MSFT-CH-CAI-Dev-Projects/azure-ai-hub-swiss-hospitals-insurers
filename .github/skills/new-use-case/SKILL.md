@@ -13,10 +13,11 @@ Each use case exists once, even if several workshops raise it. Before writing an
 2. Compare the idea with each spec on three points: the audience, the workflow step it supports, and the AI contribution. Titles and keywords are not enough. For example, "voice agent" can mean inbound calls or staff dictation.
 3. Classify the idea:
    - **Duplicate:** an existing spec already covers it. Add the workshop link to that spec's Implementation links and stop.
-   - **Extension:** an existing spec covers the core, but the idea adds behavior, for example a new scenario or perspective. Don't create a new spec. If the existing use case isn't implemented yet, add the behavior to its spec directly. If implementation has started, propose a change request with the `change-request` skill. Add the workshop link either way.
+   - **Extension:** an existing spec covers the core, but the idea adds behavior, for example a new scenario or perspective. Don't create a new spec. If the existing use case isn't Implemented yet, add the behavior to its spec directly. If it is already Scoped, also tell the user that the readiness check and any implementation plan must be revisited with the `implement-use-case` skill. If it is Implemented, propose a change request with the `change-request` skill. Add the workshop link either way.
+   - **Hub-wide:** the idea is a requirement for every demo or for the hub itself, such as a language, design, or sign-in rule, rather than a demo. Add it with the `hub-requirement` skill and stop.
    - **New:** the audience, workflow, or AI contribution is substantially different from every spec. Continue below.
    - **For later:** the user wants to keep it but not now. Add it to `backlog/` and stop.
-4. Show the user the classification with a one-line reason per idea and the closest existing spec. Wait for confirmation before creating specs or change requests.
+4. Show the user the classification with a one-line reason per idea and the closest existing spec. Wait for confirmation before creating specs, change requests, or hub requirements.
 
 ## 2. Gather context and clarify
 
@@ -33,7 +34,7 @@ Each use case exists once, even if several workshops raise it. Before writing an
 ## 4. Write the spec
 
 1. Copy `use-cases/_template.md` to `use-cases/uc-NNN-short-name.md` using the next free number. Keep every section in order and replace all template guidance with content.
-2. Set the status to Draft unless the user has agreed the scope, in which case use Scoped.
+2. Set the status to Draft. A spec only becomes Scoped through the readiness check in the `implement-use-case` skill.
 3. Set the priority (N/10) based on real Swiss need and the sources, not on implementation effort.
 4. Write At a glance first, as the executive summary: a short paragraph and the five-row table (Input, AI step, Output, Person decides, What we build), then the German version under `### Auf einen Blick (Deutsch)` with the rows Eingabe, KI-Schritt, Ergebnis, Entscheidung durch Menschen, and Was wir bauen. Then explain the terms, actors, and documents in Key terms and Actors and data. Key terms must list every German, French, or Italian term, abbreviation, and law, form, institution, code, or tariff name the spec uses, even if the Swiss healthcare primer (`docs/swiss-healthcare-primer.md`) defines it too.
 5. Draw the process today and with the demo as Mermaid diagrams, with the actors as lanes or participants and each step marked as Rule, AI, or Person. Add an `erDiagram` or `classDiagram` when the documents and their relations aren't obvious.
@@ -51,9 +52,9 @@ Each use case exists once, even if several workshops raise it. Before writing an
 ## 6. Update the catalog and links
 
 1. Add a row to `use-cases/README.md` with the same ID, title, perspectives, priority, status, and the one-sentence "In short" taken from At a glance. Remove the "No use cases have been added yet" line if present.
-2. Link the workshop folder and any change request that proposed the use case. If a `cr-NNN-new-*` request triggered this work, record the new spec in its Outcome section and mark it Implemented. If the idea came from `backlog/`, delete its backlog file and row.
+2. Link the workshop folder the idea came from. If the idea came from `backlog/`, delete its backlog file and row.
 3. In the workshop's README, link each idea to its spec, or to the existing spec it duplicates.
 
 ## 7. Summarize
 
-Tell the user what you created, which ideas were duplicates or extensions and where they went, and which open questions still need an answer before implementation.
+Tell the user what you created, which ideas were duplicates, extensions, or hub-wide and where they went, and which open questions still need an answer. The next step for a new spec is the readiness check in the `implement-use-case` skill.
