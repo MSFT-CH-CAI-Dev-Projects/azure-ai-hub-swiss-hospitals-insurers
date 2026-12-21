@@ -40,9 +40,9 @@ Every demo needs the same shared base: the hub app, sign-in, and infrastructure.
 1. **Settle open hub questions.** Go through the Open questions in `docs/hub-requirements.md` with the user, at least region and hosting. Turn the answers into requirements with the `hub-requirement` skill.
 2. **Decide the foundations.** Write decision records in `docs/decisions/` for the frontend and backend stack, hosting, Azure region, sign-in (meeting HUB-011), and continuous integration. Check current Azure options on Microsoft Learn. Propose each to the user and set it to Accepted once agreed.
 3. **Plan.** Write `docs/implementation/hub-foundation.md` from the plan template, with the hub requirements in place of a spec. Typical work packages:
-   - the app shell, built with the `frontend-design` skill: landing page (HUB-010), language switch (HUB-005), perspective indicator and switch (HUB-006), synthetic data notice (HUB-002), and design tokens and components (HUB-007, HUB-008, HUB-009);
+   - the app shell, built with the `frontend-design` skill: landing page (HUB-010), language switch (HUB-005), perspective indicator and switch (HUB-006), synthetic data notice (HUB-002), and design tokens and components (HUB-007, HUB-008, HUB-009, HUB-016);
    - sign-in (HUB-011);
-   - the infrastructure baseline (HUB-012, HUB-013);
+   - the infrastructure baseline (HUB-012 to HUB-015);
    - continuous integration that builds, tests, and lints every pull request.
 
    Get the user's approval, as in stage 2.

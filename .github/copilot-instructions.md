@@ -31,7 +31,7 @@ Place new files according to this layout. If something doesn't fit, ask rather t
 ## Technical conventions
 
 - **Stack:** Not chosen yet. It is decided during the hub foundation stage of the `implement-use-case` skill. Record the stack and its build, run, and test commands here then.
-- **Azure:** Infrastructure is Bicep deployed with `azd`. No Azure region is fixed yet. Take the location from parameters or environment, never hard-code it.
+- **Azure:** Infrastructure is Bicep deployed with `azd`. The hub runs in Switzerland North, and language model work uses a gpt-5.1 Standard deployment that processes data in Switzerland (HUB-014, decision 0005). Where a task needs classification, regression, or prediction, consider classical machine learning in Azure Machine Learning instead of a language model. Take the location from parameters or environment, never hard-code it.
 - **Authentication:** Use `DefaultAzureCredential` (or the language equivalent) with managed identity in Azure and the developer's `az login` locally. Don't use API keys or connection strings.
 - **UI design:** Frontends must look deliberately designed, not generic. Use the `frontend-design` skill for any UI work.
 - **Languages:** Demos support German, French, Italian, and English. AI prompts and outputs must follow the language the user selects.
@@ -42,5 +42,6 @@ Place new files according to this layout. If something doesn't fit, ask rather t
 
 - Never add real patient, insured-person, staff, hospital, or insurer data, even if de-identified, and never copy content from production systems. Fabricate all data. This keeps the demos clear of personal data under the Swiss Federal Act on Data Protection (nDSG/revFADP).
 - Never commit credentials, keys, or connection strings. Use managed identity or Key Vault references in code and infrastructure.
+- Never commit, log, or write into issues, pull requests, or Copilot memory the identifiers of the Azure environment: subscription IDs, tenant IDs, or the object IDs of users. Keep them in the local, git-ignored `azd` environment (`.azure/<environment>/.env`).
 - Demos must present AI output as decision support that a qualified person reviews, not as an autonomous clinical, coding, or coverage decision.
-- Only Microsoft employees signed in with their Microsoft work account may open the hub or call its APIs (HUB-011). Never add anonymous access, shared accounts, or access for other organisations.
+- Only presenters the hub owner has granted access, signed in with an account of the hub's own Microsoft Entra tenant, may open the hub or call its APIs (HUB-011). Never add anonymous access, shared accounts, or access for other organisations.

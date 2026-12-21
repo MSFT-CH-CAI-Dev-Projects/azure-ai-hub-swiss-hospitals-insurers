@@ -10,7 +10,7 @@ Describe the current agreed scope in the spec. Link to technical docs and source
 
 | ID | Use case | In short | Perspectives | Priority | Status |
 | --- | --- | --- | --- | --- | --- |
-| UC-001 | [Individual-medicine cost approval](uc-001-cost-approval.md) | A physician asks the insurer to pay for a medicine outside the usual rules. The demo checks the request and builds a source-linked case sheet for the medical examiner. | Hospital and insurer | 9/10 | Draft |
+| UC-001 | [Individual-medicine cost approval](uc-001-cost-approval.md) | A physician asks the insurer to pay for a medicine outside the usual rules. The demo checks the request and builds a source-linked case sheet for the medical examiner. | Hospital and insurer | 9/10 | Scoped |
 | UC-002 | [Clinical coding audit](uc-002-clinical-coding-audit.md) | Clinical coders turn a hospital stay into diagnosis and procedure codes that drive payment. The demo checks the coding against the patient file and shows each finding with a quote. | Hospital | 8/10 | Draft |
 | UC-003 | [Outpatient invoice and tariff check](uc-003-invoice-tariff-check.md) | Fixed tariff rules check an outpatient invoice. AI explains each finding and drafts the fix or the insurer's correction request. | Hospital and insurer | 6/10 | Draft |
 | UC-004 | [Document and claim intake](uc-004-document-claim-intake.md) | Hospitals and insurers receive mixed letters, forms, receipts, and photos. AI classifies, reads, and routes them, and people confirm every record or payment decision. | Hospital and insurer | 7/10 | Draft |

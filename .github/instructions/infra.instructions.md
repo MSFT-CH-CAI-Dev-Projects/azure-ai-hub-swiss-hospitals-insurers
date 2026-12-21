@@ -4,12 +4,15 @@ applyTo: "infra/**,azure.yaml"
 
 # Azure infrastructure
 
-These rules put HUB-012 and HUB-013 in `docs/hub-requirements.md` and decision 0001 into practice.
+These rules put HUB-012 to HUB-015 in `docs/hub-requirements.md` and decisions 0001, 0004, and 0005 into practice.
 
 - Write infrastructure in Bicep under `infra/`, with `infra/main.bicep` as the entry point. Deploy with the Azure Developer CLI (`azd`) using `azure.yaml` at the repository root.
 - Prefer Azure Verified Modules over hand-written resources when a module exists.
 - Use Microsoft Entra ID authentication. Set `disableLocalAuth: true` on Azure AI and other services that support it. Grant access with managed identities and least-privilege role assignments, not keys or connection strings.
-- Don't hard-code an Azure region. Take the location from a parameter, which `azd` sets from `AZURE_LOCATION`.
+- Don't hard-code an Azure region. Take the location from a parameter, which `azd` sets from `AZURE_LOCATION`. The hub's environments use `switzerlandnorth` (HUB-014).
+- Deploy language models with the Standard deployment type, which processes data in the resource's region. Don't use Global or Data Zone deployment types, or a resource outside Switzerland, unless the use case's implementation plan records the product owner's agreement (HUB-014).
+- Let apps scale to zero: set the minimum replica count of container apps to 0 and choose services and tiers that cost little or nothing when idle. Keep a budget with an alert on the hub's resource group, below CHF 1,000 per month (HUB-015).
 - Name resources from a `resourceToken` (for example, `uniqueString(subscription().id, environmentName, location)`) and tag them with `azd-env-name`.
 - Keep parameters non-secret. Put any secret that can't be avoided in Key Vault and reference it rather than passing it as a value.
+- Never put subscription IDs, tenant IDs, or user object IDs in Bicep files, parameter files, or `azure.yaml`. Read them from the local `azd` environment, which git ignores.
 - Check Bicep resource types and API versions against current documentation (Microsoft Learn MCP or the Bicep schema) rather than relying on memory.

@@ -5,7 +5,7 @@ The spec of the hub itself. A [use case spec](../use-cases/README.md) says what 
 - **IDs.** Each requirement has a stable `HUB-NNN` ID. Reference it in specs, implementation plans, issues, and pull requests. Never reuse an ID. Retire a requirement instead of deleting it.
 - **Status.** Proposed (raised, not yet agreed), Agreed (in scope, every demo must meet it), Implemented (built and verified, with a link to the evidence), or Retired (no longer applies, with the reason).
 - **Changes.** Until a requirement is Implemented, edit it here directly. After that, a change needs a change request issue with the label `hub`. Copilot handles both with the `hub-requirement` skill.
-- **What, not how.** A requirement says what must be true and how we check it. How we build it is a [decision record](decisions/README.md). For example, "only Microsoft employees can sign in" is a requirement, and "use Microsoft Entra ID sign-in limited to the Microsoft tenant" would be a decision.
+- **What, not how.** A requirement says what must be true and how we check it. How we build it is a [decision record](decisions/README.md). For example, "only named presenters can sign in" is a requirement, and "use Microsoft Entra ID sign-in with user assignment" would be a decision.
 - **Enforced in.** Each requirement names the Copilot instructions that make agents respect it. When a requirement changes, update those files in the same pull request.
 
 ## Overview
@@ -22,9 +22,14 @@ The spec of the hub itself. A [use case spec](../use-cases/README.md) says what 
 | [HUB-008](#hub-008-accessibility) | Accessibility | User experience | Agreed |
 | [HUB-009](#hub-009-swiss-formats) | Swiss formats | User experience | Agreed |
 | [HUB-010](#hub-010-one-hub-with-a-landing-page) | One hub with a landing page | User experience | Agreed |
-| [HUB-011](#hub-011-microsoft-employees-only) | Microsoft employees only | Access and security | Agreed |
+| [HUB-011](#hub-011-named-presenters-only) | Named presenters only | Access and security | Agreed |
 | [HUB-012](#hub-012-no-secrets-identity-based-access-to-azure) | No secrets, identity-based access to Azure | Access and security | Agreed |
 | [HUB-013](#hub-013-reproducible-deployment) | Reproducible deployment | Azure and operations | Agreed |
+| [HUB-014](#hub-014-switzerland-first) | Switzerland first | Azure and operations | Agreed |
+| [HUB-015](#hub-015-always-available-at-low-idle-cost) | Always available at low idle cost | Azure and operations | Agreed |
+| [HUB-016](#hub-016-presenting-screens) | Presenting screens | User experience | Agreed |
+| [HUB-017](#hub-017-no-usage-tracking) | No usage tracking | Data and privacy | Agreed |
+| [HUB-018](#hub-018-disclosed-ai-made-content) | Disclosed AI-made content | Data and privacy | Agreed |
 
 ## Data and privacy
 
@@ -43,6 +48,24 @@ The spec of the hub itself. A [use case spec](../use-cases/README.md) says what 
 - **How we check:** Screenshots of every demo screen in each language show the notice.
 - **Status:** Agreed
 - **Enforced in:** `.github/instructions/frontend.instructions.md`
+
+### HUB-017: No usage tracking
+
+- **Requirement:** The hub records nothing about who uses it or what they do in a demo, beyond the operational logs Azure needs to run and troubleshoot it. There are no analytics or tracking scripts and no per-user telemetry.
+- **Why:** There is nothing the team needs to analyse, and it keeps personal data out of the hub. Decided by the product owner on 2026-12-21.
+- **How we check:** A review of the frontend and the infrastructure finds no analytics, tracking scripts, or user-level telemetry, and no server-side store of demo actions.
+- **Status:** Agreed
+- **Notes:** A demo keeps its working state, such as the findings a presenter accepted, in the browser session unless its spec says otherwise. Storing demo state in Azure is parked in the [backlog](../backlog/persistent-demo-state.md).
+- **Enforced in:** `.github/instructions/implementation.instructions.md`, `.github/instructions/frontend.instructions.md`
+
+### HUB-018: Disclosed AI-made content
+
+- **Requirement:** Synthetic content that was created with AI and not reviewed by a domain expert, such as fictional medical documents, says so. Each fixture folder README states how the content was made and that no clinician or medical examiner reviewed it, and each demo shows a short statement to the audience in the selected language.
+- **Why:** The team has no clinician or medical examiner to review the fictional medical content. Saying so openly keeps the demos credible. Decided by the product owner on 2026-12-21.
+- **How we check:** Fixture READMEs state the method and the review status. Screenshots show the statement in each language.
+- **Status:** Agreed
+- **Notes:** If an expert reviews a fixture later, its README records who reviewed it (by role, not by name) and when, and the demo statement changes accordingly.
+- **Enforced in:** `.github/instructions/synthetic-data.instructions.md`, `.github/instructions/frontend.instructions.md`
 
 ## AI behaviour
 
@@ -114,15 +137,23 @@ The spec of the hub itself. A [use case spec](../use-cases/README.md) says what 
 - **Status:** Agreed
 - **Enforced in:** `.github/instructions/frontend.instructions.md`, `src/frontends/README.md`
 
+### HUB-016: Presenting screens
+
+- **Requirement:** Every screen works on a laptop connected to a projector at 1920 × 1080 and on laptop screens from 1366 × 768 upwards, without horizontal scrolling or cut-off content. Tablets and phones don't need to be supported.
+- **Why:** A presenter shows the demos from a laptop, often on a projector. Decided by the product owner on 2026-12-21.
+- **How we check:** Screenshots of each new screen at 1920 × 1080 and at 1366 × 768.
+- **Status:** Agreed
+- **Enforced in:** `.github/instructions/frontend.instructions.md`
+
 ## Access and security
 
-### HUB-011: Microsoft employees only
+### HUB-011: Named presenters only
 
-- **Requirement:** Only Microsoft employees, signed in with their Microsoft work account (an `@microsoft.com` address), can open the hub and call its APIs. Everyone else is refused, including personal Microsoft accounts, guest accounts, and accounts of other organisations. There is no anonymous access and no shared account.
-- **Why:** The hub is an internal Microsoft demo. Decided by the product owner on 2026-12-21.
-- **How we check:** A `@microsoft.com` account can sign in. A personal account and a work account of another organisation are refused. A request to the API without a valid sign-in is rejected.
+- **Requirement:** Only people the hub owner has explicitly granted access can open the hub and call its APIs. They sign in with an account of the Microsoft Entra tenant the hub is deployed to, the demo tenant. At first, that is only the hub owner. Everyone else is refused, including accounts of the demo tenant without access, personal Microsoft accounts, and accounts of other organisations. There is no anonymous access and no shared account.
+- **Why:** The hub is a Microsoft demo that a presenter shows to customers. It runs in a Microsoft-managed demo tenant, and registering an app in the Microsoft corporate tenant isn't possible. Decided by the product owner on 2026-12-21. It replaces the earlier wording "Microsoft employees only".
+- **How we check:** The hub owner can sign in. An account of the demo tenant without access is refused. A request to the API without a valid sign-in, or from an account without access, is rejected.
 - **Status:** Agreed
-- **Notes:** Customers see the demos through a Microsoft presenter. Letting customers use a demo themselves would need a change to this requirement. How to implement it, for example the Microsoft Entra ID setup, is decided in a decision record during the hub foundation. That decision must check whether registering an app in the Microsoft corporate tenant needs internal approval.
+- **Notes:** Customers see the demos through a presenter. To let a colleague present, the hub owner grants them access, for example by adding them as a user of the demo tenant. In the current demo tenant, adding users or inviting guests needs a tenant administrator or the Guest Inviter role. Letting customers use a demo themselves would need a change to this requirement. How sign-in is built is decided in [decision 0006](decisions/0006-sign-in-with-entra-id-and-user-assignment.md).
 - **Enforced in:** `.github/copilot-instructions.md` (Non-negotiable rules), `.github/instructions/implementation.instructions.md`
 
 ### HUB-012: No secrets, identity-based access to Azure
@@ -141,13 +172,29 @@ The spec of the hub itself. A [use case spec](../use-cases/README.md) says what 
 - **Why:** Anyone on the team must be able to stand up their own copy of the hub for a presentation or for development.
 - **How we check:** A deployment into a new environment succeeds without manual steps in the Azure portal.
 - **Status:** Agreed
+- **Notes:** Identifiers of the target environment, such as the subscription ID, the tenant ID, and the object IDs of presenters, are configuration too. They live in the local `azd` environment (`.azure/<environment>/.env`), which git ignores, and never in the repository.
 - **Enforced in:** `.github/copilot-instructions.md`, `.github/instructions/infra.instructions.md`. Decision: [0001](decisions/0001-bicep-and-azd-for-infrastructure.md).
+
+### HUB-014: Switzerland first
+
+- **Requirement:** The hub's Azure resources run in the Switzerland North region, and requests to language models are processed in Switzerland. A service that isn't available in a Swiss region may run elsewhere only if the product owner agrees. The use case's implementation plan then names the service, the region, the data that leaves Switzerland, and why.
+- **Why:** Where data is processed is one of the first questions Swiss hospitals and insurers ask. Even with synthetic data, the demos should show that the AI can run in Switzerland. Decided by the product owner on 2026-12-21.
+- **How we check:** The deployed resources are in Switzerland North, and every model deployment uses a deployment type that processes data in its region. Any exception is listed in an implementation plan with the product owner's agreement.
+- **Status:** Agreed
+- **Notes:** AI in the hub doesn't only mean language models. Where a use case needs classification, regression, or prediction, classical machine learning is welcome. Which models and services we use is decided in [decision 0005](decisions/0005-switzerland-north-and-ai-services.md).
+- **Enforced in:** `.github/copilot-instructions.md` (Technical conventions), `.github/instructions/infra.instructions.md`
+
+### HUB-015: Always available at low idle cost
+
+- **Requirement:** The hub stays deployed, so a presenter can open it at any time without preparing a deployment. Its compute scales to zero when nobody uses it. The hub's Azure costs stay below CHF 1,000 per month, and a budget alert warns before that limit is reached.
+- **Why:** Presenters need the demos at short notice, but most of the time nobody uses them. Decided by the product owner on 2026-12-21. The limit is a ceiling, and lower costs are better.
+- **How we check:** The apps run with zero replicas when idle. A budget with an alert exists for the hub's resource group. The monthly costs in Microsoft Cost Management stay below the limit.
+- **Status:** Agreed
+- **Notes:** The first request after an idle period takes a few seconds longer while the app starts, so open the hub shortly before a meeting.
+- **Enforced in:** `.github/instructions/infra.instructions.md`
 
 ## Open questions
 
 Questions that may become requirements. Settle them with the product owner, at the latest during the hub foundation.
 
-- **Region and data residency:** Must the hub run in a Swiss Azure region? Some candidate services aren't offered there, for example for [UC-004](../use-cases/uc-004-document-claim-intake.md), [UC-007](../use-cases/uc-007-registry-deidentification-case-risk.md), and [UC-010](../use-cases/uc-010-avatar-onboarding-roleplay.md).
-- **Availability and cost:** Does the hub run all the time, or is it deployed before a presentation and removed afterwards? Is there a monthly cost limit?
-- **Presenting setting:** Which devices and screen sizes must work, for example a laptop on a projector or a tablet?
-- **Usage data:** What, if anything, may the hub record about its use?
+None at the moment. The questions on region, availability and cost, presenting devices, and usage data were answered on 2026-12-21 and became HUB-014 to HUB-017.

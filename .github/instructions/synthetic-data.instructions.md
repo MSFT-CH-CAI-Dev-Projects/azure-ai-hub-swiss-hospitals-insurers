@@ -8,4 +8,5 @@ applyTo: "data/**"
 - Use fictitious names for hospitals and insurers, never real organizations.
 - Put fixtures in `data/synthetic/uc-NNN/` for a single use case or `data/synthetic/shared/` when several demos use them.
 - Each dataset folder needs a README that explains how the data was generated, what it contains, which perspective it belongs to (hospital, insurer, or shared), and which code consumes it.
+- If content was created with AI, the README says so and states whether a domain expert, such as a clinician or a medical examiner, reviewed it. If nobody did, it says that too, and the demo shows a short statement to the audience (HUB-018). Record a reviewer by role and date, never by name.
 - If data is produced by a script, commit the script alongside the data so it can be regenerated.

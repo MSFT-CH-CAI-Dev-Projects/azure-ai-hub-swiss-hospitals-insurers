@@ -63,7 +63,7 @@ flowchart LR
 5. **Verify and close.** Check every acceptance criterion in German and one other language and from each perspective, and post the evidence in the parent issue. Then set the spec to Implemented.
 6. **Change it later.** After a use case is Implemented, behavior changes need a change request issue. For example: “For `uc-001`, add a follow-up request to continue a treatment that was already approved. Keep the first-request scenarios unchanged. Done when the demo shows the case sheet for a synthetic follow-up request, with the earlier approval linked.” If a demo doesn't do what its spec says, open a bug instead.
 
-**Requirements for the whole hub**, such as “all demos in German, French, Italian, and English” or “only Microsoft employees can sign in”, go into the [hub requirements](docs/hub-requirements.md), not into a use case. Before the first demo, a hub foundation builds the shared app shell, sign-in, and infrastructure that every demo uses.
+**Requirements for the whole hub**, such as “all demos in German, French, Italian, and English” or “only named presenters can sign in”, go into the [hub requirements](docs/hub-requirements.md), not into a use case. Before the first demo, a hub foundation builds the shared app shell, sign-in, and infrastructure that every demo uses.
 
 Use the same `uc-NNN` ID across specs, plans, issues, labels, and fixtures, and `hub` for shared work. The repository is public, so issues and pull requests must not contain customer names, internal information, or real data.
 

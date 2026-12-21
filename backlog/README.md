@@ -8,3 +8,4 @@ Ideas we may pick up much later, but not now. A backlog idea is not a commitment
 | Idea | Summary |
 | --- | --- |
 | [Explorable AI healthcare enterprise](explorable-ai-enterprise.md) | A 2D or 3D walk-through of a future Swiss hospital or insurer, where each room introduces an implemented use case. |
+| [Persistent demo state](persistent-demo-state.md) | Store a demo's working state in Azure so it survives a reload and can be continued later or elsewhere. |

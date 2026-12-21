@@ -30,3 +30,8 @@ Accepted decisions aren't edited later. To change one, write a new record and se
 | --- | --- | --- | --- |
 | [0001](0001-bicep-and-azd-for-infrastructure.md) | Bicep and the Azure Developer CLI for infrastructure | Accepted | 2026-12-18 |
 | [0002](0002-specs-in-repo-work-in-github-issues.md) | Specs in the repository, work in GitHub Issues | Accepted | 2026-12-21 |
+| [0003](0003-react-and-fastapi-stack.md) | React with TypeScript and Python FastAPI | Accepted | 2026-12-21 |
+| [0004](0004-azure-container-apps-hosting.md) | Azure Container Apps hosting | Accepted | 2026-12-21 |
+| [0005](0005-switzerland-north-and-ai-services.md) | Switzerland North and the hub's AI services | Accepted | 2026-12-21 |
+| [0006](0006-sign-in-with-entra-id-and-user-assignment.md) | Sign-in with Microsoft Entra ID and user assignment | Accepted | 2026-12-21 |
+| [0007](0007-ci-in-github-actions-manual-deployment.md) | Checks in GitHub Actions, deployment from the owner's machine | Accepted | 2026-12-21 |

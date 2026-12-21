@@ -11,7 +11,7 @@ description: Capture, change, or retire hub-wide requirements of the Swiss Healt
 
 | The request | Where it goes |
 | --- | --- |
-| Applies to every demo or to the hub itself, for example "the demos must work in four languages" or "only Microsoft employees may sign in" | A hub requirement: continue below. |
+| Applies to every demo or to the hub itself, for example "the demos must work in four languages" or "only named presenters may sign in" | A hub requirement: continue below. |
 | Applies to one use case | That use case's spec, or a change request if the use case is Implemented. |
 | Is a technical choice about how to meet a requirement, for example "use Microsoft Entra ID" | A decision record in `docs/decisions/`. If the need behind it isn't captured yet, add that need as a requirement too. |
 | Is for much later | A note in `backlog/`. |
