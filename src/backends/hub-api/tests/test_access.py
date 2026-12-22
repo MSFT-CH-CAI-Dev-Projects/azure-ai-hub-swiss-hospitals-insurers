@@ -1,5 +1,5 @@
 import json
-from base64 import b64encode
+from base64 import b64encode, urlsafe_b64encode
 from collections.abc import Iterator
 from pathlib import Path
 from uuid import uuid4
@@ -13,7 +13,7 @@ from hub_api.main import create_app
 HEADER = "X-MS-CLIENT-PRINCIPAL"
 
 
-def principal(*claims: tuple[str, str], provider: str = "aad") -> str:
+def principal(*claims: tuple[str, object], provider: str = "aad") -> str:
     payload = {
         "auth_typ": provider,
         "claims": [{"typ": key, "val": val} for key, val in claims],
@@ -61,6 +61,11 @@ def test_unsigned_requests_get_no_hub_content(
         (principal(("roles", "Presenter")), 401),
         (principal(("tid", "demo"), ("tid", "other"), ("roles", "Presenter")), 401),
         (principal(("tid", "demo"), ("roles", "Presenter"), provider="other"), 401),
+        (principal(("tid", ["demo"]), ("roles", "Presenter")), 401),
+        (principal(("tid", "demo"), ("roles", ["Presenter", 1])), 401),
+        (principal(("tid", "demo"), ("roles", ["presenter", "Reader"])), 403),
+        (principal(("tid", "demo"), ("name", "Presenter")), 403),
+        (principal(("tid", "other"), ("roles", ["Presenter"])), 403),
         (principal(("tid", "other"), ("roles", "Presenter")), 403),
         (principal(("tid", "demo")), 403),
         (principal(("tid", "demo"), ("roles", "presenter")), 403),
@@ -86,6 +91,11 @@ def test_duplicate_principals_are_not_combined(client: TestClient) -> None:
     "header",
     [
         principal(("tid", "demo"), ("roles", "Reader"), ("roles", "Presenter")),
+        principal(("tid", "demo"), ("iat", 1700000000), ("roles", "Presenter")),
+        principal(("tid", "demo"), ("roles", ["Reader", "Presenter"]), provider="AAD"),
+        principal(
+            ("tid", "demo"), ("roles", "Presenter"), provider="AzureActiveDirectory"
+        ),
         principal(
             ("http://schemas.microsoft.com/identity/claims/tenantid", "demo"),
             (
@@ -103,6 +113,22 @@ def test_catalog_is_empty_and_access_is_rechecked(
     assert response.json() == []
     assert response.headers["cache-control"] == "no-store"
     assert client.get("/api/demos").status_code == 401
+
+
+def test_unpadded_urlsafe_identity_keeps_the_same_access_checks(
+    client: TestClient,
+) -> None:
+    payload = {
+        "auth_typ": "aad",
+        "claims": [
+            {"typ": "tid", "val": "demo"},
+            {"typ": "roles", "val": "Presenter"},
+            {"typ": "note", "val": "~~~"},
+        ],
+    }
+    header = urlsafe_b64encode(json.dumps(payload).encode()).decode().rstrip("=")
+    assert client.get("/api/demos", headers={HEADER: header}).status_code == 200
+    assert client.get("/api/demos", headers={HEADER: header + "!"}).status_code == 401
 
 
 def test_only_page_routes_fall_back_to_the_shell(client: TestClient) -> None:
@@ -141,5 +167,29 @@ def test_diagnostics_have_codes_not_request_data(
         assert client.get("/api/demos", headers={HEADER: invalid}).status_code == 401
         valid = principal(("tid", "demo"), ("roles", "Presenter"))
         assert client.get("/private-path", headers={HEADER: valid}).status_code == 503
-    assert caplog.messages == ["AUTH_PRINCIPAL_INVALID", "FRONTEND_UNAVAILABLE"]
+    assert caplog.messages == [
+        "AUTH_PRINCIPAL_PROVIDER_INVALID",
+        "FRONTEND_UNAVAILABLE",
+    ]
+    assert all(record.exc_info is None for record in caplog.records)
+
+
+@pytest.mark.parametrize(
+    ("header", "code"),
+    [
+        ("invalid!", "AUTH_PRINCIPAL_ENCODING_INVALID"),
+        (b64encode(b"not-json").decode(), "AUTH_PRINCIPAL_JSON_INVALID"),
+        (
+            principal(("tid", "demo"), ("roles", {"private": "value"})),
+            "AUTH_PRINCIPAL_CLAIMS_INVALID",
+        ),
+        (principal(("roles", "Presenter")), "AUTH_PRINCIPAL_TENANT_INVALID"),
+    ],
+)
+def test_diagnostic_distinguishes_failure_stage_without_values(
+    client: TestClient, caplog: pytest.LogCaptureFixture, header: str, code: str
+) -> None:
+    response = client.get("/api/demos", headers={HEADER: header})
+    assert response.status_code == 401
+    assert caplog.messages == [code]
     assert all(record.exc_info is None for record in caplog.records)

@@ -5,7 +5,7 @@ from typing import Literal
 from uuid import UUID
 
 from fastapi import Request, status
-from pydantic import BaseModel
+from pydantic import BaseModel, ValidationError, field_validator
 
 logger = logging.getLogger(__name__)
 
@@ -22,6 +22,37 @@ class Claim(BaseModel):
 class Principal(BaseModel):
     auth_typ: Literal["aad"]
     claims: list[Claim]
+
+    @field_validator("auth_typ", mode="before")
+    @classmethod
+    def entra_provider(cls, value: object) -> object:
+        if isinstance(value, str) and value.lower() in {"aad", "azureactivedirectory"}:
+            return "aad"
+        return value
+
+    @field_validator("claims", mode="before")
+    @classmethod
+    def access_claims(cls, value: object) -> object:
+        if not isinstance(value, list):
+            return value
+
+        claims: list[object] = []
+        for claim in value:
+            # Leave malformed entries and already constructed claims to Pydantic.
+            if (
+                not isinstance(claim, dict)
+                or not isinstance(claim.get("typ"), str)
+                or "val" not in claim
+            ):
+                claims.append(claim)
+                continue
+            kind = claim["typ"]
+            # Non-authorisation values such as timestamps need not be strings.
+            if kind in ROLE_CLAIMS and isinstance(claim.get("val"), list):
+                claims.extend({"typ": kind, "val": role} for role in claim["val"])
+            elif kind in TENANT_CLAIMS or kind in ROLE_CLAIMS:
+                claims.append(claim)
+        return claims
 
 
 def container_tenant() -> str | None:
@@ -40,13 +71,30 @@ def easy_auth_principal(request: Request) -> Principal | None:
     if not values:
         return None
     if len(values) != 1:
-        logger.warning("AUTH_PRINCIPAL_INVALID")
+        logger.warning("AUTH_PRINCIPAL_DUPLICATE")
+        return None
+
+    encoded = values[0]
+    if "=" not in encoded:
+        encoded += "=" * (-len(encoded) % 4)
+    try:
+        decoded = b64decode(encoded, altchars=b"-_", validate=True)
+    except ValueError:
+        logger.warning("AUTH_PRINCIPAL_ENCODING_INVALID")
         return None
     try:
-        return Principal.model_validate_json(b64decode(values[0], validate=True))
-    except ValueError:
-        # Validation errors include input values. Never log the exception.
-        logger.warning("AUTH_PRINCIPAL_INVALID")
+        return Principal.model_validate_json(decoded)
+    except ValidationError as error:
+        # Never emit the exception, input, claim names or values.
+        first = error.errors(
+            include_input=False, include_context=False, include_url=False
+        )[0]
+        if first["type"] == "json_invalid":
+            logger.warning("AUTH_PRINCIPAL_JSON_INVALID")
+        elif first["loc"] == ("auth_typ",):
+            logger.warning("AUTH_PRINCIPAL_PROVIDER_INVALID")
+        else:
+            logger.warning("AUTH_PRINCIPAL_CLAIMS_INVALID")
         return None
 
 
@@ -55,6 +103,7 @@ def denial_status(principal: Principal | None, tenant: str | None) -> int | None
         return status.HTTP_401_UNAUTHORIZED
     tenants = {c.val.lower() for c in principal.claims if c.typ in TENANT_CLAIMS}
     if len(tenants) != 1 or "" in tenants:
+        logger.warning("AUTH_PRINCIPAL_TENANT_INVALID")
         return status.HTTP_401_UNAUTHORIZED
     if tenant not in tenants:
         return status.HTTP_403_FORBIDDEN
