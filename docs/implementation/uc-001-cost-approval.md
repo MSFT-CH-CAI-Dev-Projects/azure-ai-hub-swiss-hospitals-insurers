@@ -4,7 +4,7 @@
 
 **Spec:** [UC-001: Individual-medicine cost approval](../../use-cases/uc-001-cost-approval.md) (Scoped)
 
-**Parent issue:** Not created. Scope: `uc-001`.
+**Parent issue:** [#9](https://github.com/MSFT-CH-CAI-Dev-Projects/azure-ai-hub-swiss-hospitals-insurers/issues/9)
 
 **Hub requirements:** [HUB-001 to HUB-019](../hub-requirements.md#overview). Build only after the [hub foundation](hub-foundation.md) is verified.
 
@@ -136,14 +136,14 @@ Each row becomes one `uc-001` Task and one pull request. Start after the foundat
 
 | # | Work package | Done when | Issue |
 | --- | --- | --- | --- |
-| <a name="u1"></a>U1 | Documents and answer keys | Generate all inputs for A to D, including the scan and B's downloadable fictional study. Generate a re-export and a mismatched study for tests. Validate manifest, page index, page counts, 11 rules and expected findings. README and documents disclose synthetic origin and review status. | Pending |
-| <a name="u2"></a>U2 | Document Intelligence and page reader | Provision Layout and grant the app and designated evaluator account-scoped data roles in Bicep. Read A to D including the scan. Test the separate in-memory study reader on generated PDFs. Save only sanitised page samples for CI. Test spans, unreadable pages, error handling and early deletion. | Pending |
-| <a name="u3"></a>U3 | Extraction and checklist | Validate structured candidates, source spans and all checklist rules. Pass the offline A to D and bad-evidence cases, then exercise live extraction on A to D locally without consulting answer keys at runtime. | Pending |
-| <a name="u4"></a>U4 | Package, review and insurer API | Protected routes enforce manifest membership, upload limits and snapshot validation. Test B transitions, C choices, typed edits, invalid files, stale snapshots, both perspectives and failures. `/present` cannot trigger extraction. | Pending |
-| <a name="u5"></a>U5 | Hospital workflow | Using `frontend-design` and shared components, open each case, follow a quote to the PDF page, add B's study both ways, edit time, handle a conflict and explicitly confirm review. Keyboard and browser tests cover all actions. | Pending |
-| <a name="u6"></a>U6 | Insurer workflow and session | The same case opens as a draft with evidence, open points, reviewer action and blank notes. Test language and perspective changes, reset across cases, stale responses and sign-out. | Pending |
-| <a name="u7"></a>U7 | Azure integration and catalog | Add only runtime fixtures to the foundation's remote build context. Deploy the ACR-built image, verify both services with managed identity, B's two study paths and D's scan. Publish one working entry with both perspectives. | Pending |
-| <a name="u8"></a>U8 | Evaluation and presentation | Provide repeatable local live evaluation and signed-in Playwright checks. Run both, check all rows below, and post sanitised evidence in the parent issue for sign-off. | Pending |
+| <a name="u1"></a>U1 | Documents and answer keys | Generate all inputs for A to D, including the scan and B's downloadable fictional study. Generate a re-export and a mismatched study for tests. Validate manifest, page index, page counts, 11 rules and expected findings. README and documents disclose synthetic origin and review status. | [#10](https://github.com/MSFT-CH-CAI-Dev-Projects/azure-ai-hub-swiss-hospitals-insurers/issues/10) |
+| <a name="u2"></a>U2 | Document Intelligence and page reader | Provision Layout and grant the app and designated evaluator account-scoped data roles in Bicep. Read A to D including the scan. Test the separate in-memory study reader on generated PDFs. Save only sanitised page samples for CI. Test spans, unreadable pages, error handling and early deletion. | [#11](https://github.com/MSFT-CH-CAI-Dev-Projects/azure-ai-hub-swiss-hospitals-insurers/issues/11) |
+| <a name="u3"></a>U3 | Extraction and checklist | Validate structured candidates, source spans and all checklist rules. Pass the offline A to D and bad-evidence cases, then exercise live extraction on A to D locally without consulting answer keys at runtime. | [#12](https://github.com/MSFT-CH-CAI-Dev-Projects/azure-ai-hub-swiss-hospitals-insurers/issues/12) |
+| <a name="u4"></a>U4 | Package, review and insurer API | Protected routes enforce manifest membership, upload limits and snapshot validation. Test B transitions, C choices, typed edits, invalid files, stale snapshots, both perspectives and failures. `/present` cannot trigger extraction. | [#13](https://github.com/MSFT-CH-CAI-Dev-Projects/azure-ai-hub-swiss-hospitals-insurers/issues/13) |
+| <a name="u5"></a>U5 | Hospital workflow | Using `frontend-design` and shared components, open each case, follow a quote to the PDF page, add B's study both ways, edit time, handle a conflict and explicitly confirm review. Keyboard and browser tests cover all actions. | [#14](https://github.com/MSFT-CH-CAI-Dev-Projects/azure-ai-hub-swiss-hospitals-insurers/issues/14) |
+| <a name="u6"></a>U6 | Insurer workflow and session | The same case opens as a draft with evidence, open points, reviewer action and blank notes. Test language and perspective changes, reset across cases, stale responses and sign-out. | [#15](https://github.com/MSFT-CH-CAI-Dev-Projects/azure-ai-hub-swiss-hospitals-insurers/issues/15) |
+| <a name="u7"></a>U7 | Azure integration and catalog | Add only runtime fixtures to the foundation's remote build context. Deploy the ACR-built image, verify both services with managed identity, B's two study paths and D's scan. Publish one working entry with both perspectives. | [#16](https://github.com/MSFT-CH-CAI-Dev-Projects/azure-ai-hub-swiss-hospitals-insurers/issues/16) |
+| <a name="u8"></a>U8 | Evaluation and presentation | Provide repeatable local live evaluation and signed-in Playwright checks. Run both, check all rows below, and post sanitised evidence in the parent issue for sign-off. | [#17](https://github.com/MSFT-CH-CAI-Dev-Projects/azure-ai-hub-swiss-hospitals-insurers/issues/17) |
 
 ## Verification
 

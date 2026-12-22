@@ -4,7 +4,7 @@
 
 **Spec:** [Hub requirements](../hub-requirements.md)
 
-**Parent issue:** Not created. Scope: `hub`.
+**Parent issue:** [#1](https://github.com/MSFT-CH-CAI-Dev-Projects/azure-ai-hub-swiss-hospitals-insurers/issues/1)
 
 **Hub requirements:** [HUB-001 to HUB-019](../hub-requirements.md#overview). The [verification table](#verification) separates checks possible on the shell from those that need the first real demo.
 
@@ -103,13 +103,13 @@ One `hub` Task and one pull request per row, in order. CI runs without an Azure 
 
 | # | Work package | Done when | Issue |
 | --- | --- | --- | --- |
-| <a name="h1"></a>H1 | Project skeleton and CI | Locked npm and uv projects build and test without a local container runtime. GitHub Actions on pull requests and `main` runs TypeScript, ESLint, Vitest, Vite build, Ruff, pytest and a disposable image build on hosted Linux without Azure access. The initial app denies requests by default. | Pending |
-| <a name="h2"></a>H2 | Request boundary and catalog | `src/backends/hub-api/` protects the catalog, deep links, assets and API errors. Tests cover the role matrix, API vs page routing, code-only diagnostics and absence of the local stand-in from the image. | Pending |
-| <a name="h3"></a>H3 | Multilingual shell | Using `frontend-design`, implement the catalog, switches, shared notices, review controls and Swiss formatting. Playwright exercises empty, error and test entries in all languages at both screen sizes, including keyboard and accessibility checks. | Pending |
-| <a name="h4"></a>H4 | Regional base | Root `azure.yaml` and `infra/main.bicep` provision the group, registry, identity, roles, environment, logs, model and budget with `azd provision` in an empty environment. Include the designated local evaluator's account-scoped OpenAI User grant. CI builds and lints every Bicep entry point. | Pending |
-| <a name="h5"></a>H5 | Directory provisioning | Run [0008](../decisions/0008-provisioning-presenter-access.md) against the target tenant, then repeat with no writes. Simulated tests cover ambiguous targets, denied operations, removal and delayed replication. No directory write permission is assigned to the hub. | Pending |
-| <a name="h6"></a>H6 | Protected rollout | ACR Tasks builds the release image in Azure. Service Bicep delivers its digest behind sign-in. A failed build or preflight stops rollout. A clean deployment, repeat provision and code-only redeploy succeed without a local container runtime. | Pending |
-| <a name="h7"></a>H7 | Verification and runbook | Document setup, rollout, access changes, teardown, cost response and the verified build, run and test commands, including the Stack line. Provide repeatable checks and sanitised evidence for the matrix below. | Pending |
+| <a name="h1"></a>H1 | Project skeleton and CI | Locked npm and uv projects build and test without a local container runtime. GitHub Actions on pull requests and `main` runs TypeScript, ESLint, Vitest, Vite build, Ruff, pytest and a disposable image build on hosted Linux without Azure access. The initial app denies requests by default. | [#2](https://github.com/MSFT-CH-CAI-Dev-Projects/azure-ai-hub-swiss-hospitals-insurers/issues/2) |
+| <a name="h2"></a>H2 | Request boundary and catalog | `src/backends/hub-api/` protects the catalog, deep links, assets and API errors. Tests cover the role matrix, API vs page routing, code-only diagnostics and absence of the local stand-in from the image. | [#3](https://github.com/MSFT-CH-CAI-Dev-Projects/azure-ai-hub-swiss-hospitals-insurers/issues/3) |
+| <a name="h3"></a>H3 | Multilingual shell | Using `frontend-design`, implement the catalog, switches, shared notices, review controls and Swiss formatting. Playwright exercises empty, error and test entries in all languages at both screen sizes, including keyboard and accessibility checks. | [#4](https://github.com/MSFT-CH-CAI-Dev-Projects/azure-ai-hub-swiss-hospitals-insurers/issues/4) |
+| <a name="h4"></a>H4 | Regional base | Root `azure.yaml` and `infra/main.bicep` provision the group, registry, identity, roles, environment, logs, model and budget with `azd provision` in an empty environment. Include the designated local evaluator's account-scoped OpenAI User grant. CI builds and lints every Bicep entry point. | [#5](https://github.com/MSFT-CH-CAI-Dev-Projects/azure-ai-hub-swiss-hospitals-insurers/issues/5) |
+| <a name="h5"></a>H5 | Directory provisioning | Run [0008](../decisions/0008-provisioning-presenter-access.md) against the target tenant, then repeat with no writes. Simulated tests cover ambiguous targets, denied operations, removal and delayed replication. No directory write permission is assigned to the hub. | [#6](https://github.com/MSFT-CH-CAI-Dev-Projects/azure-ai-hub-swiss-hospitals-insurers/issues/6) |
+| <a name="h6"></a>H6 | Protected rollout | ACR Tasks builds the release image in Azure. Service Bicep delivers its digest behind sign-in. A failed build or preflight stops rollout. A clean deployment, repeat provision and code-only redeploy succeed without a local container runtime. | [#7](https://github.com/MSFT-CH-CAI-Dev-Projects/azure-ai-hub-swiss-hospitals-insurers/issues/7) |
+| <a name="h7"></a>H7 | Verification and runbook | Document setup, rollout, access changes, teardown, cost response and the verified build, run and test commands, including the Stack line. Provide repeatable checks and sanitised evidence for the matrix below. | [#8](https://github.com/MSFT-CH-CAI-Dev-Projects/azure-ai-hub-swiss-hospitals-insurers/issues/8) |
 
 ## Verification
 
