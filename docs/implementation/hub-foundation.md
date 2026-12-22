@@ -53,7 +53,7 @@ flowchart LR
 
 ### Provisioning order
 
-See the [setup and cleanup guide](../azure-setup.md) and the [Bicep entry point](../../infra/main.bicep). H4 provisions the base only. The [access module](../../infra/access.bicep) treats the normal deployer as the local evaluator; directory administration remains separate.
+See the [setup and cleanup guide](../azure-setup.md) and the [Bicep entry point](../../infra/main.bicep). H4 provisions the base only. The [access module](../../infra/access.bicep) treats the normal deployer as the local evaluator; [directory provisioning](../../infra/directory/provision.py) is a separate `postprovision` hook. Follow the [presenter runbook](../azure-setup.md#presenter-access) to change assignments without redeploying the base.
 
 1. The owner runs `azd provision` using root `azure.yaml` and `infra/main.bicep` to create the resource group and shared resources. Prefer pinned Azure Verified Modules, derive names from `resourceToken`, tag with `azd-env-name` and take location from `AZURE_LOCATION`. Reject an environment outside Switzerland North.
 2. After provisioning, derive the public app host from the app name and environment default domain. The [directory hook](../decisions/0008-provisioning-presenter-access.md) creates or verifies the single-tenant registration, `Presenter` user role and enterprise application with `appRoleAssignmentRequired`. Verify that the normal deploying account owns **both** objects. Read back the exact callback and assignments. No tenant administration is needed by the running app.
