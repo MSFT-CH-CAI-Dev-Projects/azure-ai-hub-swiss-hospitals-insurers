@@ -30,14 +30,15 @@ The spec of the hub itself. A [use case spec](../use-cases/README.md) says what 
 | [HUB-016](#hub-016-presenting-screens) | Presenting screens | User experience | Agreed |
 | [HUB-017](#hub-017-no-usage-tracking) | No usage tracking | Data and privacy | Agreed |
 | [HUB-018](#hub-018-disclosed-ai-made-content) | Disclosed AI-made content | Data and privacy | Agreed |
+| [HUB-019](#hub-019-container-builds-without-docker-desktop) | Container builds without Docker Desktop | Azure and operations | Agreed |
 
 ## Data and privacy
 
 ### HUB-001: Synthetic data only
 
-- **Requirement:** The hub uses fabricated data only. It contains no real patient, insured-person, staff, hospital, or insurer data, even if de-identified, and no content copied from production systems. Fixtures use fictional organisation names.
+- **Requirement:** Each demo supplies all the fictional material needed to run its scenarios, including any PDFs and attachments. Presenters do not need to source their own data. The hub uses fabricated data only. It contains no real patient, insured-person, staff, hospital, or insurer data, even if de-identified, and no content copied from production systems. Fixtures use fictional organisation names.
 - **Why:** Keeps the demos clear of personal data under the Swiss Federal Act on Data Protection (nDSG/revFADP), and lets presenters show them to any audience.
-- **How we check:** Every fixture folder in `data/synthetic/` has a README that explains how its data was made. Pull request reviews check new fixtures.
+- **How we check:** Walk through each scenario using only the supplied material, including any files the presenter must add during the demo. Every fixture folder in `data/synthetic/` has a README that explains how its data was made. Pull request reviews check new fixtures.
 - **Status:** Agreed
 - **Enforced in:** `.github/copilot-instructions.md` (Non-negotiable rules), `.github/instructions/synthetic-data.instructions.md`
 
@@ -192,6 +193,15 @@ The spec of the hub itself. A [use case spec](../use-cases/README.md) says what 
 - **Status:** Agreed
 - **Notes:** The first request after an idle period takes a few seconds longer while the app starts, so open the hub shortly before a meeting.
 - **Enforced in:** `.github/instructions/infra.instructions.md`
+
+### HUB-019: Container builds without Docker Desktop
+
+- **Requirement:** No hub workflow uses or requires Docker Desktop. Build deployment images in Azure whenever possible. Developers can build and test the frontend and backend without a local container runtime.
+- **Why:** The development workflow must work on machines where Docker Desktop is not licensed for use.
+- **How we check:** Build and deploy from a machine without a container runtime. Confirm the remote build and deployed image digest match. If the remote build is unavailable, report the failure without starting a local build. Pull request checks run on hosted runners without Azure access.
+- **Status:** Agreed
+- **Notes:** [Decision 0009](decisions/0009-remote-container-builds.md) distinguishes deployment images from disposable CI images.
+- **Enforced in:** `.github/copilot-instructions.md`, `.github/instructions/implementation.instructions.md`, `.github/instructions/infra.instructions.md`
 
 ## Open questions
 

@@ -14,4 +14,5 @@ applyTo: "src/**,infra/**"
 - Backend endpoints that produce AI output take the selected language and perspective (`hospital` or `insurer`) as explicit parameters, and prompts use both. Don't infer the perspective from other data.
 - Authenticate to Azure with `DefaultAzureCredential` (or the language equivalent). Keep keys, connection strings, and other secrets out of source and infrastructure parameters.
 - Read Azure endpoints and deployment names from configuration or environment variables, not hard-coded values.
+- Keep local development and tests independent of a container runtime. Never use Docker Desktop. Run disposable image checks on hosted Linux CI without Azure access; build deployment images in Azure (HUB-019, decision 0009).
 - Document architecture, setup, and deployment changes in `docs/` and update maintained diagrams in `docs/diagrams/` when the architecture changes.

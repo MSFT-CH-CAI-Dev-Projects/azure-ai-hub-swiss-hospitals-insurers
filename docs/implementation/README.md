@@ -18,4 +18,5 @@ Create and update plans with the `implement-use-case` skill. Start from [_templa
 
 | Plan | Spec | Status | Parent issue |
 | --- | --- | --- | --- |
-| No plans yet. | | | |
+| [Hub foundation](hub-foundation.md) | [Hub requirements](../hub-requirements.md) | Approved | Pending |
+| [UC-001: Individual-medicine cost approval](uc-001-cost-approval.md) | [UC-001](../../use-cases/uc-001-cost-approval.md) | Approved | Pending |

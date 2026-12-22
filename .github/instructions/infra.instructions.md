@@ -4,10 +4,11 @@ applyTo: "infra/**,azure.yaml"
 
 # Azure infrastructure
 
-These rules put HUB-012 to HUB-015 in `docs/hub-requirements.md` and decisions 0001, 0004, and 0005 into practice.
+These rules put HUB-012 to HUB-015 and HUB-019 in `docs/hub-requirements.md` and decisions 0001, 0004, 0005, and 0009 into practice.
 
 - Write infrastructure in Bicep under `infra/`, with `infra/main.bicep` as the entry point. Deploy with the Azure Developer CLI (`azd`) using `azure.yaml` at the repository root.
 - Prefer Azure Verified Modules over hand-written resources when a module exists.
+- Never use Docker Desktop. Build deployment images in Azure Container Registry Tasks from an allowlisted context, then deploy the resulting image by digest. Stop on failure instead of falling back to a developer's machine. `azd`'s `docker.remoteBuild: true` alone does not prevent a local fallback (decision 0009).
 - Use Microsoft Entra ID authentication. Set `disableLocalAuth: true` on Azure AI and other services that support it. Grant access with managed identities and least-privilege role assignments, not keys or connection strings.
 - Don't hard-code an Azure region. Take the location from a parameter, which `azd` sets from `AZURE_LOCATION`. The hub's environments use `switzerlandnorth` (HUB-014).
 - Deploy language models with the Standard deployment type, which processes data in the resource's region. Don't use Global or Data Zone deployment types, or a resource outside Switzerland, unless the use case's implementation plan records the product owner's agreement (HUB-014).
