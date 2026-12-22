@@ -24,6 +24,25 @@ def config():
 
 
 class BuildTests(unittest.TestCase):
+    @patch("infra.rollout.provision.run")
+    @patch("infra.rollout.save_environment_value")
+    @patch("infra.rollout.subprocess.run")
+    @patch("infra.rollout.stage_context")
+    def test_unavailable_remote_build_stops_before_image_selection(
+        self, stage, run, save, directory
+    ):
+        release = Mock(registry="test", repository="hub", server="test.azurecr.io")
+        release.app.return_value = None
+        release.image = "test.azurecr.io/hub@sha256:" + "a" * 64
+        run.return_value = Mock(returncode=1, stderr="TasksOperationsNotAllowed")
+
+        with self.assertRaisesRegex(ProvisionError, "az acr build"):
+            rollout.Rollout.prepare(release)
+
+        run.assert_called_once()
+        self.assertEqual(run.call_args.args[0][:3], ["az", "acr", "build"])
+        save.assert_not_called()
+
     def test_staged_build_has_runtime_inputs_not_private_config_or_dev_entry(self):
         with TemporaryDirectory() as context:
             destination = Path(context)

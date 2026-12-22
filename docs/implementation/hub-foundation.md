@@ -130,7 +130,7 @@ One `hub` Task and one pull request per row, in order. CI runs without an Azure 
 
 ## Verification
 
-Post results and evidence in the `hub` parent issue. The foundation can be signed off and marked Implemented when **all foundation checks** below pass. Only mark the requirements assigned to the foundation Implemented then. The others stay Agreed until [UC-001 verification](uc-001-cost-approval.md#verification); they do not block its build.
+Follow the [verification runbook](../README.md#verify-the-foundation) and post results and evidence in the `hub` parent issue. The foundation can be signed off and marked Implemented when **all foundation checks** below pass. Only mark the requirements assigned to the foundation Implemented then. The others stay Agreed until [UC-001 verification](uc-001-cost-approval.md#verification); they do not block its build.
 
 | Requirement | Foundation check | Closed by |
 | --- | --- | --- |

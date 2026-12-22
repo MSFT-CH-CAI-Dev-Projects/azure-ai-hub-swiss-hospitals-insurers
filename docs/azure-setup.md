@@ -64,6 +64,27 @@ Use the same normal account and selected `azd` environment. From the repository 
 
 **Failure handling:** A failed build stops deployment without selecting an earlier image. Authentication drift on an existing public app or a failed promotion check triggers a return to internal ingress. Confirm the actual ingress setting before retrying. Inspect Azure privately, fix the cause and rerun the full deployment; never enable public ingress manually. For directory drift, review the intended presenter list and follow [Presenter access](#presenter-access). An unsigned redirect is not proof of a successful presenter sign-in.
 
+## Verify access after deployment
+
+Test the public host in separate browser profiles. In each profile open `/`, `/api/demos`, a deep link such as `/demos/uc-001` and a real asset from the built page. Use a private browser session for each account; do not share a session, copy tokens or publish the host.
+
+| Session | Expected result |
+| --- | --- |
+| Signed out | A challenge to the configured Entra application or a native-client 401. No hub content. |
+| Assigned presenter | The page, deep link, asset and catalog return 200. Before a demo is published, expect `[]` and an unavailable-demo message on its deep link, not a working demo. |
+| Unassigned tenant account | No hub content or API data. Entra can refuse sign-in with `AADSTS50105`, or the request can return 403. An administrator is not automatically a presenter. |
+
+Verify that Easy Auth controls the only ingress, requires HTTPS and has no exclusions or additional ports. Compare the [backend bindings](README.md#deployed-request-boundary) with the provider settings. Never expose an endpoint to inspect claims. After the one-hour session expires, refresh the catalog. Expect a return to sign-in, not a login page rendered as JSON. Existing Entra sign-in may complete silently.
+
+For a grant and removal exercise, use **a separate environment and an explicitly authorised test account**. Verify the different group, registration, callback and owner-only baseline first. Confirm denial, then use [Presenter access](#presenter-access) to add just that account alongside the owner. Verify access in a fresh session. Restore the owner-only list even if the test fails, reconcile again, and confirm one presenter, zero writes on a repeat run, and denial in a fresh session. Never repurpose the live registration or grant access to an administrator to get past a consent prompt.
+
+## Idle behaviour and cost response
+
+1. After an idle period, check the active revision's replica count in Container Apps **before** opening the site. Expect zero. Open the site and confirm a replica starts and sign-in is still enforced. Check the active revision is healthy, receives all traffic and uses the expected ACR digest.
+2. In Cost Management, select the verified group, **Actual cost** and **Month to date**. Check the billing currency and group by service. During replacement, include both groups in the subscription view. Compare posted spend and forecast with the [budget](#prepare-a-private-environment) and the CHF ceiling. No rows means billing is pending, not zero cost. Repeat after charges post, monthly and on each alert.
+3. At the 80% alert, notify the owner, identify the growing service and pause nonessential builds and evaluations. If projected spend threatens CHF 1,000, suspend the affected work before the limit. For application traffic, restrict the verified app to internal ingress with HTTPS still required, as in the [rollout hook](../infra/rollout.py). Confirm external traffic stops. This does not stop separate evaluations, registry or log charges.
+4. Resolve the cause and check the forecast before resuming. Restore public access only through the [protected deployment](#deploy-the-protected-website), then repeat the access checks. Do not increase the budget to silence an alert.
+
 ## Replace an environment
 
 Azure [cannot rename a resource group](https://learn.microsoft.com/azure/azure-resource-manager/management/frequently-asked-questions#can-a-resource-group-be-renamed). Do not reprovision an old environment under a new group prefix: its other resource names would still be reserved.
@@ -75,4 +96,8 @@ Azure [cannot rename a resource group](https://learn.microsoft.com/azure/azure-r
 
 ## Cleanup
 
-Keep the presentation environment deployed. For a disposable environment only, check its resource group and contents first, then run `azd down` for that environment and review the prompt. Verify that charges stop. Soft-deleted AI resources may reserve names; do not purge them automatically. Later Entra objects have a separate [lifecycle](decisions/0008-provisioning-presenter-access.md).
+Keep the presentation environment deployed. Only retire an explicitly approved, disposable environment. Verify its subscription, `azd-env-name` tag, inventory, locks and directory binding against the private environment. Stop on a mismatch or unexpected resource.
+
+Run `azd down --environment <disposable-environment>` interactively and review the targets. Do not force deletion or purge soft-deleted resources. Acknowledgement is not completion: wait for the original group to be absent and verify there are no remaining active resources in its scope. Recheck the retained site and its budget, and check for further charges after billing catches up.
+
+Removing a group does not remove its [Entra objects](decisions/0008-provisioning-presenter-access.md). Keep the private binding until an authorised directory operator verifies the old application ID, callback, ownership and assignments against the retired environment and independently approves directory cleanup. Never select an application by display name alone.
