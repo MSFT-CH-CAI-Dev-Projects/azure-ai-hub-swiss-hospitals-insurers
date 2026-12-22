@@ -6,7 +6,7 @@ Provisioning creates the [regional base](implementation/hub-foundation.md#h4) an
 
 Use the normal deploying account, not a directory administrator. Install the [Azure CLI](https://learn.microsoft.com/cli/azure/install-azure-cli), [Azure Developer CLI](https://learn.microsoft.com/azure/developer/azure-developer-cli/install-azd), uv and Python 3.12. The hook uses a POSIX shell and `/dev/stdin` (Linux, macOS or WSL). Sign in with `az login` and `azd auth login` to the same deployment tenant and account. The operator needs rights to create the resource group and resources, manage budgets and write role assignments with conditions. Contributor alone is insufficient.
 
-From the repository root, select an existing local `azd` environment or use `azd env new` for a fresh one. Confirm the intended subscription privately. Keep these settings only in `.azure/<environment>/.env`, which Git ignores. Do not post environment dumps, raw deployment output or identifiers in GitHub.
+From the repository root, select an existing local `azd` environment or use `azd env new healthcare-hub` for a fresh one. The [subscription template](../infra/main.bicep) derives `rg-healthcare-hub-<resourceToken>` from the subscription, environment name and location. Confirm the intended subscription privately. Keep these settings only in `.azure/<environment>/.env`, which Git ignores. Do not post environment dumps, raw deployment output or identifiers in GitHub.
 
 | Setting | Value |
 | --- | --- |
@@ -32,9 +32,13 @@ From the repository root, select an existing local `azd` environment or use `azd
 
 The [template](../infra/regional.bicep) pins Azure Verified Modules and disables module telemetry. The registry, model endpoint and Container Apps environment allow network access, not anonymous access to data. No app ingress exists at this stage. The registry is Basic; only the signed-in build operator can schedule hub builds using the granted roles. The app and operator get account-scoped model inference access, not directory rights.
 
+On first provision `azd` validates the service image setting before the registry exists. The `.invalid` reference in `azure.yaml` is for that check only. The deployment module has no default image: the predeploy hook must supply the new ACR digest.
+
 ## Presenter access
 
 The [postprovision hook](../infra/directory/provision.py) uses the Azure CLI user's delegated Graph access, not the app identity. It derives the exact web callback from `HUB_CONTAINER_APP_NAME` and `HUB_ENVIRONMENT_DOMAIN`. It checks single-tenant sign-in, ID tokens only, normal ownership of both objects, required user assignment and the `Presenter` role. The [access decision](decisions/0008-provisioning-presenter-access.md) explains why these checks are separate from Azure resource permissions.
+
+**First sign-in for each registration:** [Entra requires admin consent when user assignment is mandatory](https://learn.microsoft.com/entra/identity-platform/howto-restrict-your-app-to-a-set-of-users). A `Presenter` assignment does not grant that consent. After deployment, open the new hub URL, verify the tenant and application, and have an authorised administrator review the sign-in prompt on behalf of the organisation. Expect only `openid`, `profile` and `email`. Stop if additional permissions appear. The hook does not grant consent. Use a separate browser session for the normal presenter afterwards; do not add the administrator as a presenter just to test access.
 
 To change presenters:
 
@@ -57,6 +61,15 @@ Use the same normal account and selected `azd` environment. From the repository 
 4. Open `https://<HUB_CONTAINER_APP_NAME>.<HUB_ENVIRONMENT_DOMAIN>/` using the values in your private environment. The staging address with `.internal.` is not the presentation URL. Sign in as the assigned presenter and confirm the landing page loads. An empty catalog is valid. In another clean browser profile, verify an authorised test account **without** the role cannot open the hub or its API. Never publish sign-in URLs, claims, cookies or identifiable screenshots.
 
 **Failure handling:** A failed build stops deployment without selecting an earlier image. Authentication drift on an existing public app or a failed promotion check triggers a return to internal ingress. Confirm the actual ingress setting before retrying. Inspect Azure privately, fix the cause and rerun the full deployment; never enable public ingress manually. For directory drift, review the intended presenter list and follow [Presenter access](#presenter-access). An unsigned redirect is not proof of a successful presenter sign-in.
+
+## Replace an environment
+
+Azure [cannot rename a resource group](https://learn.microsoft.com/azure/azure-resource-manager/management/frequently-asked-questions#can-a-resource-group-be-renamed). Do not reprovision an old environment under a new group prefix: its other resource names would still be reserved.
+
+1. Create a separate `azd` environment. Set only the intended subscription, location, budget, model capacity and directory inputs. Do not copy the old `.env`, resource names, application ID, domain or image digest.
+2. Preview the new target, provision and deploy it. Check that its group, app registration, callback and registry are distinct. Verify the budget, named presenters and sign-in redirect. Monitor the combined spend during overlap.
+3. Have the owner complete consent on the **new** registration. Verify the normal presenter reaches the catalog and an unassigned account is refused. Redirects alone do not verify access.
+4. Before retiring the previous group, recheck the subscription, group tag, contents, locks and the replacement's distinct bindings. Target the original group explicitly, never the new default environment. Confirm the original group is gone and the new site still works. Removing a group does not remove its Entra objects.
 
 ## Cleanup
 

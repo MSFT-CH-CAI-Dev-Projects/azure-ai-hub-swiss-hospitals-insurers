@@ -11,7 +11,9 @@ services:
     apiVersion: "2026-01-01"
     resourceGroup: ${AZURE_RESOURCE_GROUP}
     resourceName: ${HUB_CONTAINER_APP_NAME}
-    image: ${HUB_RELEASE_IMAGE}
+    # azd validates the image even during first provision. This reserved domain
+    # cannot serve an image; deploy still requires the real ACR digest in Bicep.
+    image: ${HUB_RELEASE_IMAGE:-unbuilt.invalid/hub:provision-only}
     docker:
       imagePassthrough: true
 hooks:

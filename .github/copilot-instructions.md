@@ -32,6 +32,7 @@ Place new files according to this layout. If something doesn't fit, ask rather t
 
 - **Stack:** React with TypeScript and Vite, Python with FastAPI (decision 0003). Record the verified build, run, and test commands here once the hub foundation is built.
 - **Containers:** Never use or require Docker Desktop. Build deployment images remotely with Azure Container Registry Tasks, with no automatic local fallback. Keep GitHub Actions checks on hosted Linux runners without Azure access (HUB-019, decision 0009).
+- **Resource groups:** Use `rg-healthcare-hub-<resourceToken>` and a distinct `azd` environment per deployment (HUB-013). Never copy generated outputs or an Entra app binding to a replacement environment.
 - **Azure:** Infrastructure is Bicep deployed with `azd`. The hub runs in Switzerland North, and language model work uses a gpt-5.1 Standard deployment that processes data in Switzerland (HUB-014, decision 0005). Where a task needs classification, regression, or prediction, consider classical machine learning in Azure Machine Learning instead of a language model. Take the location from parameters or environment, never hard-code it.
 - **Authentication:** Use `DefaultAzureCredential` (or the language equivalent) with managed identity in Azure and the developer's `az login` locally. Don't use API keys or connection strings.
 - **UI design:** Frontends must look deliberately designed, not generic. Use the `frontend-design` skill for any UI work.
