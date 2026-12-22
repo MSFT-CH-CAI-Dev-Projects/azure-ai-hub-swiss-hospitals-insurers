@@ -11,3 +11,27 @@ How the hub is built and run:
 - [Implementation plans](implementation/README.md): how each use case is built, with links to its GitHub issues.
 
 Keep maintained diagrams in [diagrams](diagrams/README.md). Drafts from envisioning sessions belong in [workshops](../workshops/README.md).
+
+## Local foundation checks
+
+Use Node.js 24 with npm, Python 3.12 and uv. From the repository root, run each block in a separate shell. No Azure login, Docker Desktop or local container engine is needed.
+
+```sh
+cd src/frontends/hub
+npm ci
+npm run typecheck
+npm run lint
+npm test
+npm run build
+```
+
+```sh
+cd src/backends/hub-api
+uv sync --locked
+uv run --locked ruff check
+uv run --locked ruff format --check
+uv run --locked pytest
+uv build --wheel
+```
+
+The H1 skeleton deliberately returns 401 for every HTTP request, including `/` and API documentation. It has no public demo screen. [Hub CI](../.github/workflows/ci.yml) also builds the [combined image](../infra/Dockerfile) on a hosted Linux runner and checks that it starts and denies unsigned requests. It never publishes an image. [Release builds](decisions/0009-remote-container-builds.md) use Azure Container Registry Tasks, not a developer machine.

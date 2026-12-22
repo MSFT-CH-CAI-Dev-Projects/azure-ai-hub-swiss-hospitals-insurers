@@ -16,6 +16,8 @@ A presenter signs in once, chooses a language and opens an available demo. One A
 
 ## Architecture
 
+The [frontend](../../src/frontends/hub/), [backend](../../src/backends/hub-api/) and [image recipe](../../infra/Dockerfile) share one [CI workflow](../../.github/workflows/ci.yml). Run the [local checks](../README.md#local-foundation-checks) without a container runtime.
+
 ```mermaid
 flowchart LR
     P["Presenter's browser"] -->|"HTTPS"| Auth
