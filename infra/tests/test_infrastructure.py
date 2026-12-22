@@ -9,7 +9,7 @@ from pathlib import Path
 INFRA = Path(__file__).resolve().parents[1]
 
 
-def compile_parameters(**overrides):
+def compile_parameters(module="main", **overrides):
     inputs = {
         "AZURE_ENV_NAME": "validation",
         "AZURE_LOCATION": "switzerlandnorth",
@@ -20,7 +20,7 @@ def compile_parameters(**overrides):
         "HUB_MODEL_CAPACITY": "10",
     }
     return subprocess.run(
-        ["bicep", "build-params", "main.bicepparam", "--stdout", "--no-restore"],
+        ["bicep", "build-params", f"{module}.bicepparam", "--stdout", "--no-restore"],
         cwd=INFRA,
         check=False,
         env={**os.environ, **inputs, **overrides},
@@ -65,6 +65,44 @@ class InfrastructureTests(unittest.TestCase):
         for deployment in account["deployments"]:
             self.assertEqual(deployment["sku"]["name"], "Standard")
             self.assertEqual(deployment["versionUpgradeOption"], "NoAutoUpgrade")
+
+    def test_service_stages_internally_with_auth_and_no_local_credentials(self):
+        result = compile_parameters(
+            "hub",
+            HUB_CONTAINER_APP_NAME="test-app",
+            AZURE_CONTAINER_ENVIRONMENT_NAME="test-environment",
+            AZURE_CONTAINER_REGISTRY_NAME="testregistry",
+            HUB_RELEASE_IMAGE="testregistry.azurecr.io/hub@sha256:" + "a" * 64,
+            HUB_IDENTITY_NAME="test-identity",
+            HUB_ENTRA_APP_ID="test-app-id",
+            AZURE_AI_ACCOUNT_NAME="test-account",
+            AZURE_OPENAI_DEPLOYMENT_NAME="test-model",
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        compiled = json.loads(result.stdout)
+        app = json.loads(compiled["templateJson"])
+        self.assertFalse(app["parameters"]["external"]["defaultValue"])
+        self.assertNotIn(
+            "external", json.loads(compiled["parametersJson"])["parameters"]
+        )
+        module = next(iter(resources(app)))
+        params = {k: v["value"] for k, v in module["properties"]["parameters"].items()}
+        self.assertEqual(params["ingressExternal"], "[parameters('external')]")
+        self.assertFalse(params["ingressAllowInsecure"])
+        self.assertEqual(params["scaleSettings"]["minReplicas"], 0)
+        self.assertEqual(params["scaleSettings"]["maxReplicas"], 2)
+        self.assertIn("identity", params["registries"][0])
+        self.assertNotIn("secrets", params)
+        auth = params["authConfig"]
+        self.assertTrue(auth["platform"]["enabled"])
+        self.assertFalse(auth["globalValidation"]["excludedPaths"])
+        self.assertEqual(
+            auth["globalValidation"]["unauthenticatedClientAction"],
+            "RedirectToLoginPage",
+        )
+        provider = auth["identityProviders"]["azureActiveDirectory"]
+        self.assertTrue(provider["enabled"])
+        self.assertNotIn("clientSecretSettingName", provider["registration"])
 
     def test_budget_is_scoped_and_private(self):
         for template in (self.main, self.regional):

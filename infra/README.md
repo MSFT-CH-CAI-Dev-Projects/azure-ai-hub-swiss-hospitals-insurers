@@ -6,7 +6,8 @@
 - [regional.bicep](regional.bicep) creates the group-scoped budget, managed identity, registry, Log Analytics workspace, Container Apps environment and regional model. The budget precedes billable resources.
 - [access.bicep](access.bicep) grants the runtime and developer only the roles this workload needs. Its GUIDs are public built-in role definitions, not environment identifiers.
 - [directory/provision.py](directory/provision.py) runs after provisioning to configure the dedicated Entra application, its service principal and direct user assignments. It runs on the operator's machine and is not included in the app image.
-- [Dockerfile](Dockerfile) is the image recipe. Provisioning this base does not build or deploy the app.
+- [Dockerfile](Dockerfile) is the image recipe. Provisioning the base does not build or deploy the app.
+- [rollout.py](rollout.py) gates the [protected rollout](../docs/azure-setup.md#deploy-the-protected-website). [hub.bicepparam](hub.bicepparam) passes the ACR digest and private configuration to [hub.bicep](hub.bicep); by default that module enables internal ingress only.
 
 To reproduce [CI](../.github/workflows/ci.yml) from the root with the standalone Bicep CLI and Python 3, run:
 

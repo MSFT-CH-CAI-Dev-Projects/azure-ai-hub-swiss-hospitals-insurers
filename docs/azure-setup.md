@@ -1,6 +1,6 @@
-# Provisioning the hub's regional base
+# Provisioning and deploying the hub
 
-Provisioning creates the [regional base](implementation/hub-foundation.md#h4) and then runs the [directory hook](implementation/hub-foundation.md#h5). These are billable Azure resources and a sign-in configuration, not a running website. The [protected rollout](implementation/hub-foundation.md#h6) is a separate step. Never expose a placeholder app while waiting for sign-in.
+Provisioning creates the [regional base](implementation/hub-foundation.md#h4) and then runs the [directory hook](implementation/hub-foundation.md#h5). These are billable Azure resources and a sign-in configuration, not a running website. The [protected rollout](#deploy-the-protected-website) is a separate step. Never expose a placeholder app while waiting for sign-in.
 
 ## Prepare a private environment
 
@@ -46,6 +46,17 @@ To change presenters:
 **If Graph denies an operation:** Stop at the named operation. Do not repeat the entire Azure deployment with an elevated account. An authorised directory operator can run only the same hook in a separate local environment, with their own sign-in and the verified environment name, region, generated app name and domain, tenant, normal owner, presenter list and existing client ID. Exchange those inputs privately, not the whole `.azure/` folder. The operator is not automatically a presenter. Verify again with the normal account.
 
 **If a run is interrupted:** Check for the saved `HUB_ENTRA_APP_ID`. If it is missing but a tagged registration already exists, verify its tenant, environment tag, owner, role and exact callback before restoring the client ID locally. Do not delete the binding to create another registration. Conflicting registrations, owners, group grants or sign-in settings require manual review before retrying.
+
+## Deploy the protected website
+
+Use the same normal account and selected `azd` environment. From the repository root, review the tracked build inputs and run **`azd deploy hub --no-prompt`**. Use this command again for code-only releases. Run `azd provision --no-prompt` first for infrastructure or presenter changes. Do not run a local image build, pass `--from-package`, or set the release image manually.
+
+1. The [predeploy hook](../infra/rollout.py) verifies the deployment target and checks Graph **without writing**. For an existing app it verifies authentication before touching the image. ACR Tasks builds a fresh Linux image using only tracked files allowed by [`.dockerignore`](../.dockerignore). The hook checks the run, repository, unique tag and digest before saving `HUB_RELEASE_IMAGE` in the local environment.
+2. `azd` passes the prebuilt image through to the [service module](../infra/hub.bicep). The new revision has internal ingress, a managed identity, TCP probes and zero to two replicas. There is a short interval of internal-only access during a rollout. Deploy between presentations.
+3. The postdeploy hook waits for the latest revision to become ready, checks the digest, scale and HTTPS settings, and reads back the sign-in policy and Entra assignments. Only then does it reapply the module for external HTTPS. It checks signed-out requests to `/` and `/api/demos` and verifies the Entra login redirect. Native clients can receive 401 instead of a browser redirect.
+4. Open `https://<HUB_CONTAINER_APP_NAME>.<HUB_ENVIRONMENT_DOMAIN>/` using the values in your private environment. The staging address with `.internal.` is not the presentation URL. Sign in as the assigned presenter and confirm the landing page loads. An empty catalog is valid. In another clean browser profile, verify an authorised test account **without** the role cannot open the hub or its API. Never publish sign-in URLs, claims, cookies or identifiable screenshots.
+
+**Failure handling:** A failed build stops deployment without selecting an earlier image. Authentication drift on an existing public app or a failed promotion check triggers a return to internal ingress. Confirm the actual ingress setting before retrying. Inspect Azure privately, fix the cause and rerun the full deployment; never enable public ingress manually. For directory drift, review the intended presenter list and follow [Presenter access](#presenter-access). An unsigned redirect is not proof of a successful presenter sign-in.
 
 ## Cleanup
 

@@ -4,7 +4,23 @@ infra:
   provider: bicep
   path: infra
   module: main
+services:
+  hub:
+    host: containerapp
+    module: hub
+    apiVersion: "2026-01-01"
+    resourceGroup: ${AZURE_RESOURCE_GROUP}
+    resourceName: ${HUB_CONTAINER_APP_NAME}
+    image: ${HUB_RELEASE_IMAGE}
+    docker:
+      imagePassthrough: true
 hooks:
   postprovision:
     shell: sh
     run: uv run --locked --project infra/directory python -m infra.directory.provision
+  predeploy:
+    shell: sh
+    run: uv run --locked --project infra/directory python -m infra.rollout prepare
+  postdeploy:
+    shell: sh
+    run: uv run --locked --project infra/directory python -m infra.rollout publish
