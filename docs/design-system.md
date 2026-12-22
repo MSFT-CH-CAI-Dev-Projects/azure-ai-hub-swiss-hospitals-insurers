@@ -1,0 +1,25 @@
+# Hub design system
+
+The [H3 brief](implementation/hub-foundation.md#h3-design-brief) separates the showcase from the workspace. Both use the [shared tokens](../src/frontends/hub/src/tokens.css) and [components](../src/frontends/hub/src/components.tsx). Keep demo copy in translation resources, not in CSS or components.
+
+## Showcase
+
+Use the Swiss cross as the home mark, one red eyebrow, a two-line headline and the repository's alpine hospital photograph. The catalog is a list, not a grid of promotional tiles. Each row names the demo, describes the task and shows its supported perspectives. A valid empty list, a loading request, a failure and denied access are different states. Do not show unreleased demos.
+
+## Workspace
+
+- The sticky header carries the case-independent controls: return to the catalog, synthetic-data notice, perspective and language. Hospital uses a building and teal; insurer uses a shield and violet. Show one indicator for a single perspective, or one segmented switch for two. The active segment supplies the indicator. Keep the icon and a short label on narrow screens.
+- Keep case state in the mounted demo, not in translated text or a component keyed by language or perspective. Use the [Swiss formatters](../src/frontends/hub/src/format.ts) for dates, times, amounts and other numbers.
+- `ReviewPanel` requires the reviewing role, a timestamp, at least one source or input and an action handler. The demo owns the review state. Accepting a draft does not authorise a clinical or insurance decision. Mark unreviewed AI-made documents in the demo registration.
+
+## Tokens and checks
+
+Use Segoe UI where installed, otherwise locally bundled Microsoft Selawik Regular and Semibold. Only the display heading uses the large scale. The header allows extra height for wrapped controls; the showcase heading scales below the reference minimum on small screens so long German and French words fit. Reserve Azure for actions and focus. Keep type, spacing, surfaces, radii and motion in the token file.
+
+On short laptop screens use a compact hero and smaller section gaps to keep the first demos in view. Filled controls use the darker Azure text tone for more contrast with white labels. The production build includes the Selawik licence under `assets/selawik-license.txt`.
+
+## Adding a demo
+
+Register its ID, translated title and summary, disclosure flag and React view in [the entry point](../src/frontends/hub/src/main.tsx). Publish the matching ID and supported perspectives in the [catalog API](../src/backends/hub-api/src/hub_api/main.py) only when the demo is ready. The URL is `/demos/uc-NNN`. The view receives `language` and `perspective` as props; pass both to AI requests. A mismatched catalog and bundle show a retryable error rather than a broken link.
+
+Check the four languages at 1366 × 768 and 1920 × 1080, and review 1440 px and 390 px layouts. Check keyboard focus, contrast, reduced motion and status text without colour. The test-only workspace is not a shipped route.

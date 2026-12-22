@@ -9,6 +9,7 @@ How the hub is built and run:
 - [Hub requirements](hub-requirements.md): what every demo and the hub itself must do, such as languages, sign-in, and design.
 - [Decisions](decisions/README.md): the choices that affect several demos, and why we made them.
 - [Implementation plans](implementation/README.md): how each use case is built, with links to its GitHub issues.
+- [Design system](design-system.md): the landing page, language and perspective controls, and review panels.
 
 Keep maintained diagrams in [diagrams](diagrams/README.md). Drafts from envisioning sessions belong in [workshops](../workshops/README.md).
 
@@ -23,6 +24,8 @@ npm run typecheck
 npm run lint
 npm test
 npm run build
+npx playwright install chromium
+npm run test:browser
 ```
 
 ```sh
@@ -38,7 +41,9 @@ uv build --wheel
 
 ## Running the hub locally
 
-Build the frontend first using the commands above. From `src/backends/hub-api/`, run `uv run --locked python dev.py --presenter`. Open `http://127.0.0.1:8000/api/demos` to see the catalog. An empty array is expected until the first demo is available. The landing page comes with the multilingual shell.
+Build the frontend first using the commands above. From `src/backends/hub-api/`, run `uv run --locked python dev.py --presenter` and open [the hub](http://127.0.0.1:8000/). Switch between German, French, Italian and English in the header. An empty catalog is expected until the first demo is available. Rebuild after frontend changes.
+
+The Playwright suite starts its own loopback server on port 4173. It exercises a populated catalog and both perspectives with [test-only registrations](../src/frontends/hub/tests/browser/fixture.tsx). These are not included in the deployed image.
 
 The [development entry point](../src/backends/hub-api/dev.py) binds only to `127.0.0.1`. Without `--presenter` it returns 401. With the flag it uses one fixed fictional presenter, ignores incoming identity headers and grants no Azure permissions. Do not forward the port or expose it through a tunnel. Stop with Ctrl+C.
 
