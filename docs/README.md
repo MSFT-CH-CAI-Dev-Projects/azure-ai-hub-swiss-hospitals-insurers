@@ -10,6 +10,7 @@ How the hub is built and run:
 - [Decisions](decisions/README.md): the choices that affect several demos, and why we made them.
 - [Implementation plans](implementation/README.md): how each use case is built, with links to its GitHub issues.
 - [Design system](design-system.md): the landing page, language and perspective controls, and review panels.
+- [Azure setup](azure-setup.md): private configuration, budget alerts, regional provisioning and teardown.
 
 Keep maintained diagrams in [diagrams](diagrams/README.md). Drafts from envisioning sessions belong in [workshops](../workshops/README.md).
 

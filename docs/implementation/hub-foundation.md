@@ -53,6 +53,8 @@ flowchart LR
 
 ### Provisioning order
 
+See the [setup and cleanup guide](../azure-setup.md) and the [Bicep entry point](../../infra/main.bicep). H4 provisions the base only. The [access module](../../infra/access.bicep) treats the normal deployer as the local evaluator; directory administration remains separate.
+
 1. The owner runs `azd provision` using root `azure.yaml` and `infra/main.bicep` to create the resource group and shared resources. Prefer pinned Azure Verified Modules, derive names from `resourceToken`, tag with `azd-env-name` and take location from `AZURE_LOCATION`. Reject an environment outside Switzerland North.
 2. After provisioning, derive the public app host from the app name and environment default domain. The [directory hook](../decisions/0008-provisioning-presenter-access.md) creates or verifies the single-tenant registration, `Presenter` user role and enterprise application with `appRoleAssignmentRequired`. Verify that the normal deploying account owns **both** objects. Read back the exact callback and assignments. No tenant administration is needed by the running app.
 3. The owner submits an allowlisted source context to [ACR Tasks](../decisions/0009-remote-container-builds.md). Exclude `.azure/`, credentials, environment files, test data and repository history before upload. Wait for success and pass the new image digest to the `containerapp` service as a prebuilt image. Stop on failure. No Docker Desktop or local image build.
@@ -80,6 +82,8 @@ Checked **2026-12-22** against Microsoft Learn and the subscription's provider l
 | App | [Managed environment](https://learn.microsoft.com/azure/templates/microsoft.app/2025-01-01/managedenvironments), [container app](https://learn.microsoft.com/azure/templates/microsoft.app/2025-01-01/containerapps) and [auth configuration](https://learn.microsoft.com/azure/templates/microsoft.app/2025-01-01/containerapps/authconfigs) `2025-01-01`. |
 | Operations | [Workspace](https://learn.microsoft.com/azure/templates/microsoft.operationalinsights/2023-09-01/workspaces) `2023-09-01`, [diagnostic settings](https://learn.microsoft.com/azure/templates/microsoft.insights/2021-05-01-preview/diagnosticsettings) `2021-05-01-preview`, [budget](https://learn.microsoft.com/azure/templates/microsoft.consumption/2024-08-01/budgets) `2024-08-01`. |
 | AI | [Account](https://learn.microsoft.com/azure/templates/microsoft.cognitiveservices/2025-06-01/accounts) and [deployment](https://learn.microsoft.com/azure/templates/microsoft.cognitiveservices/2025-06-01/accounts/deployments) `2025-06-01`. Check SKU and model version before opening the app. |
+
+H4's [pinned modules](../../infra/regional.bicep) use these additional schemas, checked on 2026-12-22: [group `2025-04-01`](https://learn.microsoft.com/azure/templates/microsoft.resources/2025-04-01/resourcegroups), [identity `2024-11-30`](https://learn.microsoft.com/azure/templates/microsoft.managedidentity/2024-11-30/userassignedidentities), [registry `2025-06-01-preview`](https://learn.microsoft.com/azure/templates/microsoft.containerregistry/2025-06-01-preview/registries) and [environment `2026-01-01`](https://learn.microsoft.com/azure/templates/microsoft.app/2026-01-01/managedenvironments). The workspace and budget are direct resources to avoid reading shared keys and to keep the budget at resource-group scope.
 
 ## Data and contracts
 
