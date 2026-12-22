@@ -11,13 +11,16 @@ from hub_api.access import container_tenant
 from hub_api.main import create_app
 
 HEADER = "X-MS-CLIENT-PRINCIPAL"
+IDP = "X-MS-CLIENT-PRINCIPAL-IDP"
+ISSUER = "https://login.microsoftonline.com/demo/v2.0"
 
 
-def principal(*claims: tuple[str, object], provider: str = "aad") -> str:
-    payload = {
-        "auth_typ": provider,
-        "claims": [{"typ": key, "val": val} for key, val in claims],
+def principal(*claims: tuple[str, object], provider: str | None = "aad") -> str:
+    payload: dict[str, object] = {
+        "claims": [{"typ": key, "val": val} for key, val in claims]
     }
+    if provider is not None:
+        payload["auth_typ"] = provider
     return b64encode(json.dumps(payload).encode()).decode()
 
 
@@ -84,6 +87,69 @@ def test_invalid_or_unassigned_principal_cannot_access_any_surface(
 def test_duplicate_principals_are_not_combined(client: TestClient) -> None:
     value = principal(("tid", "demo"), ("roles", "Presenter"))
     response = client.get("/api/demos", headers=[(HEADER, value), (HEADER, value)])
+    assert response.status_code == 401
+
+
+@pytest.mark.parametrize("auth_type", [None, "", "AuthenticationTypes.Federation"])
+def test_entra_provider_header_or_exact_issuer_identifies_the_provider(
+    client: TestClient, auth_type: str | None
+) -> None:
+    claims = (("tid", "demo"), ("roles", "Presenter"))
+    header = principal(*claims, provider=auth_type)
+    assert client.get("/", headers={HEADER: header, IDP: "aad"}).status_code == 200
+    issued = principal(*claims, ("iss", ISSUER), provider=auth_type)
+    assert client.get("/api/demos", headers={HEADER: issued}).json() == []
+    assert client.get("/api/demos", headers={HEADER: header}).status_code == 401
+
+
+@pytest.mark.parametrize(
+    ("header", "idp", "status"),
+    [
+        (principal(("tid", "demo"), ("roles", "Presenter")), "other", 401),
+        (
+            principal(("tid", "demo"), ("roles", "Presenter"), provider="other"),
+            "aad",
+            401,
+        ),
+        (
+            principal(("tid", "demo"), ("roles", "Presenter"), ("iss", "other")),
+            "aad",
+            401,
+        ),
+        (
+            principal(
+                ("tid", "demo"),
+                ("roles", "Presenter"),
+                ("iss", ISSUER),
+                ("iss", "other"),
+            ),
+            "aad",
+            401,
+        ),
+        (principal(("roles", "Presenter"), provider=None), "aad", 401),
+        (
+            principal(("tid", "other"), ("roles", "Presenter"), provider=None),
+            "aad",
+            403,
+        ),
+        (principal(("tid", "demo"), provider=None), "aad", 403),
+        (principal(("tid", "demo"), ("roles", "presenter"), provider=None), "aad", 403),
+    ],
+)
+def test_provider_evidence_cannot_override_conflicts_or_replace_a_tenant_and_role(
+    client: TestClient, header: str, idp: str, status: int
+) -> None:
+    response = client.get("/api/demos", headers={HEADER: header, IDP: idp})
+    assert response.status_code == status
+    assert not response.content
+
+
+def test_provider_header_alone_or_repeated_is_not_a_principal(
+    client: TestClient,
+) -> None:
+    assert client.get("/", headers={IDP: "aad"}).status_code == 401
+    header = principal(("tid", "demo"), ("roles", "Presenter"))
+    response = client.get("/", headers=[(HEADER, header), (IDP, "aad"), (IDP, "aad")])
     assert response.status_code == 401
 
 
@@ -184,6 +250,11 @@ def test_diagnostics_have_codes_not_request_data(
             "AUTH_PRINCIPAL_CLAIMS_INVALID",
         ),
         (principal(("roles", "Presenter")), "AUTH_PRINCIPAL_TENANT_INVALID"),
+        (principal(("tid", "demo"), provider=None), "AUTH_PRINCIPAL_PROVIDER_MISSING"),
+        (
+            principal(("tid", "demo"), ("iss", "private")),
+            "AUTH_PRINCIPAL_ISSUER_INVALID",
+        ),
     ],
 )
 def test_diagnostic_distinguishes_failure_stage_without_values(

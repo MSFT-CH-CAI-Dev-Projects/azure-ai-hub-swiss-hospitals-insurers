@@ -9,6 +9,8 @@ from pydantic import BaseModel, ValidationError, field_validator
 
 logger = logging.getLogger(__name__)
 
+ENTRA_PROVIDERS = {"aad", "azureactivedirectory"}
+
 # Easy Auth may map Entra's short claim names to their URI equivalents.
 TENANT_CLAIMS = {"tid", "http://schemas.microsoft.com/identity/claims/tenantid"}
 ROLE_CLAIMS = {"roles", "http://schemas.microsoft.com/ws/2008/06/identity/claims/role"}
@@ -20,14 +22,18 @@ class Claim(BaseModel):
 
 
 class Principal(BaseModel):
-    auth_typ: Literal["aad"]
+    auth_typ: Literal["aad"] | None = None
     claims: list[Claim]
 
     @field_validator("auth_typ", mode="before")
     @classmethod
     def entra_provider(cls, value: object) -> object:
-        if isinstance(value, str) and value.lower() in {"aad", "azureactivedirectory"}:
-            return "aad"
+        if isinstance(value, str):
+            if value.lower() in ENTRA_PROVIDERS:
+                return "aad"
+            # A generic .NET authentication type does not identify the provider.
+            if value.lower() in {"", "authenticationtypes.federation"}:
+                return None
         return value
 
     @field_validator("claims", mode="before")
@@ -50,7 +56,7 @@ class Principal(BaseModel):
             # Non-authorisation values such as timestamps need not be strings.
             if kind in ROLE_CLAIMS and isinstance(claim.get("val"), list):
                 claims.extend({"typ": kind, "val": role} for role in claim["val"])
-            elif kind in TENANT_CLAIMS or kind in ROLE_CLAIMS:
+            elif kind in TENANT_CLAIMS or kind in ROLE_CLAIMS or kind == "iss":
                 claims.append(claim)
         return claims
 
@@ -74,6 +80,13 @@ def easy_auth_principal(request: Request) -> Principal | None:
         logger.warning("AUTH_PRINCIPAL_DUPLICATE")
         return None
 
+    providers = request.headers.getlist("x-ms-client-principal-idp")
+    if providers and (
+        len(providers) != 1 or providers[0].lower() not in ENTRA_PROVIDERS
+    ):
+        logger.warning("AUTH_PRINCIPAL_IDP_INVALID")
+        return None
+
     encoded = values[0]
     if "=" not in encoded:
         encoded += "=" * (-len(encoded) % 4)
@@ -83,7 +96,7 @@ def easy_auth_principal(request: Request) -> Principal | None:
         logger.warning("AUTH_PRINCIPAL_ENCODING_INVALID")
         return None
     try:
-        return Principal.model_validate_json(decoded)
+        principal = Principal.model_validate_json(decoded)
     except ValidationError as error:
         # Never emit the exception, input, claim names or values.
         first = error.errors(
@@ -96,6 +109,9 @@ def easy_auth_principal(request: Request) -> Principal | None:
         else:
             logger.warning("AUTH_PRINCIPAL_CLAIMS_INVALID")
         return None
+    if providers:
+        principal.auth_typ = "aad"
+    return principal
 
 
 def denial_status(principal: Principal | None, tenant: str | None) -> int | None:
@@ -107,6 +123,13 @@ def denial_status(principal: Principal | None, tenant: str | None) -> int | None
         return status.HTTP_401_UNAUTHORIZED
     if tenant not in tenants:
         return status.HTTP_403_FORBIDDEN
+    issuers = {c.val for c in principal.claims if c.typ == "iss"}
+    if issuers and issuers != {f"https://login.microsoftonline.com/{tenant}/v2.0"}:
+        logger.warning("AUTH_PRINCIPAL_ISSUER_INVALID")
+        return status.HTTP_401_UNAUTHORIZED
+    if not principal.auth_typ and not issuers:
+        logger.warning("AUTH_PRINCIPAL_PROVIDER_MISSING")
+        return status.HTTP_401_UNAUTHORIZED
     if not any(c.typ in ROLE_CLAIMS and c.val == "Presenter" for c in principal.claims):
         return status.HTTP_403_FORBIDDEN
     return None
