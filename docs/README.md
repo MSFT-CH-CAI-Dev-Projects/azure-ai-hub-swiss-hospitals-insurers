@@ -10,7 +10,8 @@ How the hub is built and run:
 - [Decisions](decisions/README.md): the choices that affect several demos, and why we made them.
 - [Implementation plans](implementation/README.md): how each use case is built, with links to its GitHub issues.
 - [Design system](design-system.md): the landing page, language and perspective controls, and review panels.
-- [Azure setup](azure-setup.md): private configuration, budget alerts, regional provisioning and teardown.
+- [Azure operations](azure-setup.md): private configuration, rollout, access changes, budget response and teardown.
+- [Foundation verification](#verify-the-foundation): repeat the shell checks and collect evidence before sign-off.
 
 Keep maintained diagrams in [diagrams](diagrams/README.md). Drafts from envisioning sessions belong in [workshops](../workshops/README.md).
 
@@ -34,11 +35,11 @@ cd src/backends/hub-api
 uv sync --locked
 uv run --locked ruff check
 uv run --locked ruff format --check
-uv run --locked pytest
+uv run --locked pytest -q
 uv build --wheel
 ```
 
-[Hub CI](../.github/workflows/ci.yml) also builds the [combined image](../infra/Dockerfile) on a hosted Linux runner and checks that it starts, excludes the development entry point and denies unsigned requests. It never publishes an image. [Release builds](decisions/0009-remote-container-builds.md) use Azure Container Registry Tasks, not a developer machine.
+Run the [infrastructure checks](../infra/README.md#local-checks) from the root too. [Hub CI](../.github/workflows/ci.yml) also builds the [combined image](../infra/Dockerfile) on a hosted Linux runner and checks that it starts, excludes the development entry point and denies unsigned requests. It never publishes an image. [Release builds](decisions/0009-remote-container-builds.md) use Azure Container Registry Tasks, not a developer machine.
 
 ## Running the hub locally
 
@@ -47,6 +48,16 @@ Build the frontend first using the commands above. From `src/backends/hub-api/`,
 The Playwright suite starts its own loopback server on port 4173. It exercises a populated catalog and both perspectives with [test-only registrations](../src/frontends/hub/tests/browser/fixture.tsx). These are not included in the deployed image.
 
 The [development entry point](../src/backends/hub-api/dev.py) binds only to `127.0.0.1`. Without `--presenter` it returns 401. With the flag it uses one fixed fictional presenter, ignores incoming identity headers and grants no Azure permissions. Do not forward the port or expose it through a tunnel. Stop with Ctrl+C.
+
+## Verify the foundation
+
+Use the [verification matrix](implementation/hub-foundation.md#verification) for scope. Record results, not configuration, in the [parent issue](https://github.com/MSFT-CH-CAI-Dev-Projects/azure-ai-hub-swiss-hospitals-insurers/issues/1). Keep local simulations separate from live checks. For each row give the revision, command or manual action, observed outcome and any missing evidence. Do not mark a requirement Implemented before sign-off.
+
+1. Run the [local checks](#local-foundation-checks). Review `src/frontends/hub/node_modules/.playwright-results/` after `npm run test:browser`. Each language and width has screenshots of the empty, failed and populated catalog and both review perspectives. Check for clipped text at 1366 x 768 and 1920 x 1080, including the longest labels. Compare the notices, reviewer, source and actions against the [design system](design-system.md). The populated entries are fixtures, not deployed demos.
+2. Run the built hub [on loopback](#running-the-hub-locally). Check `/` and `/api/demos` without `--presenter` (401), then restart with it (200). Use Tab, Shift+Tab and Enter to change languages and refresh the catalog. Check that keyboard focus stays visible, including under the sticky header. Use the browser suite for case retention, the single-perspective indicator, both perspectives, source opening and review actions. Review automated accessibility findings alongside keyboard and visual checks.
+3. In a clean browser profile, inspect the built page's Network and Storage panels. Expect the same-origin page, assets and catalog request, with no analytics or saved demo state. Do not export network traces. Check that the production image disables access logs and that only platform system events reach the workspace.
+4. Review the hosted checks and GitHub secret scanning privately. If scanning is disabled or unavailable, record the check as pending, not as zero findings. Compare the [Azure deployment](azure-setup.md#preview-and-provision) with the templates and confirm the running image digest equals the successful registry build. A failed build must stop before deployment.
+5. Complete the [live access checks](azure-setup.md#verify-access-after-deployment) and [idle and cost checks](azure-setup.md#idle-behaviour-and-cost-response). Report only sanitised outcomes. A successful local run does not establish Entra access, and an alert definition is not evidence of actual spend.
 
 ## Deployed request boundary
 

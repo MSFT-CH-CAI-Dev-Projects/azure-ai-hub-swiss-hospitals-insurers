@@ -9,15 +9,20 @@
 - [Dockerfile](Dockerfile) is the image recipe. Provisioning the base does not build or deploy the app.
 - [rollout.py](rollout.py) gates the [protected rollout](../docs/azure-setup.md#deploy-the-protected-website). [hub.bicepparam](hub.bicepparam) passes the ACR digest and private configuration to [hub.bicep](hub.bicep); by default that module enables internal ingress only.
 
-To reproduce [CI](../.github/workflows/ci.yml) from the root with the standalone Bicep CLI and Python 3, run:
+## Local checks
+
+To reproduce [CI](../.github/workflows/ci.yml) from the root, put the standalone Bicep CLI on `PATH` and use Python 3.12 and uv. In a fresh shell run:
 
 ```sh
+set -e
 for file in infra/*.bicep; do
   bicep build "$file" --stdout > /dev/null
   bicep lint "$file" --no-restore
 done
 python3 -m unittest discover -s infra/tests
+uv run --locked --project src/backends/hub-api ruff check infra
+uv run --locked --project src/backends/hub-api ruff format --check infra
 uv run --locked --project infra/directory python -m unittest discover -s infra/directory/tests
 ```
 
-The first build restores public Azure Verified Modules. The tests compile parameters with fabricated values and simulate Graph responses. No check signs in or provisions resources. Never redirect real compiled parameters into tracked files.
+The first build restores public Azure Verified Modules. The tests compile parameters with fabricated values and simulate Graph responses and registry failures. No check signs in or provisions resources. Never redirect real compiled parameters into tracked files.
