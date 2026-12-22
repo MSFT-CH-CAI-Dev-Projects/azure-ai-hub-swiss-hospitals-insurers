@@ -127,6 +127,9 @@ class InfrastructureTests(unittest.TestCase):
         provider = auth["identityProviders"]["azureActiveDirectory"]
         self.assertTrue(provider["enabled"])
         self.assertNotIn("clientSecretSettingName", provider["registration"])
+        env = {var["name"]: var["value"] for var in params["containers"][0]["env"]}
+        self.assertEqual(env["HUB_ENTRA_APP_ID"], provider["registration"]["clientId"])
+        self.assertNotEqual(env["HUB_ENTRA_APP_ID"], env["AZURE_CLIENT_ID"])
 
     def test_budget_is_scoped_and_private(self):
         for template in (self.main, self.regional):
