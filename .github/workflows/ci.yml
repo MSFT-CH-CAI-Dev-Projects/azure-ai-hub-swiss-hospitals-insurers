@@ -47,6 +47,8 @@ jobs:
           docker run --detach --name hub-ci --publish 127.0.0.1:8000:8000 hub-ci
           trap 'docker rm -f hub-ci' EXIT
           docker exec hub-ci test -s /app/static/index.html
+          docker exec hub-ci /app/.venv/bin/python -c \
+            'from importlib.util import find_spec; assert find_spec("dev") is None'
           status=$(curl --silent --show-error --retry 5 --retry-all-errors --retry-delay 1 \
             --max-time 5 --output /dev/null --write-out '%{http_code}' http://127.0.0.1:8000/)
           test "$status" = 401

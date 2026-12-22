@@ -34,4 +34,16 @@ uv run --locked pytest
 uv build --wheel
 ```
 
-The H1 skeleton deliberately returns 401 for every HTTP request, including `/` and API documentation. It has no public demo screen. [Hub CI](../.github/workflows/ci.yml) also builds the [combined image](../infra/Dockerfile) on a hosted Linux runner and checks that it starts and denies unsigned requests. It never publishes an image. [Release builds](decisions/0009-remote-container-builds.md) use Azure Container Registry Tasks, not a developer machine.
+[Hub CI](../.github/workflows/ci.yml) also builds the [combined image](../infra/Dockerfile) on a hosted Linux runner and checks that it starts, excludes the development entry point and denies unsigned requests. It never publishes an image. [Release builds](decisions/0009-remote-container-builds.md) use Azure Container Registry Tasks, not a developer machine.
+
+## Running the hub locally
+
+Build the frontend first using the commands above. From `src/backends/hub-api/`, run `uv run --locked python dev.py --presenter`. Open `http://127.0.0.1:8000/api/demos` to see the catalog. An empty array is expected until the first demo is available. The landing page comes with the multilingual shell.
+
+The [development entry point](../src/backends/hub-api/dev.py) binds only to `127.0.0.1`. Without `--presenter` it returns 401. With the flag it uses one fixed fictional presenter, ignores incoming identity headers and grants no Azure permissions. Do not forward the port or expose it through a tunnel. Stop with Ctrl+C.
+
+## Deployed request boundary
+
+The [production entry point](../src/backends/hub-api/src/hub_api/main.py) must run **only behind Container Apps built-in authentication**. The platform authenticates users, checks the issuer and audience, and supplies the principal header. The backend does not validate a token itself. It denies access without the Container Apps environment marker and a valid `AZURE_TENANT_ID`. Never expose the application port directly.
+
+The [presenter check](../src/backends/hub-api/src/hub_api/access.py) runs before the API, frontend files and page fallback. Missing or malformed identity returns 401; the wrong tenant or lack of the exact `Presenter` role returns 403. Only page routes fall back to `index.html`. Missing assets and unknown API routes stay errors. Responses are not cached, and diagnostics omit claims, identifiers and request data.
