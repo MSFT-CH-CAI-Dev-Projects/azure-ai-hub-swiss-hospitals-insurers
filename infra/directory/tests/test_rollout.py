@@ -153,6 +153,44 @@ class GateTests(unittest.TestCase):
         release.verify(app, external=False, check_image=False)
         verify_auth.assert_called_once_with(auth, c)
 
+    @patch("infra.rollout.verify_auth")
+    @patch("infra.rollout.az")
+    def test_release_requires_the_easy_auth_app_not_the_managed_identity(
+        self, az, verify_auth
+    ):
+        c = config()
+        release = Mock(
+            config=c, server="test.azurecr.io", repository="hub", app_args=()
+        )
+        release.image = "test.azurecr.io/hub@sha256:" + "a" * 64
+        tenant = {"name": "AZURE_TENANT_ID", "value": c.tenant}
+        identity = {"name": "AZURE_CLIENT_ID", "value": str(uuid4())}
+        audience = {"name": "HUB_ENTRA_APP_ID", "value": c.app_id}
+        container = {"image": release.image, "env": [tenant, identity, audience]}
+        app = {
+            "configuration": {
+                "activeRevisionsMode": "Single",
+                "ingress": {"external": False, "targetPort": 8000},
+            },
+            "template": {
+                "containers": [container],
+                "scale": {"minReplicas": 0, "maxReplicas": 2},
+            },
+            "provisioningState": "Succeeded",
+            "latestReadyRevisionName": "new",
+            "latestRevisionName": "new",
+        }
+        rollout.Rollout.verify(release, app, external=False, check_image=True)
+        for bindings in (
+            [tenant, identity],
+            [tenant, identity, {**audience, "value": identity["value"]}],
+            [identity, audience],
+            [tenant, identity, audience, audience],
+        ):
+            container["env"] = bindings
+            with self.assertRaisesRegex(ProvisionError, "backend and Easy Auth"):
+                rollout.Rollout.verify(release, app, external=False, check_image=True)
+
     def test_read_only_directory_preflight_cannot_apply_changes(self):
         credential = Mock()
         with self.assertRaises(ProvisionError):

@@ -66,6 +66,7 @@ module hub 'br/public:avm/res/app/container-app:0.23.1' = {
         }
         env: [
           { name: 'AZURE_TENANT_ID', value: tenant().tenantId }
+          { name: 'HUB_ENTRA_APP_ID', value: clientId }
           { name: 'AZURE_CLIENT_ID', value: identity.properties.clientId }
           { name: 'AZURE_OPENAI_DEPLOYMENT_NAME', value: deploymentName }
           {

@@ -311,6 +311,16 @@ class Rollout:
                 and app["latestReadyRevisionName"] == app["latestRevisionName"],
                 "Expected a ready revision with the verified image and scale limits.",
             )
+            bindings = template["containers"][0].get("env") or []
+            for name, expected in (
+                ("AZURE_TENANT_ID", self.config.tenant),
+                ("HUB_ENTRA_APP_ID", self.config.app_id),
+            ):
+                require(
+                    [v.get("value") for v in bindings if v["name"] == name]
+                    == [expected],
+                    "The backend and Easy Auth must use the same tenant and application.",
+                )
 
     def prepare(self):
         existing = self.app()
