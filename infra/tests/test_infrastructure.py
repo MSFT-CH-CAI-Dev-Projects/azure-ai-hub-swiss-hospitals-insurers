@@ -19,11 +19,13 @@ def compile_parameters(module="main", **overrides):
         "HUB_BUDGET_AMOUNT": "900",
         "HUB_MODEL_CAPACITY": "10",
     }
+    env = os.environ.copy()
+    env.pop("HUB_RELEASE_IMAGE", None)
     return subprocess.run(
         ["bicep", "build-params", f"{module}.bicepparam", "--stdout", "--no-restore"],
         cwd=INFRA,
         check=False,
-        env={**os.environ, **inputs, **overrides},
+        env={**env, **inputs, **overrides},
         capture_output=True,
         text=True,
     )
@@ -52,6 +54,20 @@ class InfrastructureTests(unittest.TestCase):
             if r["type"] == "Microsoft.Resources/deployments"
         ]
 
+    def test_healthcare_group_is_the_regional_target_and_azd_output(self):
+        variables = self.main["variables"]
+        self.assertIn("rg-healthcare-hub-", variables["groupName"])
+        self.assertIn("variables('resourceToken')", variables["groupName"])
+        self.assertIn("parameters('environmentName')", variables["resourceToken"])
+        target = self.main["outputs"]["AZURE_RESOURCE_GROUP"]["value"]
+        self.assertEqual(target, "[variables('groupName')]")
+        group = next(r for r in resources(self.main) if "resourceGroup" not in r)
+        self.assertEqual(group["properties"]["parameters"]["name"]["value"], target)
+        scopes = [
+            r["resourceGroup"] for r in resources(self.main) if "resourceGroup" in r
+        ]
+        self.assertEqual(scopes, [target])
+
     def test_region_and_model_are_swiss_only(self):
         rejected = compile_parameters(AZURE_LOCATION="northeurope")
         self.assertNotEqual(rejected.returncode, 0)
@@ -67,16 +83,24 @@ class InfrastructureTests(unittest.TestCase):
             self.assertEqual(deployment["versionUpgradeOption"], "NoAutoUpgrade")
 
     def test_service_stages_internally_with_auth_and_no_local_credentials(self):
+        settings = {
+            "HUB_CONTAINER_APP_NAME": "test-app",
+            "AZURE_CONTAINER_ENVIRONMENT_NAME": "test-environment",
+            "AZURE_CONTAINER_REGISTRY_NAME": "testregistry",
+            "HUB_IDENTITY_NAME": "test-identity",
+            "HUB_ENTRA_APP_ID": "test-app-id",
+            "AZURE_AI_ACCOUNT_NAME": "test-account",
+            "AZURE_OPENAI_DEPLOYMENT_NAME": "test-model",
+        }
+        # A first provision can load azure.yaml without a build, but the service
+        # template must never use the provision-only image reference.
+        missing = compile_parameters("hub", **settings)
+        self.assertNotEqual(missing.returncode, 0)
+        self.assertIn("HUB_RELEASE_IMAGE", missing.stderr)
         result = compile_parameters(
             "hub",
-            HUB_CONTAINER_APP_NAME="test-app",
-            AZURE_CONTAINER_ENVIRONMENT_NAME="test-environment",
-            AZURE_CONTAINER_REGISTRY_NAME="testregistry",
+            **settings,
             HUB_RELEASE_IMAGE="testregistry.azurecr.io/hub@sha256:" + "a" * 64,
-            HUB_IDENTITY_NAME="test-identity",
-            HUB_ENTRA_APP_ID="test-app-id",
-            AZURE_AI_ACCOUNT_NAME="test-account",
-            AZURE_OPENAI_DEPLOYMENT_NAME="test-model",
         )
         self.assertEqual(result.returncode, 0, result.stderr)
         compiled = json.loads(result.stdout)

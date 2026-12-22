@@ -30,7 +30,7 @@ param budgetStart string
 param modelCapacity int
 
 var resourceToken = uniqueString(subscription().id, environmentName, location)
-var groupName = 'rg-hub-${resourceToken}'
+var groupName = 'rg-healthcare-hub-${resourceToken}'
 var tags = {
   'azd-env-name': environmentName
 }

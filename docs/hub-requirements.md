@@ -169,9 +169,9 @@ The spec of the hub itself. A [use case spec](../use-cases/README.md) says what 
 
 ### HUB-013: Reproducible deployment
 
-- **Requirement:** All Azure resources are defined as code and can be deployed to a new, empty environment from configuration alone. No Azure region or resource name is hard-coded.
+- **Requirement:** All Azure resources are defined as code and can be deployed to a new, empty environment from configuration alone. The generated resource group name identifies the healthcare hub and distinguishes its environments. No Azure region or complete resource name is hard-coded.
 - **Why:** Anyone on the team must be able to stand up their own copy of the hub for a presentation or for development.
-- **How we check:** A deployment into a new environment succeeds without manual steps in the Azure portal.
+- **How we check:** A deployment into a new environment succeeds without manual steps in the Azure portal. The group, regional deployment target and `azd` output agree on `rg-healthcare-hub-<suffix>`. Entra admin consent for sign-in is a separate tenant prerequisite, not an Azure resource deployment.
 - **Status:** Agreed
 - **Notes:** Identifiers of the target environment, such as the subscription ID, the tenant ID, and the object IDs of presenters, are configuration too. They live in the local `azd` environment (`.azure/<environment>/.env`), which git ignores, and never in the repository.
 - **Enforced in:** `.github/copilot-instructions.md`, `.github/instructions/infra.instructions.md`. Decision: [0001](decisions/0001-bicep-and-azd-for-infrastructure.md).
