@@ -24,7 +24,7 @@ Read the spec, `docs/hub-requirements.md`, the decision log in `docs/decisions/R
 | --- | --- |
 | Spec status Implemented | Nothing to implement. Behaviour changes go through the `change-request` skill. |
 | Spec status Retired | Stop and tell the user. |
-| The Stack line in `.github/copilot-instructions.md` says "Not chosen yet", or `docs/implementation/hub-foundation.md` isn't Implemented | Stage 0. The readiness check and plan for the first use case can run in parallel, but its build needs the foundation. |
+| `docs/implementation/hub-foundation.md` is missing or isn't Implemented | Stage 0. The readiness check and plan for the first use case can run in parallel, but its build needs the foundation. |
 | Spec status Draft | Stage 1 |
 | Spec Scoped, no Approved plan | Stage 2 |
 | Plan Approved, no parent issue | Stage 3 |
@@ -42,7 +42,7 @@ Every demo needs the same shared base: the hub app, sign-in, and infrastructure.
 3. **Plan.** Write `docs/implementation/hub-foundation.md` from the plan template, with the hub requirements in place of a spec. Typical work packages:
    - the app shell, built with the `frontend-design` skill: landing page (HUB-010), language switch (HUB-005), perspective indicator and switch (HUB-006), synthetic data notice (HUB-002), and design tokens and components (HUB-007, HUB-008, HUB-009, HUB-016);
    - sign-in (HUB-011);
-   - the infrastructure baseline (HUB-012 to HUB-015);
+   - the infrastructure baseline and Azure-side container builds without Docker Desktop (HUB-012 to HUB-015, HUB-019);
    - continuous integration that builds, tests, and lints every pull request.
 
    Get the user's approval, as in stage 2.
@@ -50,7 +50,7 @@ Every demo needs the same shared base: the hub app, sign-in, and infrastructure.
    - The parent issue is "Hub foundation", and every issue gets the `hub` label. Branches are named `hub/short-task-name`.
    - There is no spec and no catalog row. Link the parent issue from the plan only.
    - In stage 5, check the "How we check" of each hub requirement in the plan instead of a spec's acceptance criteria. Then set the plan and those requirements to Implemented, with a link to the evidence in the parent issue.
-5. **Record the commands.** Replace "Not chosen yet" in the Stack line of `.github/copilot-instructions.md` with the stack and the build, run, and test commands. Update the instructions in `.github/instructions/` with any new convention.
+5. **Record the commands.** Add the verified build, run, and test commands to the Stack line of `.github/copilot-instructions.md`. Update the instructions in `.github/instructions/` with any new convention.
 
 ## Stage 1: Readiness check ✋ (spec Draft → Scoped)
 

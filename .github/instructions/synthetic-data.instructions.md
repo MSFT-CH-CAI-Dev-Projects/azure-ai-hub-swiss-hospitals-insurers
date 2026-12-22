@@ -5,6 +5,7 @@ applyTo: "data/**"
 # Synthetic data
 
 - All data must be fabricated. Don't use real names, patient IDs, insured-person or policy numbers, AHV numbers, addresses, clinical records, or claims, even as a starting point.
+- Supply every input needed to run the scenario, including fictional PDFs and attachments. Provide documents that the presenter adds during the demo separately from the initial case (HUB-001).
 - Use fictitious names for hospitals and insurers, never real organizations.
 - Put fixtures in `data/synthetic/uc-NNN/` for a single use case or `data/synthetic/shared/` when several demos use them.
 - Each dataset folder needs a README that explains how the data was generated, what it contains, which perspective it belongs to (hospital, insurer, or shared), and which code consumes it.
