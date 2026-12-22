@@ -1,0 +1,148 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test, type Page, type TestInfo } from "@playwright/test";
+import { messages, type Language } from "../../src/messages";
+
+const entries = [
+  { id: "uc-001", perspectives: ["insurer", "hospital"] },
+  { id: "uc-002", perspectives: ["hospital"] },
+];
+
+async function chooseLanguage(page: Page, lang: Language) {
+  const button = page.getByRole("button", { name: new RegExp(`^${lang.toUpperCase()} ·`) });
+  await button.click();
+  await expect(page.locator("html")).toHaveAttribute("lang", lang);
+  await expect(button).toHaveAttribute("aria-pressed", "true");
+}
+
+async function checkScreen(page: Page, info: TestInfo, name: string) {
+  await page.evaluate(() => document.fonts.ready);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await page.screenshot({ path: info.outputPath(`${name}.png`), fullPage: true, animations: "disabled" });
+  const { violations } = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
+    .analyze();
+  expect(violations.map(({ id, nodes }) => [id, nodes.map((node) => node.target)])).toEqual([]);
+}
+
+const sizes = [
+  { width: 1366, height: 768 }, { width: 1920, height: 1080 },
+  { width: 1440, height: 900 }, { width: 390, height: 844 },
+];
+for (const size of sizes) {
+  for (const lang of ["de", "fr", "it", "en"] as const) {
+    test(`${lang} at ${size.width}: catalog and review`, async ({ page }, info) => {
+      await page.setViewportSize(size);
+      const t = messages[lang];
+      let next = 0;
+      await page.route("**/api/demos", (route) => {
+        next++;
+        if (next === 1) return route.fulfill({ json: [] });
+        if (next === 2) return route.fulfill({ status: 503 });
+        return route.fulfill({ json: entries });
+      });
+      await page.goto("/tests/browser/index.html");
+      await expect(page.getByText(messages.de.empty)).toBeVisible();
+      await chooseLanguage(page, lang);
+      await expect(page.getByText(t.synthetic)).toBeVisible();
+      await expect(page.getByText(t.empty)).toBeVisible();
+      await expect.poll(() => page.locator(".hero img").evaluate(
+        (img: HTMLImageElement) => img.naturalWidth,
+      )).toBeGreaterThan(0);
+      await checkScreen(page, info, "empty");
+      await page.getByRole("button", { name: t.refresh }).click();
+      await expect(page.getByRole("alert")).toContainText(t.error);
+      await checkScreen(page, info, "error");
+      await page.getByRole("button", { name: t.retry }).click();
+      const items = page.getByRole("listitem");
+      await expect(items).toHaveCount(2);
+      await expect(items.first()).toContainText(t.short.insurer);
+      await expect(items.last()).not.toContainText(t.short.insurer);
+      await checkScreen(page, info, "catalog");
+
+      await items.first().getByRole("button").click();
+      await expect(page).toHaveURL(/\/demos\/uc-001$/);
+      await page.getByRole("combobox").selectOption("B");
+      const switches = page.getByRole("group", { name: t.perspective });
+      await expect(switches.getByRole("button").first()).toHaveAttribute("aria-pressed", "true");
+      await expect(page.getByText(t.unreviewed)).toBeVisible();
+      const reviewer = page.getByText(t.review, { exact: false });
+      const physician = await reviewer.innerText();
+      await checkScreen(page, info, "hospital");
+      await switches.getByRole("button").last().click();
+      await expect(switches.getByRole("button").last()).toHaveAttribute("aria-pressed", "true");
+      await expect.poll(() => switches.getByRole("button").last().evaluate((button) => {
+        const header = button.closest("header");
+        return header && getComputedStyle(header).borderBottomColor === getComputedStyle(button).color;
+      })).toBe(true);
+      await expect(page.getByRole("combobox")).toHaveValue("B");
+      await expect(reviewer).not.toHaveText(physician);
+      await expect(page.getByText("01.12.2026 · 11:30")).toBeVisible();
+      await checkScreen(page, info, "insurer");
+      await chooseLanguage(page, lang === "en" ? "de" : "en");
+      await expect(page.getByRole("combobox")).toHaveValue("B");
+      await expect(page.locator("header")).toHaveAttribute("data-perspective", "insurer");
+      expect(next).toBe(3);
+    });
+  }
+}
+
+test("keyboard navigation, review actions, history and single perspective", async ({ page }) => {
+  await page.route("**/api/demos", (route) => route.fulfill({ json: entries }));
+  await page.goto("/tests/browser/index.html");
+  const items = page.getByRole("listitem");
+  await expect(items).toHaveCount(2);
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("button", { name: /^DE/ })).toBeFocused();
+  for (let i = 0; i < 4; i++) await page.keyboard.press("Tab");
+  await expect(items.first().getByRole("button")).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("main")).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("button", { name: messages.de.home })).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("combobox")).toBeFocused();
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("Enter");
+  await expect(page.getByText("Voir l’étude en annexe.")).toBeVisible();
+  for (const action of ["accept", "edit", "reject"] as const) {
+    await page.keyboard.press("Tab");
+    await page.keyboard.press("Space");
+    await expect(page.locator("output")).toHaveText(messages.de[action]);
+  }
+  await page.goBack();
+  await items.last().getByRole("button").click();
+  await expect(page.getByText(messages.de.hospital)).toBeVisible();
+  await expect(page.getByRole("group", { name: messages.de.perspective })).toHaveCount(0);
+  await page.getByRole("button", { name: messages.de.home }).click();
+  await expect(items).toHaveCount(2);
+});
+
+test("denied access is not an empty catalog", async ({ page }) => {
+  await page.route("**/api/demos", (route) => route.fulfill({ status: 403 }));
+  await page.goto("/");
+  await expect(page.getByText(messages.de.forbidden)).toBeVisible();
+  await expect(page.getByText(messages.de.empty)).toHaveCount(0);
+});
+
+test("expired session navigates to sign-in instead of rendering a login response", async ({ page }) => {
+  await page.route("**/api/demos", (route) => route.fulfill({ status: 401 }));
+  await page.route("**/.auth/login/**", (route) => route.fulfill({ body: "Sign in" }));
+  await page.goto("/");
+  await expect(page).toHaveURL(/\/\.auth\/login\/aad\?/);
+});
+
+test("a platform login redirect starts a new sign-in instead of retrying the catalog", async ({ page }) => {
+  await page.route("**/api/demos", (route) => route.fulfill({
+    status: 302, headers: { Location: "/.auth/login/aad" },
+  }));
+  await page.route("**/.auth/login/**", (route) => route.fulfill({ body: "Sign in" }));
+  await page.goto("/");
+  await expect(page).toHaveURL(/\/\.auth\/login\/aad\?/);
+});
+
+test("the production registry never publishes test workspaces or unmapped entries", async ({ page }) => {
+  await page.route("**/api/demos", (route) => route.fulfill({ json: entries }));
+  await page.goto("/");
+  await expect(page.getByRole("alert")).toContainText(messages.de.error);
+  await expect(page.getByRole("listitem")).toHaveCount(0);
+});

@@ -18,6 +18,14 @@ A presenter signs in once, chooses a language and opens an available demo. One A
 
 The [frontend](../../src/frontends/hub/), [backend](../../src/backends/hub-api/) and [image recipe](../../infra/Dockerfile) share one [CI workflow](../../.github/workflows/ci.yml). Run the [local checks](../README.md#local-foundation-checks) without a container runtime.
 
+### H3 design brief
+
+- **Surface and audience:** A showcase for a presenter sharing the hub on a projector, followed by a compact workspace for the selected demo.
+- **Message:** Explore a fictional case from the hospital or insurer perspective. Show only working demos; distinguish an empty catalog from a failed request.
+- **Primary action:** Choose a demo, then switch perspective without losing the case. Use a split hero with Swiss alpine imagery, an editorial list and a sticky workspace header, as described in the [design system](../design-system.md).
+
+### Components
+
 ```mermaid
 flowchart LR
     P["Presenter's browser"] -->|"HTTPS"| Auth

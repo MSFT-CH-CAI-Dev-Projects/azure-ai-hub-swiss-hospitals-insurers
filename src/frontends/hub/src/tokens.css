@@ -1,0 +1,77 @@
+@import "@fontsource/selawik/400.css";
+@import "@fontsource/selawik/600.css";
+
+:root {
+  --font-sans: "Segoe UI Variable Text", "Segoe UI", "Selawik", sans-serif;
+  --font-display: "Segoe UI Variable Display", "Segoe UI", "Selawik", sans-serif;
+  --text-display: clamp(2rem, 1rem + 3.6vw, 5rem);
+  --text-display-compact: clamp(2rem, 4vw, 3.5rem);
+  --text-section: clamp(1.5rem, 1rem + 1.4vw, 2.25rem);
+  --text-body: 1.0625rem;
+  --text-small: 0.875rem;
+  --ui-title: 1.25rem;
+  --leading-display: 1.05;
+  --leading-headline: 1.2;
+  --leading-body: 1.47;
+  --tracking-display: -0.02em;
+  --tracking-headline: -0.012em;
+  --weight-regular: 400;
+  --weight-semibold: 600;
+
+  --ink: #14181f;
+  --ink-secondary: #5b6472;
+  --surface: #fff;
+  --surface-soft: #f5f6f8;
+  --nav-glass: rgb(255 255 255 / 92%);
+  --line: #e3e6ea;
+  --azure: #0078d4;
+  --azure-text: #0067b8;
+  --azure-tint: #f3f8fd;
+  --swiss-red: #da291c;
+  --persp-hospital: #00695c;
+  --persp-hospital-tint: #eef6f4;
+  --persp-insurer: #5c2d91;
+  --persp-insurer-tint: #f5f1fa;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+  --space-9: 96px;
+  --space-11: 160px;
+  --section-pad: clamp(32px, 5vw, 80px);
+  --gutter: clamp(20px, 4vw, 48px);
+  --measure-wide: 1320px;
+  --measure-content: 1024px;
+  --measure-text: 680px;
+  --nav-height: 64px;
+  --hero-height: clamp(260px, 25vw, 360px);
+  --control-height: 40px;
+  --radius-control: 8px;
+  --radius-card: 16px;
+  --radius-tile: 28px;
+  --radius-pill: 999px;
+  --duration-fast: 120ms;
+  --duration-base: 240ms;
+  --ease: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+@media (min-width: 52rem) and (max-height: 50rem) {
+  :root {
+    --section-pad: var(--space-6);
+    --hero-height: 260px;
+    --text-display: var(--text-display-compact);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 1ms !important;
+    transition-duration: 1ms !important;
+    scroll-behavior: auto !important;
+  }
+}
