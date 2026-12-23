@@ -331,7 +331,7 @@ def display_values(row: dict, translations: dict) -> None:
     row.update(formValue=" · ".join(form) or None, otherValue=" · ".join(other) or None)
 
 
-async def present(package: Package, request: Presentation) -> dict:
+def reviewed_rows(package: Package, request: Presentation) -> list[dict]:
     findings = recheck(package, request.snapshot)
     reviews = {entry.findingId: entry for entry in request.reviews}
     if len(reviews) != len(request.reviews) or not reviews.keys() <= {
@@ -345,9 +345,22 @@ async def present(package: Package, request: Presentation) -> dict:
         if finding.findingId == "B:publication" and "study" in request.model_fields_set:
             finding = apply_study(finding, request.study)
         rows.append(review_item(finding, reviews.get(finding.findingId)))
-    open_points = [r["findingId"] for r in rows if r["status"] != "present"]
-    if request.confirmed and (open_points or len(reviews) != len(findings)):
+    if request.confirmed and any(
+        row["status"] != "present"
+        or row["reviewState"] not in {"accepted", "corrected"}
+        for row in rows
+    ):
         raise InvalidReview("INCOMPLETE_REVIEW")
+    return rows
+
+
+async def present(package: Package, request: Presentation) -> dict:
+    rows = reviewed_rows(package, request)
+    open_points = [
+        r["findingId"]
+        for r in rows
+        if r["status"] != "present" or r["reviewState"] == "dismissed"
+    ]
     translations = await translate(rows, request)
     for row in rows:
         display_values(row, translations)

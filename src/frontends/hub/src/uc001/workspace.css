@@ -1,0 +1,100 @@
+.case-rail, .case-columns, .case-detail, .finding-values, .evidence, .case-index {
+  display: grid;
+  gap: var(--space-4);
+  align-content: start;
+  min-width: 0;
+}
+.cost-approval { overflow-wrap: anywhere; }
+.cost-approval button, .document-dialog button {
+  min-height: var(--control-height);
+  font-weight: var(--weight-semibold);
+}
+.cost-approval button:disabled { opacity: 0.55; cursor: default; }
+.cost-approval .action { border-radius: var(--radius-control); padding: var(--space-2) var(--space-4); }
+.case-rail {
+  gap: 0;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  background: var(--surface-soft);
+  border-radius: var(--radius-card);
+  overflow: hidden;
+  margin-bottom: var(--space-5);
+}
+.case-rail button {
+  text-align: left;
+  padding: var(--space-4);
+  border-bottom: 3px solid transparent;
+}
+.case-rail button:focus-visible { outline-offset: -3px; }
+.case-rail span, .finding-values span {
+  display: block;
+  color: var(--ink-secondary);
+  margin-bottom: var(--space-1);
+  font-weight: var(--weight-regular);
+}
+.case-rail button[aria-pressed="true"] { border-bottom-color: var(--azure); color: var(--azure-text); }
+.case-rail button:hover, .case-rail button[aria-pressed="true"], .case-index [aria-current] { background: var(--azure-tint); }
+.case-columns { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: var(--space-6); }
+.cost-approval h2 { font-size: var(--ui-title); }
+.case-index { gap: 0; }
+.case-index > p, .review-log, .evidence > p, .study-controls p, .case-detail .review > p { color: var(--ink-secondary); }
+.case-index > p { margin: var(--space-1) 0 var(--space-3); }
+.case-index button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-2);
+  border-top: 1px solid var(--line);
+  text-align: left;
+}
+.case-index [aria-current] { box-shadow: inset 3px 0 var(--azure); }
+.case-index button:hover { color: var(--azure-text); }
+.case-index [data-status] { text-align: right; color: var(--ink-secondary); font-weight: var(--weight-regular); }
+.case-index [data-status]:not([data-status="present"]) { color: var(--ink); font-weight: var(--weight-semibold); }
+.case-detail .review { margin-top: 0; gap: var(--space-3); }
+.finding-values { gap: var(--space-2); }
+.evidence { gap: var(--space-2); margin-bottom: var(--space-4); }
+.evidence blockquote { margin: 0; border-bottom: 1px solid var(--line); padding-bottom: var(--space-3); }
+.evidence button, .case-link, .study-controls a, .document-dialog :is(button, a) {
+  color: var(--azure-text);
+  text-decoration: underline;
+}
+.cost-approval fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+.cost-approval form, .study-controls, .case-confirm, .document-dialog > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  align-items: center;
+  margin-bottom: var(--space-4);
+}
+.case-confirm { border-top: 1px solid var(--line); padding-top: var(--space-4); }
+.cost-approval form button, .study-controls button, .cost-approval input[type="number"] {
+  font: inherit;
+  border: 1px solid var(--ink-secondary);
+  min-height: var(--control-height);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-control);
+}
+.study-controls label { width: 100%; }
+.study-controls input { display: block; width: 100%; margin-top: var(--space-2); font: inherit; }
+.cost-approval [role="alert"], .cost-approval [role="status"] {
+  margin-bottom: var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  background: var(--surface-soft);
+  border-left: 3px solid var(--ink-secondary);
+}
+.document-dialog {
+  width: min(var(--measure-content), 95vw);
+  height: 90svh;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  padding: var(--space-4);
+  color: var(--ink);
+}
+.document-dialog[open] { display: flex; flex-direction: column; }
+.document-dialog > div { justify-content: space-between; }
+.document-dialog iframe { flex: 1; width: 100%; border: 0; }
+@media (max-width: 52rem) {
+  .case-rail { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .case-columns { grid-template-columns: minmax(0, 1fr); }
+}

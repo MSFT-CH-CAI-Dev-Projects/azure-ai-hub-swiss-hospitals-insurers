@@ -1,0 +1,82 @@
+import { readFileSync } from "node:fs";
+import { expect, type Page } from "@playwright/test";
+import { messages } from "../../src/messages";
+import type { Decision, Finding, Page as Source } from "../../src/uc001/api";
+import { copy } from "../../src/uc001/copy";
+
+export const root = "../../../data/synthetic/uc-001";
+const manifest = JSON.parse(readFileSync(`${root}/manifest.json`, "utf8"));
+type Answer = {
+  status: Finding["status"]; evidence: (Source & { quote: string; ecog?: number })[];
+  reasonCode?: string; values: Record<string, unknown>;
+};
+
+export async function openWorkspace(page: Page) {
+  const calls: string[] = [];
+  await page.route("**/api/demos", (route) => route.fulfill({
+    json: [{ id: "uc-001", perspectives: ["hospital", "insurer"] }],
+  }));
+  await page.route("**/api/uc-001/cases**", async (route) => {
+    const request = route.request();
+    const [, id, action, key] = new URL(request.url()).pathname.split("/cases")[1]!.split("/");
+    if (!id) return route.fulfill({ json: manifest });
+    calls.push(`${id}/${action}`);
+    if (action === "documents") return route.fulfill({
+      path: `${root}/${id}/${id === "B" && key === "study.pdf" ? "available/" : ""}${key}`,
+      contentType: "application/pdf",
+    });
+    const data = JSON.parse(readFileSync(`${root}/expected/${id}.json`, "utf8"));
+    if (action === "study") {
+      const { evidence, ...study } = data.addedStudy;
+      if (request.headers()["content-type"] === "application/pdf") {
+        if (!request.postDataBuffer()?.equals(readFileSync(`${root}/B/available/study.pdf`))) {
+          return route.fulfill({ status: 422, json: { detail: "STUDY_INVALID" } });
+        }
+      }
+      return route.fulfill({ json: { study: { ...study, ...evidence }, readable: true } });
+    }
+    const body = request.postDataJSON();
+    if (action === "analyse") return route.fulfill({ json: { snapshot: {
+      caseId: id, deletionWarning: false, fixtureVersion: 1, checklistVersion: 1,
+      findings: Object.keys(data.findings).map((item) => ({ findingId: `${id}:${item}` })),
+    } } });
+    expect(body.snapshot.caseId).toBe(id);
+    expect(body).not.toHaveProperty("notes");
+    if (body.study) expect(Object.keys(body.study).sort()).toEqual(["title", "year"]);
+    const findings = Object.entries<Answer>(data.findings).map(([item, answer]) => {
+      const findingId = `${id}:${item}`;
+      const edit = body.reviews.find((d: Decision) => d.findingId === findingId);
+      if (edit) expect(edit).not.toHaveProperty("time");
+      const evidence = answer.evidence.map((fact) => ({
+        ...fact, field: fact.ecog ? "ecog" : item, value: fact.ecog ?? fact.quote,
+      }));
+      const humanValue = edit?.weeks ?? evidence.find((x) => x.document === edit?.source)?.ecog ?? null;
+      const resolved = humanValue !== null || (item === "publication" && body.study);
+      return {
+        findingId, item, evidence, humanValue, selectedSource: edit?.source ?? null,
+        status: resolved ? "present" : answer.status, reasonCode: answer.reasonCode ?? "verified",
+        formValue: evidence[0]?.quote ?? null, otherValue: evidence[1]?.quote ?? null,
+        checkedPages: answer.evidence.length ? answer.evidence : [{ document: "physician_letter.pdf", page: 1 }],
+        reviewState: !edit ? "open" : edit.action === "correct" ? "corrected" :
+          edit.action === "accept" ? "accepted" : "dismissed",
+      };
+    });
+    if (action === "review") return route.fulfill({ json: { updates: findings } });
+    const sheet = body.perspective === "hospital" ? null : {
+      preview: !body.confirmed, openPoints: findings.filter((row) => row.status !== "present").map((row) => row.findingId),
+      sections: findings.map(({ findingId, item }) => ({ findingId, item })),
+    };
+    return route.fulfill({ json: { caseId: id, language: body.language, perspective: body.perspective, findings, sheet } });
+  });
+  await page.goto("/tests/browser/index.html?uc001");
+  await page.getByRole("listitem").getByRole("button").click();
+  await page.getByRole("button", { name: messages.de.run.live }).click();
+  await expect(page.getByRole("button", { name: copy.de.analyse })).toBeVisible();
+  return calls;
+}
+
+export async function analyse(page: Page, id: string) {
+  await page.getByRole("button", { name: new RegExp(`Fall ${id}`) }).click();
+  await page.getByRole("button", { name: copy.de.analyse }).click();
+  await expect(page.locator(".case-detail:visible")).toBeVisible();
+}
