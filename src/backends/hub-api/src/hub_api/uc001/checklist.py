@@ -123,6 +123,8 @@ def unique_span(text: str, quote: str) -> tuple[int, str] | None:
 
 
 def wrong_subject(candidate: Candidate) -> bool:
+    if candidate.field in {"hospital", "physician", "requestDate"}:
+        return candidate.document not in {"request_form.pdf", "physician_letter.pdf"}
     if candidate.document == "study.pdf":
         return candidate.field not in {"title", "year", "authors", "drug", "dose"}
     if candidate.field in {"name", "birthDate", "insuredNumber"}:
@@ -470,6 +472,35 @@ class Package:
                     uncertain = True
                 elif fact not in facts:
                     facts.append(fact)
+            if "listedDrug" in rule.fields:
+                # Corroborate only a medicine the request names, and only in a
+                # verified course passage explicitly attributing discontinuation.
+                drugs = {
+                    f.value
+                    for f in facts
+                    if f.field == "listedDrug" and f.document == "request_form.pdf"
+                }
+                if len(drugs) == 1:
+                    (drug,) = drugs
+                    for effect in tuple(facts):
+                        if (
+                            effect.field != "sideEffects"
+                            or effect.document != "course_sheet.pdf"
+                        ):
+                            continue
+                        candidate = Candidate(
+                            document=effect.document,
+                            page=effect.page,
+                            quote=effect.quote,
+                            field="listedDrug",
+                            value=drug,
+                        )
+                        original = self.originals[effect.document][str(effect.page)]
+                        corroboration = verify(
+                            candidate, documents[effect.document], original
+                        )
+                        if corroboration and corroboration not in facts:
+                            facts.append(corroboration)
             # A description is the fallback for an unscored passage. Keep the
             # complete quote with the score, not a duplicate prose observation.
             scored = {

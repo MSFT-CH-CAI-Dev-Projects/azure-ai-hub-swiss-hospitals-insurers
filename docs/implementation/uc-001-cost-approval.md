@@ -132,6 +132,8 @@ Check the run against the [Case B evaluation](#evaluation) and record the review
 
 Keep a wrapped adverse-effect list with its selected checkbox. A course sheet can corroborate the treatment and side effects, not select the request's reason. When one passage supplies both a scale score and a description, keep the verified score with the whole quote. Preserve evidence from other passages and never suppress an unverified observation.
 
+The request or letter identifies the requester. An institution header on an attachment, especially D's delivery slip, does not. For C, a verified discontinuation passage can also support the medicine named on the request if it explicitly identifies the same medicine. Never use a course sheet to fill an omitted selection.
+
 The [Layout reader](../../src/backends/hub-api/src/hub_api/uc001/layout.py) uses Unicode code-point offsets into the service's document text, not PDF byte offsets. The [in-memory reader](../../src/backends/hub-api/src/hub_api/uc001/study.py) handles the supplied French study format separately (up to 2 MiB and three pages). See the [provisioning and evaluation steps](../azure-setup.md#uc-001-document-intelligence) for the local evaluator and the runtime identity.
 
 The [extraction contract and prompt](../../src/backends/hub-api/src/hub_api/uc001/extraction.py) give the model numbered OCR passages. It returns a source number and typed candidate value, not a rewritten quote or a checklist verdict. The [checklist service](../../src/backends/hub-api/src/hub_api/uc001/checklist.py) resolves the source and computes findings. French apostrophes can differ between OCR and the PDF, so the reader offers literal passages on either side rather than changing punctuation during verification.
