@@ -193,13 +193,25 @@ class GateTests(unittest.TestCase):
             },
             "template": {
                 "containers": [container],
-                "scale": {"minReplicas": 0, "maxReplicas": 2},
+                "scale": {"minReplicas": 0, "maxReplicas": 1},
             },
             "provisioningState": "Succeeded",
             "latestReadyRevisionName": "new",
             "latestRevisionName": "new",
         }
         rollout.Rollout.verify(release, app, external=False, check_image=True)
+        for settings, override in (
+            (app["template"]["scale"], {"maxReplicas": 2}),
+            (container, {"command": ["other-server"]}),
+            (container, {"args": ["--workers", "2"]}),
+        ):
+            with (
+                patch.dict(settings, override),
+                self.assertRaisesRegex(
+                    ProvisionError, "verified image and scale limits"
+                ),
+            ):
+                rollout.Rollout.verify(release, app, external=False, check_image=True)
         for bindings in (
             [tenant, identity],
             [tenant, identity, {**audience, "value": identity["value"]}],

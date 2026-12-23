@@ -142,7 +142,7 @@ class InfrastructureTests(unittest.TestCase):
         self.assertEqual(params["ingressExternal"], "[parameters('external')]")
         self.assertFalse(params["ingressAllowInsecure"])
         self.assertEqual(params["scaleSettings"]["minReplicas"], 0)
-        self.assertEqual(params["scaleSettings"]["maxReplicas"], 2)
+        self.assertEqual(params["scaleSettings"]["maxReplicas"], 1)
         self.assertIn("identity", params["registries"][0])
         self.assertNotIn("secrets", params)
         auth = params["authConfig"]

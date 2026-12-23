@@ -20,4 +20,4 @@ COPY --from=backend /app/.venv ./.venv
 COPY --from=frontend /build/src/frontends/hub/dist ./static
 USER 10001:10001
 EXPOSE 8000
-CMD ["/app/.venv/bin/uvicorn", "hub_api.main:app", "--host", "0.0.0.0", "--port", "8000", "--no-access-log"]
+CMD ["/app/.venv/bin/uvicorn", "hub_api.main:app", "--workers", "1", "--host", "0.0.0.0", "--port", "8000", "--no-access-log"]
