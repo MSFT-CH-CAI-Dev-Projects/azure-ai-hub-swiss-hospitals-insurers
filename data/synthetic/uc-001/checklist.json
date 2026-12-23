@@ -1,0 +1,78 @@
+{
+  "checklistVersion": 1,
+  "items": [
+    {
+      "number": 1,
+      "id": "drug_and_dose",
+      "mandatory": true,
+      "required": ["drug", "dose"],
+      "compare": ["drug", "dose"]
+    },
+    {
+      "number": 2,
+      "id": "legal_basis",
+      "mandatory": true,
+      "required": ["claimedBasis"],
+      "singleChoice": {"claimedBasis": ["71a", "71b", "71c"]}
+    },
+    {
+      "number": 3,
+      "id": "drug_rationale",
+      "mandatory": true,
+      "required": ["reason"],
+      "when": {"field": "reason", "equals": "side_effects", "required": ["listedDrug", "sideEffects"]}
+    },
+    {
+      "number": 4,
+      "id": "diagnosis",
+      "mandatory": true,
+      "required": ["diagnosis"],
+      "compare": ["diagnosis"]
+    },
+    {
+      "number": 5,
+      "id": "therapy_history",
+      "mandatory": true,
+      "anyOf": ["inlineHistory", "courseHistory"],
+      "reference": {"when": "courseReferenced", "documentType": "course_sheet", "required": ["courseHistory"]}
+    },
+    {
+      "number": 6,
+      "id": "clinical_condition",
+      "mandatory": true,
+      "anyOf": ["ecog", "karnofsky", "description"],
+      "compare": ["ecog", "karnofsky"]
+    },
+    {
+      "number": 7,
+      "id": "prognosis",
+      "mandatory": true,
+      "required": ["withoutDrug", "withDrug"]
+    },
+    {
+      "number": 8,
+      "id": "first_assessment",
+      "mandatory": true,
+      "anyOf": ["weeks", "assessmentTime"]
+    },
+    {
+      "number": 9,
+      "id": "publication",
+      "mandatory": false,
+      "reference": {"when": "studyCited", "documentType": "study", "match": ["title", "year"]}
+    },
+    {
+      "number": 10,
+      "id": "patient_insurance",
+      "mandatory": false,
+      "required": ["name", "birthDate", "insuredNumber"],
+      "compare": ["name", "birthDate", "insuredNumber"]
+    },
+    {
+      "number": 11,
+      "id": "requester",
+      "mandatory": false,
+      "required": ["physician", "hospital", "requestDate"]
+    }
+  ]
+}

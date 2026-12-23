@@ -66,6 +66,11 @@ jobs:
           uv run --locked --project src/backends/hub-api ruff check infra
           uv run --locked --project src/backends/hub-api ruff format --check infra
           uv run --locked --project infra/directory python -m unittest discover -s infra/directory/tests
+      - name: Verify synthetic UC-001 documents without Azure access
+        run: |
+          uv run --locked --project src/backends/hub-api ruff check data/synthetic/uc-001
+          uv run --locked --project src/backends/hub-api ruff format --check data/synthetic/uc-001
+          uv run --locked --project data/synthetic/uc-001 python -m unittest discover -s data/synthetic/uc-001
       - name: Build and smoke-test a disposable image
         run: |
           docker build -f infra/Dockerfile -t hub-ci .

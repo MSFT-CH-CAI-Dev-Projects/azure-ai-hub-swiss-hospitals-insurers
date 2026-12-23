@@ -1,0 +1,78 @@
+{
+  "caseId": "D",
+  "findings": {
+    "drug_and_dose": {
+      "status": "present",
+      "values": {"drug": "Beispirol D", "dose": "60 mg alle 4 Wochen"},
+      "evidence": [
+        {"document": "request_form.pdf", "page": 1, "quote": "Beispirol D, 60 mg alle 4 Wochen"},
+        {"document": "study.pdf", "page": 1, "quote": "Beispirol D, 60 mg alle 4 Wochen"}
+      ]
+    },
+    "legal_basis": {
+      "status": "present",
+      "values": {"claimedBasis": "71a"},
+      "evidence": [{"document": "request_form.pdf", "page": 1, "quote": "[x] Art. 71a KVV"}]
+    },
+    "drug_rationale": {
+      "status": "present",
+      "values": {"reason": "no_suitable_listed_drug"},
+      "evidence": [{"document": "request_form.pdf", "page": 1, "quote": "[x] Für das Sarkom Demo-D ist kein gelistetes Präparat geeignet."}]
+    },
+    "diagnosis": {
+      "status": "present",
+      "values": {"diagnosis": "Fiktives Sarkom Demo-D"},
+      "evidence": [{"document": "request_form.pdf", "page": 1, "quote": "Fiktives Sarkom Demo-D"}]
+    },
+    "therapy_history": {
+      "status": "missing",
+      "reasonCode": "no_therapy_history_on_readable_page",
+      "values": {"courseReferenced": true},
+      "evidence": [{"document": "request_form.pdf", "page": 1, "quote": "Siehe beiliegendes Verlaufsblatt."}],
+      "checkedPages": [
+        {"document": "request_form.pdf", "page": 1},
+        {"document": "course_sheet.pdf", "page": 1},
+        {"document": "study.pdf", "page": 1}
+      ]
+    },
+    "clinical_condition": {
+      "status": "present",
+      "values": {"ecog": 1, "date": "30.11.2026"},
+      "evidence": [{"document": "request_form.pdf", "page": 1, "quote": "ECOG 1 am 30.11.2026, im Alltag selbständig."}]
+    },
+    "prognosis": {
+      "status": "present",
+      "values": {"withoutDrug": "Weiteres Fortschreiten der Erkrankung erwartet.", "withDrug": "Stabilisierung angestrebt, Verlauf offen."},
+      "evidence": [{"document": "request_form.pdf", "page": 1, "quote": "Prognose ohne Therapie Weiteres Fortschreiten der Erkrankung erwartet. Prognose mit Therapie Stabilisierung angestrebt, Verlauf offen."}]
+    },
+    "first_assessment": {
+      "status": "present",
+      "values": {"weeks": 8},
+      "evidence": [{"document": "request_form.pdf", "page": 1, "quote": "Nach 2 Zyklen (8 Wochen)."}]
+    },
+    "publication": {
+      "status": "present",
+      "values": {"studyCited": true, "title": "Beispirol D beim Sarkom Demo-D", "year": 2025, "authors": ["Beat Beispiel", "Ida Mustertext", "Leo Demowert"]},
+      "evidence": [
+        {"document": "request_form.pdf", "page": 1, "quote": "«Beispirol D beim Sarkom Demo-D», Beispiel et al., 2025 (Beilage)."},
+        {"document": "study.pdf", "page": 1, "quote": "Beispirol D beim Sarkom Demo-D Autorenschaft Beat Beispiel, Ida Mustertext und Leo Demowert Publikation Demo Journal für Onkologie, 2025"}
+      ]
+    },
+    "patient_insurance": {
+      "status": "present",
+      "values": {"name": "Dario Demofall", "birthDate": "21.02.1968", "insuredNumber": "DEMO-0004"},
+      "evidence": [{"document": "request_form.pdf", "page": 1, "quote": "Dario Demofall, 21.02.1968, Demo Krankenkasse AG, DEMO-0004"}]
+    },
+    "requester": {
+      "status": "present",
+      "values": {"physician": "Dr. med. Dana Beispiel", "hospital": "Demo Spital Nordstadt", "requestDate": "01.12.2026"},
+      "evidence": [{"document": "request_form.pdf", "page": 1, "quote": "Dr. med. Dana Beispiel, Demo Spital Nordstadt, Onkologie, 01.12.2026"}]
+    }
+  },
+  "openItems": ["therapy_history"],
+  "transitions": [
+    {"scan": "readable_unrelated", "history": "missing"},
+    {"scan": "unreadable", "history": "unclear"},
+    {"scan": "service_failure", "result": "retry_or_handover"}
+  ]
+}

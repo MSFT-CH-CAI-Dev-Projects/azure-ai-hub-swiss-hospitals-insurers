@@ -1,0 +1,82 @@
+{
+  "caseId": "B",
+  "findings": {
+    "drug_and_dose": {
+      "status": "present",
+      "values": {"drug": "Exempline B", "dose": "120 mg toutes les 3 semaines"},
+      "evidence": [{"document": "physician_letter.pdf", "page": 1, "quote": "Exempline B, 120 mg toutes les 3 semaines."}]
+    },
+    "legal_basis": {
+      "status": "present",
+      "values": {"claimedBasis": "71a"},
+      "evidence": [{"document": "physician_letter.pdf", "page": 1, "quote": "J’invoque l’art. 71a OAMal"}]
+    },
+    "drug_rationale": {
+      "status": "present",
+      "values": {"reason": "no_suitable_listed_drug"},
+      "evidence": [{"document": "physician_letter.pdf", "page": 1, "quote": "Aucun autre médicament de la liste ne convient à ce sous-type."}]
+    },
+    "diagnosis": {
+      "status": "present",
+      "values": {"diagnosis": "carcinome fictif de sous-type Démo-B"},
+      "evidence": [{"document": "physician_letter.pdf", "page": 1, "quote": "Il s’agit d’un carcinome fictif de sous-type Démo-B."}]
+    },
+    "therapy_history": {
+      "status": "present",
+      "values": {"inlineHistory": "Modèle B1"},
+      "evidence": [{"document": "physician_letter.pdf", "page": 1, "quote": "Du 02.03.2026 au 15.09.2026, la patiente a reçu le traitement fictif Modèle B1. Une progression a été constatée le 20.09.2026."}]
+    },
+    "clinical_condition": {
+      "status": "present",
+      "values": {"ecog": 1, "date": "30.11.2026"},
+      "evidence": [{"document": "physician_letter.pdf", "page": 1, "quote": "Le 30.11.2026, son état général correspondait à un indice ECOG 1."}]
+    },
+    "prognosis": {
+      "status": "present",
+      "values": {"withoutDrug": "je m’attends à une progression", "withDrug": "l’objectif est une stabilisation, sans garantie de résultat"},
+      "evidence": [{"document": "physician_letter.pdf", "page": 1, "quote": "Sans ce traitement, je m’attends à une progression. Avec celui-ci, l’objectif est une stabilisation, sans garantie de résultat."}]
+    },
+    "first_assessment": {
+      "status": "missing",
+      "reasonCode": "assessment_time_not_stated",
+      "values": {},
+      "evidence": [],
+      "checkedPages": [{"document": "physician_letter.pdf", "page": 1}]
+    },
+    "publication": {
+      "status": "missing",
+      "reasonCode": "cited_study_not_attached",
+      "values": {"studyCited": true, "title": "Exempline B et le sous-type Démo-B", "year": 2025},
+      "evidence": [{"document": "physician_letter.pdf", "page": 1, "quote": "Je me réfère à la publication de Beispiel et al., 2025 : «Exempline B et le sous-type Démo-B»."}],
+      "checkedPages": [{"document": "physician_letter.pdf", "page": 1}]
+    },
+    "patient_insurance": {
+      "status": "present",
+      "values": {"name": "Béatrice Exemple", "birthDate": "14.05.1970", "insuredNumber": "DEMO-0002"},
+      "evidence": [{"document": "physician_letter.pdf", "page": 1, "quote": "Béatrice Exemple, née le 14.05.1970, assurée auprès de la Caisse Démo sous le numéro DEMO-0002."}]
+    },
+    "requester": {
+      "status": "present",
+      "values": {"physician": "Dre Béatrice Démo", "hospital": "Hôpital fictif des Rives-Démo", "requestDate": "01.12.2026"},
+      "evidence": [
+        {"document": "physician_letter.pdf", "page": 1, "quote": "Hôpital fictif des Rives-Démo, service d’oncologie, le 01.12.2026"},
+        {"document": "physician_letter.pdf", "page": 1, "quote": "Dre Béatrice Démo, service d’oncologie"}
+      ]
+    }
+  },
+  "openItems": ["first_assessment", "publication"],
+  "addedStudy": {
+    "title": "Exempline B et le sous-type Démo-B",
+    "year": 2025,
+    "authors": ["Beat Beispiel", "Lise Exemple", "Paul Démo"],
+    "evidence": {"document": "study.pdf", "page": 1, "quote": "Exempline B et le sous-type Démo-B Auteurs Beat Beispiel, Lise Exemple et Paul Démo Publication Revue fictive des Rives-Démo, 2025"}
+  },
+  "transitions": [
+    {"study": "prepared", "openItems": ["first_assessment"]},
+    {"study": "reexport", "openItems": ["first_assessment"]},
+    {"study": "wrong-title", "openItems": ["first_assessment", "publication"]},
+    {"study": "wrong-year", "openItems": ["first_assessment", "publication"]},
+    {"humanWeeks": 9, "openItems": ["publication"]},
+    {"study": "prepared", "humanWeeks": 9, "openItems": []}
+  ]
+}
