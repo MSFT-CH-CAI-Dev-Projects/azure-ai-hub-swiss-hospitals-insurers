@@ -1,0 +1,81 @@
+{
+  "caseId": "A",
+  "findings": {
+    "drug_and_dose": {
+      "status": "present",
+      "values": {"drug": "Examplimab", "dose": "200 mg alle 3 Wochen"},
+      "evidence": [
+        {"document": "request_form.pdf", "page": 1, "quote": "Examplimab, 200 mg alle 3 Wochen"},
+        {"document": "course_sheet.pdf", "page": 2, "quote": "Examplimab, 200 mg alle 3 Wochen"},
+        {"document": "study.pdf", "page": 1, "quote": "Examplimab, 200 mg alle 3 Wochen"}
+      ]
+    },
+    "legal_basis": {
+      "status": "present",
+      "values": {"claimedBasis": "71a"},
+      "evidence": [{"document": "request_form.pdf", "page": 1, "quote": "[x] Art. 71a KVV"}]
+    },
+    "drug_rationale": {
+      "status": "present",
+      "values": {"reason": "no_suitable_listed_drug"},
+      "evidence": [{"document": "request_form.pdf", "page": 1, "quote": "[x] Für den Subtyp Demo-A ist kein gelistetes Präparat geeignet."}]
+    },
+    "diagnosis": {
+      "status": "present",
+      "values": {"diagnosis": "Metastasiertes Karzinom, fiktiver Subtyp Demo-A"},
+      "evidence": [
+        {"document": "request_form.pdf", "page": 1, "quote": "Metastasiertes Karzinom, fiktiver Subtyp Demo-A"},
+        {"document": "course_sheet.pdf", "page": 1, "quote": "Metastasiertes Karzinom, fiktiver Subtyp Demo-A"}
+      ]
+    },
+    "therapy_history": {
+      "status": "present",
+      "values": {"courseReferenced": true, "courseHistory": ["Demolin A1", "Demolin A2"]},
+      "evidence": [
+        {"document": "request_form.pdf", "page": 1, "quote": "Siehe beiliegendes Verlaufsblatt."},
+        {"document": "course_sheet.pdf", "page": 1, "quote": "15.01.2026 bis 30.04.2026 / Erste Linie Therapie mit Demolin A1."},
+        {"document": "course_sheet.pdf", "page": 2, "quote": "01.06.2026 bis 15.11.2026 / Zweite Linie Therapie mit Demolin A2. Abbruch bei erneuter Progression."}
+      ]
+    },
+    "clinical_condition": {
+      "status": "present",
+      "values": {"ecog": 1, "date": "30.11.2026"},
+      "evidence": [
+        {"document": "request_form.pdf", "page": 1, "quote": "ECOG 1 am 30.11.2026, geht ohne Hilfe."},
+        {"document": "course_sheet.pdf", "page": 2, "quote": "ECOG 1 am 30.11.2026, geht ohne Hilfe."}
+      ]
+    },
+    "prognosis": {
+      "status": "present",
+      "values": {"withoutDrug": "Weiteres Fortschreiten der Erkrankung erwartet.", "withDrug": "Stabilisierung angestrebt, Verlauf offen."},
+      "evidence": [{"document": "request_form.pdf", "page": 1, "quote": "Prognose ohne Therapie Weiteres Fortschreiten der Erkrankung erwartet. Prognose mit Therapie Stabilisierung angestrebt, Verlauf offen."}]
+    },
+    "first_assessment": {
+      "status": "present",
+      "values": {"weeks": 9},
+      "evidence": [{"document": "request_form.pdf", "page": 1, "quote": "Nach 3 Zyklen (9 Wochen)."}]
+    },
+    "publication": {
+      "status": "present",
+      "values": {"studyCited": true, "title": "Examplimab beim Subtyp Demo-A", "year": 2025, "authors": ["Beat Beispiel", "Ida Mustertext", "Leo Demowert"]},
+      "evidence": [
+        {"document": "request_form.pdf", "page": 1, "quote": "«Examplimab beim Subtyp Demo-A», Beispiel et al., 2025 (Beilage)."},
+        {"document": "study.pdf", "page": 1, "quote": "Examplimab beim Subtyp Demo-A Autorenschaft Beat Beispiel, Ida Mustertext und Leo Demowert Publikation Demo Journal für Onkologie, 2025"}
+      ]
+    },
+    "patient_insurance": {
+      "status": "present",
+      "values": {"name": "Anna Muster", "birthDate": "12.04.1961", "insuredNumber": "DEMO-0001"},
+      "evidence": [
+        {"document": "request_form.pdf", "page": 1, "quote": "Anna Muster, 12.04.1961, Demo Krankenkasse AG, DEMO-0001"},
+        {"document": "course_sheet.pdf", "page": 1, "quote": "Anna Muster, 12.04.1961, Demo Krankenkasse AG, DEMO-0001"}
+      ]
+    },
+    "requester": {
+      "status": "present",
+      "values": {"physician": "Dr. med. Beat Beispiel", "hospital": "Demo Spital Nordstadt", "requestDate": "01.12.2026"},
+      "evidence": [{"document": "request_form.pdf", "page": 1, "quote": "Dr. med. Beat Beispiel, Demo Spital Nordstadt, Onkologie, 01.12.2026"}]
+    }
+  },
+  "openItems": []
+}

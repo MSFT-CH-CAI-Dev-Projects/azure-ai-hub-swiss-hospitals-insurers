@@ -1,0 +1,107 @@
+{
+  "fixtureVersion": 1,
+  "cases": [
+    {
+      "caseId": "A",
+      "documents": [
+        {
+          "key": "request_form.pdf",
+          "path": "A/request_form.pdf",
+          "type": "request_form",
+          "language": "de",
+          "pageCount": 1
+        },
+        {
+          "key": "course_sheet.pdf",
+          "path": "A/course_sheet.pdf",
+          "type": "course_sheet",
+          "language": "de",
+          "pageCount": 2
+        },
+        {
+          "key": "study.pdf",
+          "path": "A/study.pdf",
+          "type": "study",
+          "language": "de",
+          "pageCount": 1
+        }
+      ],
+      "availableAttachments": []
+    },
+    {
+      "caseId": "B",
+      "documents": [
+        {
+          "key": "physician_letter.pdf",
+          "path": "B/physician_letter.pdf",
+          "type": "physician_letter",
+          "language": "fr",
+          "pageCount": 1
+        }
+      ],
+      "availableAttachments": [
+        {
+          "key": "study.pdf",
+          "path": "B/available/study.pdf",
+          "type": "study",
+          "language": "fr",
+          "pageCount": 1
+        }
+      ]
+    },
+    {
+      "caseId": "C",
+      "documents": [
+        {
+          "key": "request_form.pdf",
+          "path": "C/request_form.pdf",
+          "type": "request_form",
+          "language": "de",
+          "pageCount": 1
+        },
+        {
+          "key": "course_sheet.pdf",
+          "path": "C/course_sheet.pdf",
+          "type": "course_sheet",
+          "language": "de",
+          "pageCount": 1
+        },
+        {
+          "key": "study.pdf",
+          "path": "C/study.pdf",
+          "type": "study",
+          "language": "de",
+          "pageCount": 1
+        }
+      ],
+      "availableAttachments": []
+    },
+    {
+      "caseId": "D",
+      "documents": [
+        {
+          "key": "request_form.pdf",
+          "path": "D/request_form.pdf",
+          "type": "request_form",
+          "language": "de",
+          "pageCount": 1
+        },
+        {
+          "key": "course_sheet.pdf",
+          "path": "D/course_sheet.pdf",
+          "type": "course_sheet",
+          "language": "de",
+          "pageCount": 1
+        },
+        {
+          "key": "study.pdf",
+          "path": "D/study.pdf",
+          "type": "study",
+          "language": "de",
+          "pageCount": 1
+        }
+      ],
+      "availableAttachments": []
+    }
+  ]
+}

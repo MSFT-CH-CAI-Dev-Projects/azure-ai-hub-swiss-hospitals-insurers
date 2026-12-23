@@ -68,7 +68,7 @@ Checked **2026-12-22** against Microsoft Learn and the subscription's Switzerlan
 
 ### Synthetic package
 
-Build [Cases A to D](../../use-cases/uc-001-cost-approval.md#synthetic-data-to-prepare) in `data/synthetic/uc-001/`. Include a README describing generation, shared use, consumers and the absence of clinical review. Keep the regeneration script with the fixtures. Use fictional names, medicines, publications and organisations throughout.
+The [shared synthetic package](../../data/synthetic/uc-001/README.md) supplies [Cases A to D](../../use-cases/uc-001-cost-approval.md#synthetic-data-to-prepare). Its [generator](../../data/synthetic/uc-001/generate.py) and [offline checks](../../data/synthetic/uc-001/test_documents.py) run separately from the backend. The documents use fictional names, medicines, publications and organisations throughout.
 
 | File or folder | Contract |
 | --- | --- |

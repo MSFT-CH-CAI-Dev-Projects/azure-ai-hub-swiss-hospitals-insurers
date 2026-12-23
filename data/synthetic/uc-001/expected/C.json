@@ -1,0 +1,89 @@
+{
+  "caseId": "C",
+  "findings": {
+    "drug_and_dose": {
+      "status": "present",
+      "values": {"drug": "Musterlin C", "dose": "80 mg alle 2 Wochen"},
+      "evidence": [
+        {"document": "request_form.pdf", "page": 1, "quote": "Musterlin C, 80 mg alle 2 Wochen"},
+        {"document": "course_sheet.pdf", "page": 1, "quote": "Musterlin C, 80 mg alle 2 Wochen"},
+        {"document": "study.pdf", "page": 1, "quote": "Musterlin C, 80 mg alle 2 Wochen"}
+      ]
+    },
+    "legal_basis": {
+      "status": "present",
+      "values": {"claimedBasis": "71a"},
+      "evidence": [{"document": "request_form.pdf", "page": 1, "quote": "[x] Art. 71a KVV"}]
+    },
+    "drug_rationale": {
+      "status": "present",
+      "values": {"reason": "side_effects", "listedDrug": "Listenmuster C", "sideEffects": ["Hautausschlag", "Juckreiz"]},
+      "evidence": [
+        {"document": "request_form.pdf", "page": 1, "quote": "[x] Nebenwirkungen unter dem gelisteten Präparat Listenmuster C: Hautausschlag und Juckreiz."},
+        {"document": "course_sheet.pdf", "page": 1, "quote": "Therapie mit Listenmuster C. Hautausschlag und Juckreiz führten zum Abbruch."}
+      ]
+    },
+    "diagnosis": {
+      "status": "present",
+      "values": {"diagnosis": "Fiktives Lymphom Demo-C"},
+      "evidence": [
+        {"document": "request_form.pdf", "page": 1, "quote": "Fiktives Lymphom Demo-C"},
+        {"document": "course_sheet.pdf", "page": 1, "quote": "Fiktives Lymphom Demo-C"}
+      ]
+    },
+    "therapy_history": {
+      "status": "present",
+      "values": {"courseReferenced": true, "courseHistory": ["Listenmuster C"]},
+      "evidence": [
+        {"document": "request_form.pdf", "page": 1, "quote": "Siehe beiliegendes Verlaufsblatt."},
+        {"document": "course_sheet.pdf", "page": 1, "quote": "01.07.2026 bis 18.11.2026 / Vorbehandlung Therapie mit Listenmuster C. Hautausschlag und Juckreiz führten zum Abbruch."}
+      ]
+    },
+    "clinical_condition": {
+      "status": "conflict",
+      "reasonCode": "different_ecog_same_date",
+      "values": {"date": "30.11.2026"},
+      "evidence": [
+        {"document": "request_form.pdf", "page": 1, "ecog": 1, "quote": "ECOG 1 am 30.11.2026."},
+        {"document": "course_sheet.pdf", "page": 1, "ecog": 2, "quote": "ECOG 2 am 30.11.2026."}
+      ]
+    },
+    "prognosis": {
+      "status": "present",
+      "values": {"withoutDrug": "Weiteres Fortschreiten der Erkrankung erwartet.", "withDrug": "Stabilisierung angestrebt, Verlauf offen."},
+      "evidence": [{"document": "request_form.pdf", "page": 1, "quote": "Prognose ohne Therapie Weiteres Fortschreiten der Erkrankung erwartet. Prognose mit Therapie Stabilisierung angestrebt, Verlauf offen."}]
+    },
+    "first_assessment": {
+      "status": "present",
+      "values": {"weeks": 8},
+      "evidence": [{"document": "request_form.pdf", "page": 1, "quote": "Nach 4 Zyklen (8 Wochen)."}]
+    },
+    "publication": {
+      "status": "present",
+      "values": {"studyCited": true, "title": "Musterlin C beim Lymphom Demo-C", "year": 2025, "authors": ["Beat Beispiel", "Ida Mustertext", "Leo Demowert"]},
+      "evidence": [
+        {"document": "request_form.pdf", "page": 1, "quote": "«Musterlin C beim Lymphom Demo-C», Beispiel et al., 2025 (Beilage)."},
+        {"document": "study.pdf", "page": 1, "quote": "Musterlin C beim Lymphom Demo-C Autorenschaft Beat Beispiel, Ida Mustertext und Leo Demowert Publikation Demo Journal für Onkologie, 2025"}
+      ]
+    },
+    "patient_insurance": {
+      "status": "present",
+      "values": {"name": "Carla Testfall", "birthDate": "03.08.1974", "insuredNumber": "DEMO-0003"},
+      "evidence": [
+        {"document": "request_form.pdf", "page": 1, "quote": "Carla Testfall, 03.08.1974, Demo Krankenkasse AG, DEMO-0003"},
+        {"document": "course_sheet.pdf", "page": 1, "quote": "Carla Testfall, 03.08.1974, Demo Krankenkasse AG, DEMO-0003"}
+      ]
+    },
+    "requester": {
+      "status": "present",
+      "values": {"physician": "Dr. med. Cora Beispiel", "hospital": "Demo Spital Nordstadt", "requestDate": "01.12.2026"},
+      "evidence": [{"document": "request_form.pdf", "page": 1, "quote": "Dr. med. Cora Beispiel, Demo Spital Nordstadt, Onkologie, 01.12.2026"}]
+    }
+  },
+  "openItems": ["clinical_condition"],
+  "transitions": [
+    {"action": "accept", "source": "request_form.pdf", "reviewedEcog": 1},
+    {"action": "correct", "source": "course_sheet.pdf", "reviewedEcog": 2},
+    {"action": "dismiss", "reviewedEcog": null}
+  ]
+}
