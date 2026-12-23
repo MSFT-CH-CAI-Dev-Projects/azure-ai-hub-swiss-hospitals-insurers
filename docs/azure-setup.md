@@ -51,6 +51,14 @@ The [evaluation](../src/backends/hub-api/check_layout.py) reads the initial pack
 
 The additional French study is read from the selected bytes in memory, never sent to Layout. The [offline tests](../src/backends/hub-api/tests/test_uc001_readers.py) do not need an Azure login or any sample captures.
 
+## UC-001 extraction
+
+For an authorised **billable** check of the extraction step, use the local evaluator's `az login` and the same private environment as the hub. Confirm that the existing model is gpt-5.1 **Standard** in Switzerland North. Do not substitute a Global or Data Zone deployment. Set `AZURE_OPENAI_ENDPOINT` to the account's OpenAI endpoint with `/openai/v1/` appended and `AZURE_OPENAI_DEPLOYMENT_NAME` to its deployment name. Do not supply a key.
+
+From `src/backends/hub-api/` run `uv run --locked python check_extraction.py --live --language de --perspective hospital`. To check one case in another view, append `--cases B` and change the language and perspective. The command reads only the initial [sanitised OCR projections](../data/synthetic/uc-001/README.md#consumers-and-separation) for inference. It waits between cases to respect the regional quota and prints item IDs, states, reasons and evidence counts, not the documents or model response. Compare those states with the [evaluation table](implementation/uc-001-cost-approval.md#evaluation) after the run.
+
+The model never receives page transcripts, answer keys, uploads, notes or user identities. The service checks each proposed passage against the original page index after inference. Unverified evidence needs human review, not a fallback answer. This check does not repeat Layout or publish a route.
+
 ## Presenter access
 
 The [postprovision hook](../infra/directory/provision.py) uses the Azure CLI user's delegated Graph access, not the app identity. It derives the exact web callback from `HUB_CONTAINER_APP_NAME` and `HUB_ENVIRONMENT_DOMAIN`. It checks single-tenant sign-in, ID tokens only, normal ownership of both objects, required user assignment and the `Presenter` role. The [access decision](decisions/0008-provisioning-presenter-access.md) explains why these checks are separate from Azure resource permissions.
