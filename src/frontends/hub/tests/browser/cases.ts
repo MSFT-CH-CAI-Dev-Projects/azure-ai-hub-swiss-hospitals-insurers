@@ -63,7 +63,8 @@ export async function openWorkspace(page: Page) {
     });
     if (action === "review") return route.fulfill({ json: { updates: findings } });
     const sheet = body.perspective === "hospital" ? null : {
-      preview: !body.confirmed, openPoints: findings.filter((row) => row.status !== "present").map((row) => row.findingId),
+      preview: !body.confirmed, openPoints: findings.filter((row) =>
+        row.status !== "present" || row.reviewState === "dismissed").map((row) => row.findingId),
       sections: findings.map(({ findingId, item }) => ({ findingId, item })),
     };
     return route.fulfill({ json: { caseId: id, language: body.language, perspective: body.perspective, findings, sheet } });

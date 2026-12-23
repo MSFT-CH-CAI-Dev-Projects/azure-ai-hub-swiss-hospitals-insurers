@@ -20,9 +20,11 @@ function reason(row: Finding, t: Copy) {
 export function Values({ row, language, review }: { row: Finding; language: Language; review?: Review }) {
   const t = copy[language];
   const explanation = reason(row, t);
+  const weeks = row.evidence.find((fact) => fact.field === "weeks");
+  const formValue = weeks && row.formValue === String(weeks.value) ? `${row.formValue} ${t.weeks}` : row.formValue;
   return (
     <div className="finding-values">
-      {row.formValue && <p><span>{t.original}</span>{row.formValue}</p>}
+      {formValue && <p><span>{t.original}</span>{formValue}</p>}
       {row.otherValue && <p><span>{t.attached}</span>{row.otherValue}</p>}
       {explanation && <p>{explanation}</p>}
       {row.humanValue !== null && (
@@ -78,11 +80,11 @@ function Actions({ row, language, change }: { row: Finding; language: Language; 
   );
 }
 
-function Hospital({ group, language, live }: {
+function Hospital({ group, language, live, selection, select }: {
   group: Case; language: Language; live: ReturnType<typeof useCase>;
+  selection?: number; select: (index: number) => void;
 }) {
   const { state, view, change, pending } = live;
-  const [selection, select] = useState<number>();
   const [checked, check] = useState(false);
   const t = copy[language];
   const shared = messages[language];
@@ -136,25 +138,89 @@ function Hospital({ group, language, live }: {
   );
 }
 
-function CasePane({ group, language, perspective }: DemoProps & { group: Case }) {
-  const live = useCase(group.caseId, { language, perspective });
-  const { state, view, error, pending } = live;
+function Insurer({ group, language, live, notes, edit }: {
+  group: Case; language: Language; live: ReturnType<typeof useCase>;
+  notes: string; edit: (text: string) => void;
+}) {
+  const { state, view } = live;
   const t = copy[language];
   const shared = messages[language];
-  if (error?.code === "forbidden") return <p role="alert">{shared.forbidden}</p>;
-  if (perspective !== "hospital") return <p role="status">{shared.unavailable}</p>;
+  const [selected, select] = useState<string>();
+  if (!state || !view?.sheet) return null;
+  const { sheet, findings } = view;
+  const showing = selected ?? sheet.openPoints[0] ?? findings[0]!.findingId;
+  const open = findings.filter((item) => sheet.openPoints.includes(item.findingId));
+  return (
+    <div className="case-columns insurer">
+      <aside>
+        <p>{sheet.preview ? t.preview : t.confirmed}</p>
+        <h2>{t.points} · {open.length}</h2>
+        {!open.length && <p>{t.none}</p>}
+        {open.map((item) => (
+          <button type="button" key={item.findingId} className="case-link" onClick={() => {
+            select(item.findingId);
+            document.getElementById(item.findingId)?.focus();
+          }}>{t.items[findings.indexOf(item)]}</button>
+        ))}
+        <label>{t.notes}
+          <textarea value={notes} rows={5} autoComplete="off" spellCheck={false}
+            onChange={(e) => edit(e.target.value)} />
+        </label>
+        <p>{t.private}</p>
+        <label><input type="checkbox" /> {t.read}</label>
+        <p>{t.limitation}</p>
+      </aside>
+      <section className="case-detail">
+        <div className="review">
+          <p>{shared.draft} · {shared.review}: {t.examiner}</p>
+          <h2>{t.sheet} · {shared.run.case} {group.caseId}</h2>
+        </div>
+        <div className="sheet-rows">
+          {findings.map((row, i) => {
+            const expanded = row.findingId === showing;
+            return (
+              <section key={row.findingId}>
+                <button type="button" id={row.findingId} aria-expanded={expanded}
+                  onClick={() => select(expanded ? "" : row.findingId)}>
+                  <span>{t.items[i]}</span>
+                  <span>{t[row.status]} {expanded ? "−" : "+"}</span>
+                </button>
+                <Values row={row} language={language} review={state.reviews.find((r) => r.decision.findingId === row.findingId)} />
+                {expanded && <Evidence row={row} group={group} language={language} attachment={state.attachment} />}
+              </section>
+            );
+          })}
+        </div>
+      </section>
+    </div>
+  );
+}
+
+function CasePane({ group, language, perspective, denied }: DemoProps & { group: Case; denied: () => void }) {
+  const live = useCase(group.caseId, { language, perspective });
+  const { state, view, error, pending } = live;
+  const [notes, edit] = useState("");
+  const [selection, select] = useState<number>();
+  const t = copy[language];
+  const shared = messages[language];
+  useEffect(() => {
+    if (error?.code === "forbidden") denied();
+  }, [error, denied]);
+  if (error?.code === "forbidden") return null;
   return (
     <>
       {pending && <p role="status">{t[pending]}</p>}
       {(error?.warning || state?.snapshot.deletionWarning) && <p role="alert">{t.warning}</p>}
       {error && <p role="alert">{t[error.code]}</p>}
       {!view && <>
-        <Evidence group={group} language={language} />
+        <Evidence group={group} language={language} attachment={state?.attachment} />
         {!pending && <button type="button" className="action" onClick={state && !live.stale ? live.retry : live.analyse}>
           {live.stale ? t.rerun : error ? shared.retry : t.analyse}
         </button>}
       </>}
-      {view && <Hospital group={group} language={language} live={live} />}
+      {view && (perspective === "hospital"
+        ? <Hospital {...{ group, language, live, selection, select }} />
+        : <Insurer {...{ group, language, live, notes, edit }} />)}
     </>
   );
 }
@@ -193,7 +259,7 @@ export function Workspace({ language, perspective }: DemoProps) {
       </div>
       {groups.map((group, i) => (
         <Activity key={group.caseId} mode={i === active ? "visible" : "hidden"}>
-          <CasePane group={group} language={language} perspective={perspective} />
+          <CasePane group={group} language={language} perspective={perspective} denied={() => fail("forbidden")} />
         </Activity>
       ))}
     </div>

@@ -1,6 +1,10 @@
 import type { Language } from "../messages";
 
 const de = {
+  sheet: "Fallübersicht", preview: "Vorschau · noch nicht bestätigt", confirmed: "Vom Spital geprüft",
+  examiner: "Vertrauensärztlicher Dienst", points: "Offene Punkte", none: "Keine offenen Punkte",
+  notes: "Notizen des vertrauensärztlichen Dienstes", private: "Nur in diesem Tab. Keine echten Daten eingeben.",
+  read: "Fallübersicht geprüft", limitation: "Keine Beurteilung von Nutzen, Preis oder Kostenübernahme.",
   title: "Kostengutsprache für Arzneimittel",
   summary: "Ein Gesuch mit den Beilagen abgleichen und offene Punkte vor der Prüfung klären.",
   cases: ["Vollständiges Gesuch", "Französischer Arztbrief", "Abweichende ECOG-Werte", "Unpassende Beilage"],
@@ -33,6 +37,10 @@ export type Copy = typeof de;
 export const copy: Record<Language, Copy> = {
   de,
   fr: {
+    sheet: "Fiche du cas", preview: "Aperçu · pas encore confirmé", confirmed: "Vérifié par l’hôpital",
+    examiner: "Médecin-conseil", points: "Points en suspens", none: "Aucun point en suspens",
+    notes: "Notes du médecin-conseil", private: "Uniquement dans cet onglet. Ne pas saisir de données réelles.",
+    read: "Fiche du cas vérifiée", limitation: "Aucune évaluation du bénéfice, du prix ou de la prise en charge.",
     title: "Garantie de prise en charge d’un médicament",
     summary: "Comparer la demande aux pièces jointes et clarifier les points en suspens avant l’examen.",
     cases: ["Demande complète", "Lettre médicale en français", "Valeurs ECOG divergentes", "Annexe sans rapport"],
@@ -59,6 +67,10 @@ export const copy: Record<Language, Copy> = {
     ready: "Marquer comme prêt", done: "Vérifié · prêt, non envoyé", next: "Prochain point à vérifier",
   },
   it: {
+    sheet: "Scheda del caso", preview: "Anteprima · non ancora confermata", confirmed: "Verificato dall’ospedale",
+    examiner: "Medico di fiducia", points: "Punti aperti", none: "Nessun punto aperto",
+    notes: "Note del medico di fiducia", private: "Solo in questa scheda. Non inserire dati reali.",
+    read: "Scheda del caso verificata", limitation: "Nessuna valutazione di beneficio, prezzo o copertura.",
     title: "Garanzia di assunzione dei costi di un medicamento",
     summary: "Confrontare la richiesta con gli allegati e chiarire i punti aperti prima della verifica.",
     cases: ["Richiesta completa", "Lettera medica in francese", "Valori ECOG discordanti", "Allegato non pertinente"],
@@ -85,6 +97,10 @@ export const copy: Record<Language, Copy> = {
     ready: "Segna come pronto", done: "Verificato · pronto, non inviato", next: "Prossimo punto da verificare",
   },
   en: {
+    sheet: "Case sheet", preview: "Preview · not yet confirmed", confirmed: "Reviewed by the hospital",
+    examiner: "Medical examiner", points: "Open points", none: "No open points",
+    notes: "Medical examiner notes", private: "Only in this tab. Do not enter real data.",
+    read: "Case sheet reviewed", limitation: "No assessment of benefit, price or coverage.",
     title: "Individual-medicine cost approval",
     summary: "Compare a request with its attachments and clarify open points before review.",
     cases: ["Complete request", "French physician letter", "Conflicting ECOG values", "Unrelated attachment"],

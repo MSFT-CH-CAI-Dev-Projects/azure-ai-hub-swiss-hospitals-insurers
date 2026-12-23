@@ -94,6 +94,34 @@
 .document-dialog[open] { display: flex; flex-direction: column; }
 .document-dialog > div { justify-content: space-between; }
 .document-dialog iframe { flex: 1; width: 100%; border: 0; }
+.insurer aside { align-self: start; padding: var(--space-5); background: var(--surface-soft); border-radius: var(--radius-card); }
+.insurer aside p { color: var(--ink-secondary); }
+.insurer aside h2 { margin-block: var(--space-3); }
+.insurer aside :is(button, label) { display: block; text-align: left; }
+.insurer aside label { margin-block: var(--space-5) var(--space-2); font-weight: var(--weight-semibold); }
+.insurer textarea {
+  display: block;
+  width: 100%;
+  resize: vertical;
+  margin-top: var(--space-2);
+  padding: var(--space-3);
+  border-radius: var(--radius-control);
+  border: 1px solid var(--ink-secondary);
+  color: var(--ink);
+  font: var(--weight-regular) var(--text-small)/var(--leading-body) var(--font-sans);
+}
+.sheet-rows > section { border-bottom: 1px solid var(--line); padding-bottom: var(--space-3); }
+.sheet-rows > section > button {
+  display: flex;
+  gap: var(--space-3);
+  justify-content: space-between;
+  width: 100%;
+  align-items: center;
+  text-align: left;
+  color: var(--azure-text);
+}
+.sheet-rows .finding-values span { display: inline; margin-right: var(--space-2); }
+.sheet-rows .evidence { margin-top: var(--space-3); }
 @media (max-width: 52rem) {
   .case-rail { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .case-columns { grid-template-columns: minmax(0, 1fr); }
