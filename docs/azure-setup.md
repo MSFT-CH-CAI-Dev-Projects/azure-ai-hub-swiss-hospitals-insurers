@@ -42,12 +42,12 @@ The [postprovision hook](../infra/directory/provision.py) uses the Azure CLI use
 
 **After consent:** Close all private windows used for administration. In a fresh browser profile open the hub and choose the assigned account. If the browser signs in silently, check the selected account in Entra before changing permissions. A 401 is not a request for more consent. The backend's `AUTH_PRINCIPAL_*` codes distinguish duplicate headers, encoding, JSON, provider, issuer, audience, claims and tenant errors without recording identity values. For an audience error, check that the [backend](README.md#deployed-request-boundary) and Easy Auth use the same sign-in application, not the managed identity. A valid identity without the expected tenant or exact `Presenter` role receives 403. Never copy headers, cookies, tokens or raw sign-in logs into a bug.
 
-To change presenters:
+Start with the owner only. A colleague who occasionally presents needs their own demo-tenant account and the `Presenter` role, not a shared login or Azure resource permissions. Only change the list when the owner authorises an addition or removal:
 
 1. Have an authorised administrator onboard the colleague into the demo tenant if needed. Onboarding does not grant access to the hub.
-2. Add or remove that user's object ID in the **complete** `HUB_PRESENTER_IDS` list. Check it carefully: omitting a previous presenter revokes their direct grant. Do not add groups or give presenters deployment rights.
+2. Add or remove that user's object ID in the **complete** `HUB_PRESENTER_IDS` list in the private environment. Keep the owner and everyone else who should retain access. Omitting a previous presenter revokes their direct grant. Do not add groups.
 3. From the repository root, run `azd hooks run postprovision --no-prompt` in the selected environment. This applies the directory changes without redeploying resources. It removes obsolete Presenter assignments before adding new ones and verifies the result. It does not delete users or unrelated roles. Run it again and expect zero writes.
-4. Verify changes with a fresh sign-in after rollout. An existing session may still carry the old claims. For urgent revocation, restrict ingress until those claims are no longer valid.
+4. Confirm the assignment list matches the intended presenters. Use a fresh sign-in to check that the added colleague can open the hub and catalog, or that the removed colleague is refused. An existing session may still carry the old claims. For urgent revocation, restrict ingress until those claims are no longer valid.
 
 **If Graph denies an operation:** Stop at the named operation. Do not repeat the entire Azure deployment with an elevated account. An authorised directory operator can run only the same hook in a separate local environment, with their own sign-in and the verified environment name, region, generated app name and domain, tenant, normal owner, presenter list and existing client ID. Exchange those inputs privately, not the whole `.azure/` folder. The operator is not automatically a presenter. Verify again with the normal account.
 
@@ -55,7 +55,7 @@ To change presenters:
 
 ## Deploy the protected website
 
-Use the same normal account and selected `azd` environment. From the repository root, review the tracked build inputs and run **`azd deploy hub --no-prompt`**. Use this command again for code-only releases. Run `azd provision --no-prompt` first for infrastructure or presenter changes. Do not run a local image build, pass `--from-package`, or set the release image manually.
+Use the same normal account and selected `azd` environment. From the repository root, review the tracked build inputs and run **`azd deploy hub --no-prompt`**. Use this command again for code-only releases. Run `azd provision --no-prompt` first for infrastructure changes. [Presenter-only changes](#presenter-access) need just the directory hook, not a deployment. Do not run a local image build, pass `--from-package`, or set the release image manually.
 
 1. The [predeploy hook](../infra/rollout.py) verifies the deployment target and checks Graph **without writing**. For an existing app it verifies authentication before touching the image. ACR Tasks builds a fresh Linux image using only tracked files allowed by [`.dockerignore`](../.dockerignore). The hook checks the run, repository, unique tag and digest before saving `HUB_RELEASE_IMAGE` in the local environment.
 2. `azd` passes the prebuilt image through to the [service module](../infra/hub.bicep). The new revision has internal ingress, a managed identity, TCP probes and zero to two replicas. There is a short interval of internal-only access during a rollout. Deploy between presentations.
@@ -76,7 +76,7 @@ Test the public host in separate browser profiles. In each profile open `/`, `/a
 
 Verify that Easy Auth controls the only ingress, requires HTTPS and has no exclusions or additional ports. Compare the [backend bindings](README.md#deployed-request-boundary) with the provider settings. Never expose an endpoint to inspect claims. After the one-hour session expires, refresh the catalog. Expect a return to sign-in, not a login page rendered as JSON. Existing Entra sign-in may complete silently.
 
-For a grant and removal exercise, use **a separate environment and an explicitly authorised test account**. Verify the different group, registration, callback and owner-only baseline first. Confirm denial, then use [Presenter access](#presenter-access) to add just that account alongside the owner. Verify access in a fresh session. Restore the owner-only list even if the test fails, reconcile again, and confirm one presenter, zero writes on a repeat run, and denial in a fresh session. Never repurpose the live registration or grant access to an administrator to get past a consent prompt.
+Use the [offline directory tests](../infra/README.md#local-checks) for grant and removal scenarios. Do not provision another environment or grant temporary access just for this check. Verify each real change as described under [Presenter access](#presenter-access).
 
 ## Idle behaviour and cost response
 
