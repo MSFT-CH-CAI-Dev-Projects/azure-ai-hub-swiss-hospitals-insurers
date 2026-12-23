@@ -7,6 +7,7 @@ dependencies = [
     "azure-ai-documentintelligence>=1.0.2,<1.1",
     "azure-identity>=1.24,<2",
     "fastapi>=0.120,<1",
+    "openai>=2,<3",
     "pydantic>=2,<3",
     "pypdf>=7.4.2,<8",
     "uvicorn>=0.38,<1",
