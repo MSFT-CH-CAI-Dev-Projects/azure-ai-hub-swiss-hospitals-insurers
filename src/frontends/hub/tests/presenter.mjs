@@ -8,7 +8,12 @@ import { exampleCopy } from "../src/uc001/exampleCopy.ts";
 
 const local = process.argv.includes("--loopback");
 const live = process.argv.includes("--live");
-const origin = local ? "http://127.0.0.1:8000" : process.env.HUB_PRESENTATION_ORIGIN;
+const port = Number(process.env.HUB_LOCAL_PORT ?? 8000);
+if (local && (!Number.isInteger(port) || port < 1 || port > 65535)) {
+  console.error("Invalid loopback port.");
+  process.exit(2);
+}
+const origin = local ? `http://127.0.0.1:${port}` : process.env.HUB_PRESENTATION_ORIGIN;
 if (!local && !/^https:\/\/ca-hub-[a-z0-9]{13}\.[a-z0-9-]+\.[a-z0-9]+\.azurecontainerapps\.io$/.test(origin ?? "")) {
   console.error("Set HUB_PRESENTATION_ORIGIN to the deployed HTTPS origin, without a trailing slash.");
   process.exit(2);
@@ -43,6 +48,8 @@ async function perspective(code, role) {
 
 async function walkthrough() {
   phase = "completed example";
+  const pattern = `${origin}/api/uc-001/**`;
+  await page.route(pattern, (route) => route.request().method() === "GET" ? route.continue() : route.abort());
   await button(messages.de.run.explore).click();
   const nav = page.getByRole("navigation");
   const heading = page.getByRole("heading", { level: 2 });
@@ -67,11 +74,13 @@ async function walkthrough() {
   await button("Physician letter · Page 1").click();
   expect((await pdf).ok()).toBe(true);
   await page.keyboard.press("Escape");
-  expect(processing).toBe(0);
-  console.log("Completed example: both perspectives, four languages, source PDF, zero processing calls.");
   await language("de");
   await perspective("de", "hospital");
   await button(messages.de.run.reset).click();
+  await expect(page.getByRole("navigation")).toHaveCount(0);
+  expect(processing).toBe(0);
+  if (live) await page.unroute(pattern);
+  console.log("Completed example: both perspectives, four languages, source PDF, zero processing calls.");
 }
 
 async function liveCases() {
@@ -113,6 +122,7 @@ async function liveCases() {
       await expect(items.nth(5)).toContainText(t.corrected);
     } else if (id === "D") {
       await expect(items.nth(4)).toContainText(t.missing);
+      await expect(items.filter({ hasText: t.present })).toHaveCount(10);
       await expect(page.getByText(t.notFound)).toBeVisible();
     } else {
       for (let i = 0; i < 11; i++) {
@@ -128,7 +138,10 @@ async function liveCases() {
     await wait(page.locator(".insurer:visible"));
     await expect(page.getByRole("textbox")).toHaveValue("");
     if (id === "A") await expect(page.getByText(t.confirmed)).toBeVisible();
-    if (id !== "D") await expect(page.getByText(t.none)).toBeVisible();
+    if (id === "D") {
+      await expect(page.getByRole("heading", { name: `${t.points} · 1` })).toBeVisible();
+      await expect(button(t.items[4])).toBeVisible();
+    } else await expect(page.getByText(t.none)).toBeVisible();
     await language("fr");
     await wait(page.getByText(copy.fr.notes, { exact: true }));
     await perspective("fr", "hospital");

@@ -8,8 +8,10 @@ import time
 from fastapi.testclient import TestClient
 
 from dev import FIXTURES, local_app
-from hub_api.uc001.checklist import Package, Snapshot
-from hub_api.uc001.presentation import SignedSnapshot
+from hub_api.uc001.checklist import Fact, Finding, Package, Snapshot, unique_span
+from hub_api.uc001.extraction import ExtractionError
+from hub_api.uc001.presentation import TRANSLATE, SignedSnapshot
+from hub_api.uc001.vocabulary import choices
 
 
 def normal(value: str) -> str:
@@ -32,6 +34,56 @@ def matches(field: str, expected: object, actual: object) -> bool:
     return left == right
 
 
+def overlaps(package: Package, fact: Fact, ref: dict) -> bool:
+    if fact.document != ref["document"]:
+        return False
+    page = package.originals.get(fact.document, {}).get(str(fact.page), "")
+    span = unique_span(page, ref["quote"])
+    if not span:
+        return False
+    start = max(span[0], fact.offset)
+    end = min(span[0] + len(span[1]), fact.offset + len(fact.quote))
+    return start < end and bool(page[start:end].strip())
+
+
+def reference_values(row: Finding, oracle: dict, package: Package) -> list[str]:
+    """The same value on one page cannot stand in for another required source."""
+    issues = []
+    for ref in oracle["evidence"]:
+        quote = normal(ref["quote"])
+        local = [
+            f
+            for f in row.evidence
+            if f.page == ref["page"] and overlaps(package, f, ref)
+        ]
+        if not local:
+            issues.append("missing-source")
+        for field, value in oracle["values"].items():
+            for part in value if isinstance(value, list) else [value]:
+                if field == "date" or isinstance(part, bool):
+                    continue
+                if normal(str(part)) not in quote:
+                    continue
+                if not any(
+                    f.field == field and matches(field, part, f.value) for f in local
+                ):
+                    issues.append(f"source-value:{field}")
+    for f in row.evidence:
+        if not any(overlaps(package, f, ref) for ref in oracle["evidence"]):
+            issues.append(f"unexpected-source:{f.field}")
+        if f.field in {"authors", "sideEffects"}:
+            parts = (
+                normal(str(f.value))
+                .replace(" und ", ", ")
+                .replace(" et ", ", ")
+                .split(", ")
+            )
+            expected = {normal(v) for v in oracle["values"].get(f.field, [])}
+            if not set(parts) <= expected:
+                issues.append(f"unexpected:{f.field}")
+    return issues
+
+
 def compare(snapshot: Snapshot) -> list[str]:
     case = snapshot.caseId
     package = Package(FIXTURES, case)
@@ -52,6 +104,9 @@ def compare(snapshot: Snapshot) -> list[str]:
         item = row.findingId.split(":")[1]
         oracle = expected["findings"][item]
         facts = row.evidence
+        issues.extend(
+            f"{item}:{issue}" for issue in reference_values(row, oracle, package)
+        )
         if row.status != oracle["status"]:
             issues.append(f"{item}:status:{row.status}")
         if {(p.document, p.page) for p in row.checkedPages} != pages:
@@ -95,6 +150,66 @@ def compare(snapshot: Snapshot) -> list[str]:
     return sorted(set(issues))
 
 
+def check_presentation(snapshot: Snapshot, view: dict, context: dict) -> list[str]:
+    issues = []
+    if view.get("caseId") != snapshot.caseId or any(
+        view.get(k) != v for k, v in context.items()
+    ):
+        issues.append("context")
+    if len(view.get("findings", [])) != len(snapshot.findings):
+        return [*issues, "presentation-count"]
+    for fact_row, result in zip(snapshot.findings, view["findings"], strict=True):
+        item = fact_row.findingId.split(":")[1]
+        if any(result.get(k) != v for k, v in fact_row.model_dump(mode="json").items()):
+            issues.append(f"{item}:presentation-evidence")
+        if (
+            result.get("item") != item
+            or result.get("reviewState") != "open"
+            or result.get("humanValue") is not None
+        ):
+            issues.append(f"{item}:unexpected-edit")
+        for key, primary in (("formValue", True), ("otherValue", False)):
+            permitted = []
+            for fact in fact_row.evidence:
+                if (
+                    fact.document in {"request_form.pdf", "physician_letter.pdf"}
+                ) != primary or type(fact.value) is bool:
+                    continue
+                words = [str(fact.value)]
+                if fact.field in TRANSLATE:
+                    try:
+                        words = choices(
+                            fact.field, str(fact.value), context["language"]
+                        )
+                    except ExtractionError:
+                        issues.append(f"{item}:unsupported-wording")
+                elif fact.field in {"ecog", "karnofsky"}:
+                    words = [f"{fact.field.upper()} {fact.value}"]
+                if words not in permitted:
+                    permitted.append(words)
+            displayed = (result.get(key) or "").split(" · ") if result.get(key) else []
+            if len(displayed) != len(permitted) or any(
+                part not in words
+                for part, words in zip(displayed, permitted, strict=True)
+            ):
+                issues.append(f"{item}:display:{key}")
+    expected_sheet = None
+    if context["perspective"] == "insurer":
+        expected_sheet = {
+            "preview": True,
+            "sections": [
+                {"findingId": r.findingId, "item": r.findingId.split(":")[1]}
+                for r in snapshot.findings
+            ],
+            "openPoints": [
+                r.findingId for r in snapshot.findings if r.status != "present"
+            ],
+        }
+    if view.get("sheet") != expected_sheet:
+        issues.append("preview")
+    return issues
+
+
 def run(case: str, language: str, perspective: str) -> list[str]:
     # Use the same guarded local application and service clients as the live UI.
     with TestClient(
@@ -127,32 +242,22 @@ def run(case: str, language: str, perspective: str) -> list[str]:
                 f"present-http-{response.status_code}",
                 *safe_detail(response),
             ]
-        view = response.json()
-        if any(view.get(key) != value for key, value in context.items()):
-            issues.append("context")
-        if [r["status"] for r in view["findings"]] != [
-            f.status for f in snapshot.findings
-        ]:
-            issues.append("presentation-status")
-        if perspective == "insurer":
-            sheet = view["sheet"]
-            if not sheet["preview"] or sheet["openPoints"] != [
-                f.findingId for f in snapshot.findings if f.status != "present"
-            ]:
-                issues.append("preview")
-        return issues
+        return issues + check_presentation(snapshot, response.json(), context)
 
 
 def safe_detail(response) -> list[str]:
+    issues = []
     if response.status_code == 503:
+        if response.json().get("deletionWarning"):
+            issues.append("deletion-warning")
         detail = response.json().get("detail", "")
         if (
             detail.startswith(("LAYOUT_", "EXTRACTION_", "PRESENTATION_", "ANALYSIS_"))
             and detail.replace("_", "").isalpha()
             and detail.isupper()
         ):
-            return [detail]
-    return []
+            issues.append(detail)
+    return issues
 
 
 if __name__ == "__main__":
