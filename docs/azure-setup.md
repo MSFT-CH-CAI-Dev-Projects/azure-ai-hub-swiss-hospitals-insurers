@@ -59,6 +59,14 @@ From `src/backends/hub-api/` run `uv run --locked python check_extraction.py --l
 
 The model never receives page transcripts, answer keys, uploads, notes or user identities. The service checks each proposed passage against the original page index after inference. Unverified evidence needs human review, not a fallback answer. This check does not repeat Layout or publish a route.
 
+## UC-001 evaluation
+
+Use only the approved synthetic packages. From `src/backends/hub-api/`, use the [local evaluator configuration](#uc-001-extraction) and the same environment's [Layout endpoint](#uc-001-document-intelligence). Run `uv run --locked python evaluate_live.py --live`. This is billable: three clean rounds on A to D, 33 pages, 12 extractions and 12 presentations if all succeed. It spaces calls for the regional quota. The oracle runs after extraction, never as a model input. The command reports only timings, case and field codes. Record every discrepancy and failed request. `--rounds 1 --cases C` is a diagnostic, not a replacement for the full matrix.
+
+For the [signed-in walkthrough](../src/frontends/hub/tests/presenter.mjs), use a presenter workstation with a desktop, Node 24 and Playwright Chromium. In `src/frontends/hub/`, set `HUB_PRESENTATION_ORIGIN` privately to the deployed HTTPS origin without a trailing slash. Run `npm run verify:presenter` for the completed example or `npm run verify:presenter -- --live` to include billable live cases. Sign in in the window as the assigned presenter. Do not share sign-in details. The browser uses a fresh context and does not export cookies, traces or credentials. The script is not part of CI.
+
+To check the runner without Entra, first [start the loopback presenter](README.md#running-the-hub-locally), then run `npm run verify:presenter -- --loopback` in the frontend. This does not verify deployed access. Check the [full matrix](implementation/uc-001-cost-approval.md#verification) manually for translation meaning, missing evidence, human oversight and screen fit before sign-off.
+
 ## Presenter access
 
 The [postprovision hook](../infra/directory/provision.py) uses the Azure CLI user's delegated Graph access, not the app identity. It derives the exact web callback from `HUB_CONTAINER_APP_NAME` and `HUB_ENVIRONMENT_DOMAIN`. It checks single-tenant sign-in, ID tokens only, normal ownership of both objects, required user assignment and the `Presenter` role. The [access decision](decisions/0008-provisioning-presenter-access.md) explains why these checks are separate from Azure resource permissions.
