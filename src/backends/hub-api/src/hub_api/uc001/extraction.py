@@ -196,6 +196,11 @@ def literal_value(field: str, value: str, quote: str) -> str:
         medicine = re.search(r"\ba reçu le traitement(?: fictif)? ([^.]+)\.", quote)
         if medicine and medicine[1] in value:
             return medicine[1]
+    if field == "sideEffects":
+        # Keep the full discontinuation quote, but not its verb in the typed list.
+        symptoms = re.fullmatch(r"([^.:]+) führten zum Abbruch\.?", value)
+        if symptoms:
+            return symptoms[1]
     if field == "title" and value.startswith("«") and value.endswith("»"):
         return value[1:-1]
     return value

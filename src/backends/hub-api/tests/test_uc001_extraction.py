@@ -316,6 +316,17 @@ def test_side_effects_can_be_corroborated_by_a_course_discontinuation():
         "01.07.2026 bis 18.11.2026 / Vorbehandlung Therapie mit Listenmuster C. "
         "Hautausschlag und Juckreiz führten zum Abbruch."
     )
+    sentence = "Hautausschlag und Juckreiz führten zum Abbruch"
+    symptoms = literal_value("sideEffects", sentence, passage)
+    assert symptoms == "Hautausschlag und Juckreiz"
+    corroboration = candidate("sideEffects", symptoms, passage, "course_sheet.pdf")
+    result = evaluate("C", [*facts, corroboration]).findings[2]
+    assert (
+        result.status == "present"
+        and "führten zum Abbruch" in result.evidence[-1].quote
+    )
+    not_in_source = "Andere Beschwerden führten zum Abbruch"
+    assert literal_value("sideEffects", not_in_source, passage) == not_in_source
     for field, value in [
         ("listedDrug", "Listenmuster C"),
         ("sideEffects", "Hautausschlag"),
