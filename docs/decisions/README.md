@@ -37,3 +37,4 @@ Accepted decisions aren't edited later. To change one, write a new record and se
 | [0007](0007-ci-in-github-actions-manual-deployment.md) | Checks in GitHub Actions, deployment from the owner's machine | Accepted | 2026-12-21 |
 | [0008](0008-provisioning-presenter-access.md) | Provisioning presenter access | Accepted | 2026-12-22 |
 | [0009](0009-remote-container-builds.md) | Remote container builds | Accepted | 2026-12-22 |
+| [0010](0010-single-api-process.md) | One API process for phase-one live demos | Accepted | 2026-12-23 |
