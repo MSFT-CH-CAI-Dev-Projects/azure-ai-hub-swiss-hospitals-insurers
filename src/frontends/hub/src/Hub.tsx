@@ -3,6 +3,7 @@ import hero from "../../../../docs/assets/readme-hero.jpg";
 import { loadCatalog, type CatalogState, type Demo, type Perspective, type Registration } from "./catalog";
 import { Icon, LanguageSwitch, PerspectiveControl } from "./components";
 import { messages, type Language } from "./messages";
+import { RunModes, type Mode } from "./RunModes";
 import "./styles.css";
 
 function useCatalog(registry: readonly Registration[]) {
@@ -90,6 +91,7 @@ function Landing({ state, language, refresh, open }: {
 export function Hub({ registry }: { registry: readonly Registration[] }) {
   const [language, setLanguage] = useState<Language>("de");
   const [selected, setSelected] = useState<Perspective>("hospital");
+  const [mode, setMode] = useState<Mode>("choose");
   const [path, setPath] = useState(window.location.pathname);
   const previousPath = useRef(path);
   const main = useRef<HTMLElement>(null);
@@ -108,7 +110,10 @@ export function Hub({ registry }: { registry: readonly Registration[] }) {
   }, [language, title, t]);
 
   useEffect(() => {
-    const onBack = () => setPath(window.location.pathname);
+    const onBack = () => {
+      setMode("choose");
+      setPath(window.location.pathname);
+    };
     window.addEventListener("popstate", onBack);
     return () => window.removeEventListener("popstate", onBack);
   }, []);
@@ -122,6 +127,7 @@ export function Hub({ registry }: { registry: readonly Registration[] }) {
 
   function navigate(next: string) {
     window.history.pushState(null, "", next);
+    setMode("choose");
     setSelected("hospital");
     setPath(next);
   }
@@ -132,6 +138,7 @@ export function Hub({ registry }: { registry: readonly Registration[] }) {
         <div className="frame toolbar">
           <div className="brand"><span className="cross" aria-hidden="true" />{t.brand}</div>
           <span className="synthetic"><Icon name="info" />{t.synthetic}</span>
+          {demo && mode === "completed" && <span className="run-label">{t.run.label}</span>}
           {demo && perspective && (
             <PerspectiveControl language={language} perspective={perspective}
               options={demo.perspectives} onChange={setSelected} />
@@ -151,7 +158,8 @@ export function Hub({ registry }: { registry: readonly Registration[] }) {
               <>
                 <h1>{title}</h1>
                 {demo.unreviewedDocuments && <p className="disclosure">{t.unreviewed}</p>}
-                <demo.view key={demo.id} language={language} perspective={perspective} />
+                <RunModes key={demo.id} demo={demo} language={language} perspective={perspective}
+                  mode={mode} choose={setMode} />
               </>
             ) : (
               <div role="status">

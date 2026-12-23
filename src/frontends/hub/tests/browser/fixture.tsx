@@ -40,6 +40,7 @@ function Fixture({ language, perspective }: DemoProps) {
   const [caseId, setCaseId] = useState("A");
   const [review, setReview] = useState<ReviewAction>();
   const [source, showSource] = useState(false);
+  const [failed, fail] = useState(false);
   const t = copy[language];
   return (
     <>
@@ -53,14 +54,26 @@ function Fixture({ language, perspective }: DemoProps) {
         {source && <blockquote lang="fr">Voir l’étude en annexe.</blockquote>}
       </ReviewPanel>
       {review && <output>{messages[language][review]}</output>}
+      <button type="button" onClick={async () => {
+        const response = await fetch(`/api/uc-001/cases/${caseId}/analyse`, {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ language, perspective }),
+        });
+        fail(!response.ok);
+      }}>{messages[language].run.ai}</button>
+      {failed && <p role="alert">{messages[language].unavailable}</p>}
     </>
   );
 }
 
+const completed = {
+  caseId: "B", steps: ["letter", "check", "draft"], resultStep: "draft",
+} as const;
+
 const registry: Registration[] = [
-  { id: "uc-001", view: Fixture, copy, unreviewedDocuments: true },
+  { id: "uc-001", view: Fixture, copy, completed, unreviewedDocuments: true },
   {
-    id: "uc-002", view: Fixture, unreviewedDocuments: false,
+    id: "uc-002", view: Fixture, completed, unreviewedDocuments: false,
     copy: {
       de: { title: "Kodierrevision", summary: "Diagnosen und Prozeduren mit der Akte vergleichen." },
       fr: { title: "Audit du codage", summary: "Comparer diagnostics et procédures au dossier." },

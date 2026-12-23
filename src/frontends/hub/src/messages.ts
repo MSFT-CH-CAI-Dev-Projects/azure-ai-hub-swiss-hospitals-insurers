@@ -36,6 +36,13 @@ const de = {
   accept: "Annehmen",
   edit: "Bearbeiten",
   reject: "Ablehnen",
+  run: {
+    mode: "Demo-Modus", live: "Live starten", explore: "Abgeschlossenen Durchlauf ansehen", signOut: "Abmelden",
+    label: "Abgeschlossener Durchlauf · nicht live", reset: "Demo zurücksetzen",
+    steps: "Schritte", case: "Fall", input: "Eingabe", rule: "Regelprüfung",
+    ai: "KI-Auswertung", person: "Beispiel einer manuellen Prüfung", result: "Ergebnis",
+    loading: "Beispiel wird geladen …", error: "Dieses Beispiel ist nicht verfügbar.",
+  },
 };
 
 export const messages: Record<Language, typeof de> = {
@@ -70,6 +77,13 @@ export const messages: Record<Language, typeof de> = {
     accept: "Accepter",
     edit: "Modifier",
     reject: "Rejeter",
+    run: {
+      mode: "Mode de démonstration", live: "Lancer en direct", explore: "Explorer un cas déjà traité", signOut: "Se déconnecter",
+      label: "Cas déjà traité · pas en direct", reset: "Réinitialiser la démo",
+      steps: "Étapes", case: "Cas", input: "Données initiales", rule: "Contrôle des règles",
+      ai: "Analyse par l’IA", person: "Exemple de contrôle humain", result: "Résultat",
+      loading: "Chargement de l’exemple…", error: "Cet exemple n’est pas disponible.",
+    },
   },
   it: {
     brand: "Azure AI Demo Hub",
@@ -101,6 +115,13 @@ export const messages: Record<Language, typeof de> = {
     accept: "Accetta",
     edit: "Modifica",
     reject: "Rifiuta",
+    run: {
+      mode: "Modalità demo", live: "Avvia in diretta", explore: "Esplora un caso già elaborato", signOut: "Esci",
+      label: "Caso già elaborato · non in diretta", reset: "Reimposta demo",
+      steps: "Passaggi", case: "Caso", input: "Dati iniziali", rule: "Controllo delle regole",
+      ai: "Analisi dell’IA", person: "Esempio di verifica umana", result: "Risultato",
+      loading: "Caricamento dell’esempio…", error: "Questo esempio non è disponibile.",
+    },
   },
   en: {
     brand: "Azure AI Demo Hub",
@@ -132,5 +153,12 @@ export const messages: Record<Language, typeof de> = {
     accept: "Accept",
     edit: "Edit",
     reject: "Reject",
+    run: {
+      mode: "Demo mode", live: "Run live", explore: "Explore a completed run", signOut: "Sign out",
+      label: "Completed run · not live", reset: "Reset demo",
+      steps: "Steps", case: "Case", input: "Input", rule: "Rule check",
+      ai: "AI analysis", person: "Scripted human review", result: "Result",
+      loading: "Loading example…", error: "This example is unavailable.",
+    },
   },
 };

@@ -11,6 +11,7 @@ Use the Swiss cross as the home mark, one red eyebrow, a two-line headline and t
 - The sticky header carries the case-independent controls: return to the catalog, synthetic-data notice, perspective and language. Hospital uses a building and teal; insurer uses a shield and violet. Show one indicator for a single perspective, or one segmented switch for two. The active segment supplies the indicator. Keep the icon and a short label on narrow screens.
 - Keep case state in the mounted demo, not in translated text or a component keyed by language or perspective. Use the [Swiss formatters](../src/frontends/hub/src/format.ts) for dates, times, amounts and other numbers.
 - `ReviewPanel` requires the reviewing role, a timestamp, at least one source or input and an action handler. The demo owns the review state. Accepting a draft does not authorise a clinical or insurance decision. Mark unreviewed AI-made documents in the demo registration.
+- [RunModes](../src/frontends/hub/src/RunModes.tsx) starts at a choice, not an analysis. The live view keeps its state while hidden; its effects must cancel pending requests on cleanup. A completed example opens at its result with numbered steps and a persistent not-live label. AI steps show a read-only draft with the reviewing role and source links. Reset discards both views and returns to the chooser.
 
 ## Tokens and checks
 
@@ -21,5 +22,7 @@ On short laptop screens use a compact hero and smaller section gaps to keep the 
 ## Adding a demo
 
 Register its ID, translated title and summary, disclosure flag and React view in [the entry point](../src/frontends/hub/src/main.tsx). Publish the matching ID and supported perspectives in the [catalog API](../src/backends/hub-api/src/hub_api/main.py) only when the demo is ready. The URL is `/demos/uc-NNN`. The view receives `language` and `perspective` as props; pass both to AI requests. A mismatched catalog and bundle show a retryable error rather than a broken link.
+
+The `completed` registration supplies a case ID, ordered step IDs, a result step and an optional read-only `Detail` component for case-specific presentation. The presenter-only `GET /api/uc-NNN/completed/{caseId}` returns `schemaVersion: 1`, `caseId` and `variants[language][perspective][stepId]`. Each [step](../src/frontends/hub/src/completed.ts) has a title, kind, text and source links. Every non-input step links to earlier steps, so following sources always reaches an input. AI steps require a reviewer. Check the demo-specific data, release versions and provenance before serving it. The viewer rejects incomplete variants rather than running live processing.
 
 Check the four languages at 1366 × 768 and 1920 × 1080, and review 1440 px and 390 px layouts. Check keyboard focus, contrast, reduced motion and status text without colour. The test-only workspace is not a shipped route.
