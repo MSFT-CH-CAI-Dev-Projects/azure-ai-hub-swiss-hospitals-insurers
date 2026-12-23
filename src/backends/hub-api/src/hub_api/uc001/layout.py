@@ -23,6 +23,10 @@ API_VERSION = "2024-11-30"
 class LayoutError(Exception):
     """Only fixed error codes may leave the reader."""
 
+    def __init__(self, code: str, *, deletion_warning: bool = False) -> None:
+        super().__init__(code)
+        self.deletion_warning = deletion_warning
+
 
 class Evidence(BaseModel):
     model_config = ConfigDict(from_attributes=True, frozen=True)
@@ -89,7 +93,7 @@ def parse_layout(result: AnalyzeResult, expected_pages: int) -> LayoutDocument:
             if span.offset < last_end or span.end > len(result.content):
                 raise LayoutError("LAYOUT_INVALID")
             last_end = span.end
-        if not any(line.content.strip() for line in page.lines):
+        if not any(char.isalpha() for line in page.lines for char in line.content):
             raise LayoutError("LAYOUT_UNREADABLE")
         references = [s for line in page.lines for s in line.spans]
         references.extend(mark.span for mark in page.selection_marks)
@@ -140,6 +144,7 @@ async def read_layout(
 ) -> LayoutDocument:
     operation_id = None
     deletion_warning = False
+    failure = None
     try:
         async with asyncio.timeout(timeout):
             poller = await client.begin_analyze_document(
@@ -153,12 +158,14 @@ async def read_layout(
                 raise LayoutError("LAYOUT_INVALID")
             result = await poller.result()
             document = parse_layout(result, expected_pages)
+    except LayoutError as error:
+        failure = str(error)
     except TimeoutError:
-        raise LayoutError("LAYOUT_TIMEOUT") from None
+        failure = "LAYOUT_TIMEOUT"
     except (AzureError, OSError):
-        raise LayoutError("LAYOUT_UNAVAILABLE") from None
+        failure = "LAYOUT_UNAVAILABLE"
     except (KeyError, TypeError, AttributeError, ValueError):
-        raise LayoutError("LAYOUT_INVALID") from None
+        failure = "LAYOUT_INVALID"
     finally:
         # A timeout can occur after Azure has already allocated a result.
         if operation_id:
@@ -168,4 +175,6 @@ async def read_layout(
             except (AzureError, OSError, ValueError):
                 logger.warning("LAYOUT_DELETE_FAILED")
                 deletion_warning = True
+    if failure:
+        raise LayoutError(failure, deletion_warning=deletion_warning)
     return document.model_copy(update={"deletion_warning": deletion_warning})

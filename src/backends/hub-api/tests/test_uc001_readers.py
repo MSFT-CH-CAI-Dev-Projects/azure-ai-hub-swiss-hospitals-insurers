@@ -7,10 +7,12 @@ from unittest.mock import AsyncMock, Mock
 import pytest
 from azure.ai.documentintelligence.models import AnalyzeResult
 from azure.core.exceptions import HttpResponseError
-from pypdf import PdfReader, PdfWriter
+from pypdf import PageObject, PdfReader, PdfWriter
+from pypdf.errors import DependencyError
 
 import check_layout
 from check_layout import FIXTURES
+from hub_api.uc001 import study
 from hub_api.uc001.layout import LayoutError, layout_client, parse_layout, read_layout
 from hub_api.uc001.study import MAX_STUDY_BYTES, StudyError, read_study
 
@@ -100,9 +102,15 @@ def test_bad_page_boundaries_or_indices_are_not_evidence(invalid):
         parse_layout(result, 1 if invalid == "count" else 2)
 
 
-def test_unreadable_page_is_not_a_successful_negative_and_still_gets_deleted():
+@pytest.mark.parametrize("text", ["", "...", "\ufffd"])
+def test_unreadable_page_is_not_a_successful_negative_and_still_gets_deleted(text):
     client = service()
-    client.begin_analyze_document.return_value.result.return_value.pages[1].lines = []
+    result = client.begin_analyze_document.return_value.result.return_value
+    if text:
+        result.content = result.content.replace("Blatt", text.ljust(5))
+        result.pages[1].lines[0].content = text
+    else:
+        result.pages[1].lines = []
     with pytest.raises(LayoutError, match="^LAYOUT_UNREADABLE$"):
         asyncio.run(read_layout(client, b"synthetic", expected_pages=2))
     client.delete_analyze_result.assert_awaited_once()
@@ -170,6 +178,18 @@ def test_failed_service_and_deletion_do_not_disclose_response(caplog):
     client.delete_analyze_result.assert_not_awaited()
 
 
+def test_poll_and_cleanup_failures_are_both_reported(caplog):
+    client = service()
+    client.begin_analyze_document.return_value.result.side_effect = HttpResponseError(
+        "private data"
+    )
+    client.delete_analyze_result.side_effect = HttpResponseError("private details")
+    with pytest.raises(LayoutError, match="^LAYOUT_UNAVAILABLE$") as failure:
+        asyncio.run(read_layout(client, b"synthetic", expected_pages=2))
+    assert failure.value.deletion_warning
+    assert caplog.messages == ["LAYOUT_DELETE_FAILED"]
+
+
 def test_client_rejects_a_regional_endpoint_or_developer_identity_in_azure(monkeypatch):
     async def connect():
         async with layout_client():
@@ -232,4 +252,23 @@ def test_study_rejects_bad_input_without_logging_document_data(caplog):
             read_study(data)
     with pytest.raises(StudyError, match="^STUDY_TOO_LARGE$"):
         read_study(b"x" * (MAX_STUDY_BYTES + 1))
+    assert not caplog.records
+
+
+@pytest.mark.parametrize("parser_error", [None, NotImplementedError, DependencyError])
+def test_study_releases_buffers_and_contains_parser_errors(
+    monkeypatch, caplog, parser_error
+):
+    data = STUDY.read_bytes()
+    stream = BytesIO(data)
+    monkeypatch.setattr(study, "BytesIO", lambda _: stream)
+    if parser_error:
+        monkeypatch.setattr(
+            PageObject, "extract_text", Mock(side_effect=parser_error("private filter"))
+        )
+        with pytest.raises(StudyError, match="^STUDY_INVALID$"):
+            read_study(data)
+    else:
+        assert read_study(data) is not None
+    assert stream.closed
     assert not caplog.records
