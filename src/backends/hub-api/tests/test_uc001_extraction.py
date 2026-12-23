@@ -142,6 +142,48 @@ def test_ambiguous_or_substituted_quotes_do_not_match():
     assert unique_span("Démo A\n  B", "A B") == (5, "A\n  B")
 
 
+def test_wrapped_adverse_effects_share_their_selected_checkbox_passage():
+    package = Package(FIXTURES, "C")
+    docs = load_samples(package)
+    _, sources = model_input(docs, "de", "hospital")
+    (passage,) = [
+        text
+        for doc, _, text in sources.values()
+        if doc == "request_form.pdf" and "Hautausschlag" in text
+    ]
+    assert passage.startswith("[x] Nebenwirkungen") and "Juckreiz" in passage
+    facts = [
+        candidate("reason", "side_effects", passage),
+        candidate("listedDrug", "Listenmuster C", passage),
+        candidate("sideEffects", "Hautausschlag und Juckreiz", passage),
+    ]
+    assert evaluate("C", facts).findings[2].status == "present"
+    assert evaluate("C", facts[1:]).findings[2].status == "missing"
+    assert evaluate("C", facts[:2]).findings[2].status == "missing"
+    crossed = candidate(
+        "listedDrug", "Listenmuster C: Hautausschlag und Juckreiz", passage
+    )
+    assert evaluate("C", [facts[0], crossed, facts[2]]).findings[2].status == "unclear"
+    wrong = candidate(
+        "reason", "no_suitable_listed_drug", "Geplantes Schema", "course_sheet.pdf"
+    )
+    assert evaluate("C", [*facts, wrong]).findings[2].status == "unclear"
+
+
+def test_redundant_description_does_not_duplicate_or_erase_the_scored_passage():
+    _, facts = proposed("A")
+    score = next(f for f in facts if f.field == "ecog")
+    extra = score.model_copy(
+        update={"field": "description", "value": "geht ohne Hilfe"}
+    )
+    row = evaluate("A", [*facts, extra]).findings[5]
+    assert row.status == "present"
+    assert {fact.field for fact in row.evidence} == {"ecog"}
+    assert any("geht ohne Hilfe" in fact.quote for fact in row.evidence)
+    wrong = extra.model_copy(update={"value": "unsupported"})
+    assert evaluate("A", [*facts, wrong]).findings[5].status == "unclear"
+
+
 def test_ambiguous_mark_is_not_rescued_by_a_different_selected_mark():
     package = Package(FIXTURES, "A")
     docs = load_samples(package)
@@ -274,6 +316,17 @@ def test_side_effects_can_be_corroborated_by_a_course_discontinuation():
         "01.07.2026 bis 18.11.2026 / Vorbehandlung Therapie mit Listenmuster C. "
         "Hautausschlag und Juckreiz führten zum Abbruch."
     )
+    sentence = "Hautausschlag und Juckreiz führten zum Abbruch"
+    symptoms = literal_value("sideEffects", sentence, passage)
+    assert symptoms == "Hautausschlag und Juckreiz"
+    corroboration = candidate("sideEffects", symptoms, passage, "course_sheet.pdf")
+    result = evaluate("C", [*facts, corroboration]).findings[2]
+    assert (
+        result.status == "present"
+        and "führten zum Abbruch" in result.evidence[-1].quote
+    )
+    not_in_source = "Andere Beschwerden führten zum Abbruch"
+    assert literal_value("sideEffects", not_in_source, passage) == not_in_source
     for field, value in [
         ("listedDrug", "Listenmuster C"),
         ("sideEffects", "Hautausschlag"),
