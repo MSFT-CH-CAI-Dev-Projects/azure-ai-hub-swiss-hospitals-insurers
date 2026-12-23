@@ -97,7 +97,7 @@ Work through the Task issues in the plan's order, one at a time:
 2. Implement the package. Follow the instructions in `.github/instructions/`, use the `frontend-design` skill for any UI, and check Azure SDK usage on Microsoft Learn.
 3. Add tests or an evaluation for what the package introduces, and run them.
 4. Open a pull request using the pull request template, with `Closes #<task number>`. For UI changes, add screenshots, taken with Playwright when it is available, in German and one other language, from each perspective.
-5. Ask the user to review and merge, unless they've said you may merge yourself.
+5. Follow [pull request review](#pull-request-review) before moving to the next task.
 
 While building:
 
@@ -105,6 +105,15 @@ While building:
 - **The spec changes after the readiness check**, during the build or for any other reason, such as a workshop extension. Repeat the readiness checks the change affects, update the affected plan sections, and ask the user to approve them again. Then add, change, or close the affected Task issues. Do this in the same pull request as the spec change where possible.
 - **A new need applies to the whole hub.** Add it with the `hub-requirement` skill.
 - **Something should wait.** Note it in the parent issue, or in `backlog/` if it's for much later.
+
+### Pull request review
+
+If the product owner has delegated routine merges for the current work, continue without asking for approval on each PR within the approved plan. Otherwise ask the owner to review and merge. This procedure is not itself permission to merge.
+
+1. Have a separate review agent or human review the PR diff against the linked task, spec and plan. Address findings, rerun affected checks and get material revisions reviewed again. Record the review outcome and evidence on the PR.
+2. Stop for an important decision or unresolved risk, such as a scope or architecture change, new access or data handling, unexpected cost, or a destructive operation. Explain the trade-off and recommend a course of action. Delegation does not replace readiness, plan or final verification sign-off.
+3. Before merging, verify the final commit, target branch, passing CI, resolved feedback and all required GitHub approvals. An AI assessment is not a formal GitHub approval. Never self-approve, impersonate a reviewer or bypass protections. If the commit changes, recheck it.
+4. Merge through the repository's normal process, confirm the change landed and the linked task closed, then continue in plan order. Merge permission does not authorise a deployment or a permission change.
 
 ## Stage 5: Verify and close ✋
 
