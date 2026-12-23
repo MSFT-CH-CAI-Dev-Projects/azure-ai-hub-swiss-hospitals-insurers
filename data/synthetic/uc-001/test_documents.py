@@ -146,7 +146,13 @@ class FixtureTests(unittest.TestCase):
                     )
                 quotes = " ".join(ref["quote"] for ref in finding["evidence"])
                 for field, value in values.items():
-                    if field not in {"reason", "courseReferenced", "studyCited"}:
+                    if field == "weeks":
+                        self.assertRegex(quotes, rf"\b{value} Wochen\b")
+                    elif field == "ecog":
+                        self.assertRegex(quotes, rf"\bECOG {value}\b")
+                    elif field == "year":
+                        self.assertRegex(quotes, rf"\b{value}\b")
+                    elif field not in {"reason", "courseReferenced", "studyCited"}:
                         for fact in value if isinstance(value, list) else [value]:
                             self.assertIn(str(fact), quotes)
 
@@ -182,7 +188,9 @@ class FixtureTests(unittest.TestCase):
         study = key["addedStudy"]
         ref = study["evidence"]
         path = ROOT / "B" / "available" / ref["document"]
-        (original,) = pdf_text(path)
+        pages = pdf_text(path)
+        self.assertIn(ref["page"], range(1, len(pages) + 1))
+        original = pages[ref["page"] - 1]
         self.assertEqual(original.count(ref["quote"]), 1)
         citation = key["findings"]["publication"]["values"]
         for field in ("title", "year"):
