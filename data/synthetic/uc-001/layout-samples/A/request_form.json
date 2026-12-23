@@ -1,0 +1,366 @@
+{
+  "content": "Seite 1 / 1\nDEMO / FIKTIVES DOSSIER A\nGesuch um Kostengutsprache\nPersonalien und Police\nAnna Muster, 12.04.1961, Demo Krankenkasse AG, DEMO-0001\nArzneimittel und Dosis\nExamplimab, 200 mg alle 3 Wochen\nRechtsgrundlage\n[x] Art. 71a KVV [ ] Art. 71b KVV [ ] Art. 71c KVV :selected:\nGeltungsbereich\nAuf der Spezialitätenliste, ausserhalb der Limitation.\nTherapiedauer\nZunächst bis zur ersten Verlaufskontrolle.\nBegründung\n[x] Für den Subtyp Demo-A ist kein gelistetes Präparat geeignet. :selected:\nDiagnose\nMetastasiertes Karzinom, fiktiver Subtyp Demo-A\nVorbehandlung\nSiehe beiliegendes Verlaufsblatt.\nKlinischer Zustand\nECOG 1 am 30.11.2026, geht ohne Hilfe.\nPrognose ohne Therapie\nWeiteres Fortschreiten der Erkrankung erwartet.\nPrognose mit Therapie\nStabilisierung angestrebt, Verlauf offen.\nErste Beurteilung\nNach 3 Zyklen (9 Wochen).\nPublikation\n«Examplimab beim Subtyp Demo-A», Beispiel et al., 2025 (Beilage).\nBemerkungen\nGesuch vor Therapiebeginn.\nAntrag\nDr. med. Beat Beispiel, Demo Spital Nordstadt, Onkologie, 01.12.2026\nSynthetische Daten. Mit KI erstellt, nicht klinisch geprüft.\nPersonen, Einrichtungen, Arzneimittel und Studien sind fiktiv. Nicht für den klinischen Einsatz. :unselected: :unselected:",
+  "pages": [
+    {
+      "page_number": 1,
+      "spans": [
+        {
+          "offset": 0,
+          "length": 1212
+        }
+      ],
+      "lines": [
+        {
+          "content": "Seite 1 / 1",
+          "spans": [
+            {
+              "offset": 0,
+              "length": 11
+            }
+          ]
+        },
+        {
+          "content": "DEMO / FIKTIVES DOSSIER A",
+          "spans": [
+            {
+              "offset": 12,
+              "length": 25
+            }
+          ]
+        },
+        {
+          "content": "Gesuch um Kostengutsprache",
+          "spans": [
+            {
+              "offset": 38,
+              "length": 26
+            }
+          ]
+        },
+        {
+          "content": "Personalien und Police",
+          "spans": [
+            {
+              "offset": 65,
+              "length": 22
+            }
+          ]
+        },
+        {
+          "content": "Anna Muster, 12.04.1961, Demo Krankenkasse AG, DEMO-0001",
+          "spans": [
+            {
+              "offset": 88,
+              "length": 56
+            }
+          ]
+        },
+        {
+          "content": "Arzneimittel und Dosis",
+          "spans": [
+            {
+              "offset": 145,
+              "length": 22
+            }
+          ]
+        },
+        {
+          "content": "Examplimab, 200 mg alle 3 Wochen",
+          "spans": [
+            {
+              "offset": 168,
+              "length": 32
+            }
+          ]
+        },
+        {
+          "content": "Rechtsgrundlage",
+          "spans": [
+            {
+              "offset": 201,
+              "length": 15
+            }
+          ]
+        },
+        {
+          "content": "[x] Art. 71a KVV [ ] Art. 71b KVV [ ] Art. 71c KVV",
+          "spans": [
+            {
+              "offset": 217,
+              "length": 50
+            }
+          ]
+        },
+        {
+          "content": "Geltungsbereich",
+          "spans": [
+            {
+              "offset": 279,
+              "length": 15
+            }
+          ]
+        },
+        {
+          "content": "Auf der Spezialitätenliste, ausserhalb der Limitation.",
+          "spans": [
+            {
+              "offset": 295,
+              "length": 54
+            }
+          ]
+        },
+        {
+          "content": "Therapiedauer",
+          "spans": [
+            {
+              "offset": 350,
+              "length": 13
+            }
+          ]
+        },
+        {
+          "content": "Zunächst bis zur ersten Verlaufskontrolle.",
+          "spans": [
+            {
+              "offset": 364,
+              "length": 42
+            }
+          ]
+        },
+        {
+          "content": "Begründung",
+          "spans": [
+            {
+              "offset": 407,
+              "length": 10
+            }
+          ]
+        },
+        {
+          "content": "[x] Für den Subtyp Demo-A ist kein gelistetes Präparat geeignet.",
+          "spans": [
+            {
+              "offset": 418,
+              "length": 64
+            }
+          ]
+        },
+        {
+          "content": "Diagnose",
+          "spans": [
+            {
+              "offset": 494,
+              "length": 8
+            }
+          ]
+        },
+        {
+          "content": "Metastasiertes Karzinom, fiktiver Subtyp Demo-A",
+          "spans": [
+            {
+              "offset": 503,
+              "length": 47
+            }
+          ]
+        },
+        {
+          "content": "Vorbehandlung",
+          "spans": [
+            {
+              "offset": 551,
+              "length": 13
+            }
+          ]
+        },
+        {
+          "content": "Siehe beiliegendes Verlaufsblatt.",
+          "spans": [
+            {
+              "offset": 565,
+              "length": 33
+            }
+          ]
+        },
+        {
+          "content": "Klinischer Zustand",
+          "spans": [
+            {
+              "offset": 599,
+              "length": 18
+            }
+          ]
+        },
+        {
+          "content": "ECOG 1 am 30.11.2026, geht ohne Hilfe.",
+          "spans": [
+            {
+              "offset": 618,
+              "length": 38
+            }
+          ]
+        },
+        {
+          "content": "Prognose ohne Therapie",
+          "spans": [
+            {
+              "offset": 657,
+              "length": 22
+            }
+          ]
+        },
+        {
+          "content": "Weiteres Fortschreiten der Erkrankung erwartet.",
+          "spans": [
+            {
+              "offset": 680,
+              "length": 47
+            }
+          ]
+        },
+        {
+          "content": "Prognose mit Therapie",
+          "spans": [
+            {
+              "offset": 728,
+              "length": 21
+            }
+          ]
+        },
+        {
+          "content": "Stabilisierung angestrebt, Verlauf offen.",
+          "spans": [
+            {
+              "offset": 750,
+              "length": 41
+            }
+          ]
+        },
+        {
+          "content": "Erste Beurteilung",
+          "spans": [
+            {
+              "offset": 792,
+              "length": 17
+            }
+          ]
+        },
+        {
+          "content": "Nach 3 Zyklen (9 Wochen).",
+          "spans": [
+            {
+              "offset": 810,
+              "length": 25
+            }
+          ]
+        },
+        {
+          "content": "Publikation",
+          "spans": [
+            {
+              "offset": 836,
+              "length": 11
+            }
+          ]
+        },
+        {
+          "content": "«Examplimab beim Subtyp Demo-A», Beispiel et al., 2025 (Beilage).",
+          "spans": [
+            {
+              "offset": 848,
+              "length": 65
+            }
+          ]
+        },
+        {
+          "content": "Bemerkungen",
+          "spans": [
+            {
+              "offset": 914,
+              "length": 11
+            }
+          ]
+        },
+        {
+          "content": "Gesuch vor Therapiebeginn.",
+          "spans": [
+            {
+              "offset": 926,
+              "length": 26
+            }
+          ]
+        },
+        {
+          "content": "Antrag",
+          "spans": [
+            {
+              "offset": 953,
+              "length": 6
+            }
+          ]
+        },
+        {
+          "content": "Dr. med. Beat Beispiel, Demo Spital Nordstadt, Onkologie, 01.12.2026",
+          "spans": [
+            {
+              "offset": 960,
+              "length": 68
+            }
+          ]
+        },
+        {
+          "content": "Synthetische Daten. Mit KI erstellt, nicht klinisch geprüft.",
+          "spans": [
+            {
+              "offset": 1029,
+              "length": 60
+            }
+          ]
+        },
+        {
+          "content": "Personen, Einrichtungen, Arzneimittel und Studien sind fiktiv. Nicht für den klinischen Einsatz.",
+          "spans": [
+            {
+              "offset": 1090,
+              "length": 96
+            }
+          ]
+        }
+      ],
+      "selection_marks": [
+        {
+          "state": "selected",
+          "confidence": 0.866,
+          "span": {
+            "offset": 268,
+            "length": 10
+          }
+        },
+        {
+          "state": "selected",
+          "confidence": 0.766,
+          "span": {
+            "offset": 483,
+            "length": 10
+          }
+        },
+        {
+          "state": "unselected",
+          "confidence": 0.1,
+          "span": {
+            "offset": 1187,
+            "length": 12
+          }
+        },
+        {
+          "state": "unselected",
+          "confidence": 0.1,
+          "span": {
+            "offset": 1200,
+            "length": 12
+          }
+        }
+      ]
+    }
+  ],
+  "deletion_warning": false
+}

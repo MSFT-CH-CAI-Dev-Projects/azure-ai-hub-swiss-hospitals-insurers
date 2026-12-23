@@ -1,0 +1,216 @@
+{
+  "content": "Seite 1 / 1\nDEMO / FIKTIVES DOSSIER A\nFiktive Studie / Auszug\nTitel Examplimab beim Subtyp Demo-A\nAutorenschaft\nBeat Beispiel, Ida Mustertext und Leo Demowert\nPublikation\nDemo Journal für Onkologie, 2025\nFragestellung\nWie lässt sich der Verlauf im folgenden Modell beschreiben? Metastasiertes Karzinom, fiktiver Subtyp Demo-A.\nPrüfschema\nExamplimab, 200 mg alle 3 Wochen\nMethodik\nFür das fiktive Studienregister wurden zwei Modellverläufe zu mehreren Zeitpunkten dokumentiert. Eine Vergleichsgruppe gab es nicht.\nAuszug aus dem Protokoll\nFür einen Modellverlauf liegen zwei Einträge vor. Beim zweiten fehlt der Folgeeintrag. Die Angaben erlauben keine Aussage zum Nutzen im Einzelfall.\nSynthetische Daten. Mit KI erstellt, nicht klinisch geprüft.\nPersonen, Einrichtungen, Arzneimittel und Studien sind fiktiv. Nicht für den klinischen Einsatz.",
+  "pages": [
+    {
+      "page_number": 1,
+      "spans": [
+        {
+          "offset": 0,
+          "length": 843
+        }
+      ],
+      "lines": [
+        {
+          "content": "Seite 1 / 1",
+          "spans": [
+            {
+              "offset": 0,
+              "length": 11
+            }
+          ]
+        },
+        {
+          "content": "DEMO / FIKTIVES DOSSIER A",
+          "spans": [
+            {
+              "offset": 12,
+              "length": 25
+            }
+          ]
+        },
+        {
+          "content": "Fiktive Studie / Auszug",
+          "spans": [
+            {
+              "offset": 38,
+              "length": 23
+            }
+          ]
+        },
+        {
+          "content": "Titel",
+          "spans": [
+            {
+              "offset": 62,
+              "length": 5
+            }
+          ]
+        },
+        {
+          "content": "Examplimab beim Subtyp Demo-A",
+          "spans": [
+            {
+              "offset": 68,
+              "length": 29
+            }
+          ]
+        },
+        {
+          "content": "Autorenschaft",
+          "spans": [
+            {
+              "offset": 98,
+              "length": 13
+            }
+          ]
+        },
+        {
+          "content": "Beat Beispiel, Ida Mustertext und Leo Demowert",
+          "spans": [
+            {
+              "offset": 112,
+              "length": 46
+            }
+          ]
+        },
+        {
+          "content": "Publikation",
+          "spans": [
+            {
+              "offset": 159,
+              "length": 11
+            }
+          ]
+        },
+        {
+          "content": "Demo Journal für Onkologie, 2025",
+          "spans": [
+            {
+              "offset": 171,
+              "length": 32
+            }
+          ]
+        },
+        {
+          "content": "Fragestellung",
+          "spans": [
+            {
+              "offset": 204,
+              "length": 13
+            }
+          ]
+        },
+        {
+          "content": "Wie lässt sich der Verlauf im folgenden Modell beschreiben? Metastasiertes Karzinom, fiktiver Subtyp",
+          "spans": [
+            {
+              "offset": 218,
+              "length": 100
+            }
+          ]
+        },
+        {
+          "content": "Demo-A.",
+          "spans": [
+            {
+              "offset": 319,
+              "length": 7
+            }
+          ]
+        },
+        {
+          "content": "Prüfschema",
+          "spans": [
+            {
+              "offset": 327,
+              "length": 10
+            }
+          ]
+        },
+        {
+          "content": "Examplimab, 200 mg alle 3 Wochen",
+          "spans": [
+            {
+              "offset": 338,
+              "length": 32
+            }
+          ]
+        },
+        {
+          "content": "Methodik",
+          "spans": [
+            {
+              "offset": 371,
+              "length": 8
+            }
+          ]
+        },
+        {
+          "content": "Für das fiktive Studienregister wurden zwei Modellverläufe zu mehreren Zeitpunkten dokumentiert.",
+          "spans": [
+            {
+              "offset": 380,
+              "length": 96
+            }
+          ]
+        },
+        {
+          "content": "Eine Vergleichsgruppe gab es nicht.",
+          "spans": [
+            {
+              "offset": 477,
+              "length": 35
+            }
+          ]
+        },
+        {
+          "content": "Auszug aus dem Protokoll",
+          "spans": [
+            {
+              "offset": 513,
+              "length": 24
+            }
+          ]
+        },
+        {
+          "content": "Für einen Modellverlauf liegen zwei Einträge vor. Beim zweiten fehlt der Folgeeintrag. Die Angaben",
+          "spans": [
+            {
+              "offset": 538,
+              "length": 98
+            }
+          ]
+        },
+        {
+          "content": "erlauben keine Aussage zum Nutzen im Einzelfall.",
+          "spans": [
+            {
+              "offset": 637,
+              "length": 48
+            }
+          ]
+        },
+        {
+          "content": "Synthetische Daten. Mit KI erstellt, nicht klinisch geprüft.",
+          "spans": [
+            {
+              "offset": 686,
+              "length": 60
+            }
+          ]
+        },
+        {
+          "content": "Personen, Einrichtungen, Arzneimittel und Studien sind fiktiv. Nicht für den klinischen Einsatz.",
+          "spans": [
+            {
+              "offset": 747,
+              "length": 96
+            }
+          ]
+        }
+      ],
+      "selection_marks": []
+    }
+  ],
+  "deletion_warning": false
+}

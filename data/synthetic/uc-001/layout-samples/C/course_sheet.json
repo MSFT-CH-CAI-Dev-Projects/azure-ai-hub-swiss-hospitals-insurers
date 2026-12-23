@@ -1,0 +1,153 @@
+{
+  "content": "DEMO / FIKTIVES DOSSIER C\nSeite 1 / 1\nVerlaufsblatt / Onkologie\nDemo Spital Nordstadt Carla Testfall, 03.08.1974, Demo Krankenkasse AG, DEMO-0003\nDiagnose\nFiktives Lymphom Demo-C\n01.07.2026 bis 18.11.2026 / Vorbehandlung\nTherapie mit Listenmuster C. Hautausschlag und Juckreiz führten zum Abbruch.\n30.11.2026 / Sprechstunde\nECOG 2 am 30.11.2026. Die Patientin ist gehfähig, kann aber nicht arbeiten.\nGeplantes Schema Musterlin C, 80 mg alle 2 Wochen\nSynthetische Daten. Mit KI erstellt, nicht klinisch geprüft.\nPersonen, Einrichtungen, Arzneimittel und Studien sind fiktiv. Nicht für den klinischen Einsatz.",
+  "pages": [
+    {
+      "page_number": 1,
+      "spans": [
+        {
+          "offset": 0,
+          "length": 607
+        }
+      ],
+      "lines": [
+        {
+          "content": "DEMO / FIKTIVES DOSSIER C",
+          "spans": [
+            {
+              "offset": 0,
+              "length": 25
+            }
+          ]
+        },
+        {
+          "content": "Seite 1 / 1",
+          "spans": [
+            {
+              "offset": 26,
+              "length": 11
+            }
+          ]
+        },
+        {
+          "content": "Verlaufsblatt / Onkologie",
+          "spans": [
+            {
+              "offset": 38,
+              "length": 25
+            }
+          ]
+        },
+        {
+          "content": "Demo Spital Nordstadt",
+          "spans": [
+            {
+              "offset": 64,
+              "length": 21
+            }
+          ]
+        },
+        {
+          "content": "Carla Testfall, 03.08.1974, Demo Krankenkasse AG, DEMO-0003",
+          "spans": [
+            {
+              "offset": 86,
+              "length": 59
+            }
+          ]
+        },
+        {
+          "content": "Diagnose",
+          "spans": [
+            {
+              "offset": 146,
+              "length": 8
+            }
+          ]
+        },
+        {
+          "content": "Fiktives Lymphom Demo-C",
+          "spans": [
+            {
+              "offset": 155,
+              "length": 23
+            }
+          ]
+        },
+        {
+          "content": "01.07.2026 bis 18.11.2026 / Vorbehandlung",
+          "spans": [
+            {
+              "offset": 179,
+              "length": 41
+            }
+          ]
+        },
+        {
+          "content": "Therapie mit Listenmuster C. Hautausschlag und Juckreiz führten zum Abbruch.",
+          "spans": [
+            {
+              "offset": 221,
+              "length": 76
+            }
+          ]
+        },
+        {
+          "content": "30.11.2026 / Sprechstunde",
+          "spans": [
+            {
+              "offset": 298,
+              "length": 25
+            }
+          ]
+        },
+        {
+          "content": "ECOG 2 am 30.11.2026. Die Patientin ist gehfähig, kann aber nicht arbeiten.",
+          "spans": [
+            {
+              "offset": 324,
+              "length": 75
+            }
+          ]
+        },
+        {
+          "content": "Geplantes Schema",
+          "spans": [
+            {
+              "offset": 400,
+              "length": 16
+            }
+          ]
+        },
+        {
+          "content": "Musterlin C, 80 mg alle 2 Wochen",
+          "spans": [
+            {
+              "offset": 417,
+              "length": 32
+            }
+          ]
+        },
+        {
+          "content": "Synthetische Daten. Mit KI erstellt, nicht klinisch geprüft.",
+          "spans": [
+            {
+              "offset": 450,
+              "length": 60
+            }
+          ]
+        },
+        {
+          "content": "Personen, Einrichtungen, Arzneimittel und Studien sind fiktiv. Nicht für den klinischen Einsatz.",
+          "spans": [
+            {
+              "offset": 511,
+              "length": 96
+            }
+          ]
+        }
+      ],
+      "selection_marks": []
+    }
+  ],
+  "deletion_warning": false
+}

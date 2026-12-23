@@ -1,0 +1,207 @@
+{
+  "content": "Seite 1 / 1\nDEMO / FIKTIVES DOSSIER D\nFiktive Studie / Auszug\nTitel Beispirol D beim Sarkom Demo-D\nAutorenschaft Beat Beispiel, Ida Mustertext und Leo Demowert\nPublikation Demo Journal für Onkologie, 2025\nFragestellung\nWie lässt sich der Verlauf im folgenden Modell beschreiben? Fiktives Sarkom Demo-D.\nPrüfschema\nBeispirol D, 60 mg alle 4 Wochen\nMethodik\nFür das fiktive Studienregister wurden zwei Modellverläufe zu mehreren Zeitpunkten dokumentiert. Eine Vergleichsgruppe gab es nicht.\nAuszug aus dem Protokoll\nFür einen Modellverlauf liegen zwei Einträge vor. Beim zweiten fehlt der Folgeeintrag. Die Angaben erlauben keine Aussage zum Nutzen im Einzelfall.\nSynthetische Daten. Mit KI erstellt, nicht klinisch geprüft.\nPersonen, Einrichtungen, Arzneimittel und Studien sind fiktiv. Nicht für den klinischen Einsatz.",
+  "pages": [
+    {
+      "page_number": 1,
+      "spans": [
+        {
+          "offset": 0,
+          "length": 819
+        }
+      ],
+      "lines": [
+        {
+          "content": "Seite 1 / 1",
+          "spans": [
+            {
+              "offset": 0,
+              "length": 11
+            }
+          ]
+        },
+        {
+          "content": "DEMO / FIKTIVES DOSSIER D",
+          "spans": [
+            {
+              "offset": 12,
+              "length": 25
+            }
+          ]
+        },
+        {
+          "content": "Fiktive Studie / Auszug",
+          "spans": [
+            {
+              "offset": 38,
+              "length": 23
+            }
+          ]
+        },
+        {
+          "content": "Titel",
+          "spans": [
+            {
+              "offset": 62,
+              "length": 5
+            }
+          ]
+        },
+        {
+          "content": "Beispirol D beim Sarkom Demo-D",
+          "spans": [
+            {
+              "offset": 68,
+              "length": 30
+            }
+          ]
+        },
+        {
+          "content": "Autorenschaft",
+          "spans": [
+            {
+              "offset": 99,
+              "length": 13
+            }
+          ]
+        },
+        {
+          "content": "Beat Beispiel, Ida Mustertext und Leo Demowert",
+          "spans": [
+            {
+              "offset": 113,
+              "length": 46
+            }
+          ]
+        },
+        {
+          "content": "Publikation",
+          "spans": [
+            {
+              "offset": 160,
+              "length": 11
+            }
+          ]
+        },
+        {
+          "content": "Demo Journal für Onkologie, 2025",
+          "spans": [
+            {
+              "offset": 172,
+              "length": 32
+            }
+          ]
+        },
+        {
+          "content": "Fragestellung",
+          "spans": [
+            {
+              "offset": 205,
+              "length": 13
+            }
+          ]
+        },
+        {
+          "content": "Wie lässt sich der Verlauf im folgenden Modell beschreiben? Fiktives Sarkom Demo-D.",
+          "spans": [
+            {
+              "offset": 219,
+              "length": 83
+            }
+          ]
+        },
+        {
+          "content": "Prüfschema",
+          "spans": [
+            {
+              "offset": 303,
+              "length": 10
+            }
+          ]
+        },
+        {
+          "content": "Beispirol D, 60 mg alle 4 Wochen",
+          "spans": [
+            {
+              "offset": 314,
+              "length": 32
+            }
+          ]
+        },
+        {
+          "content": "Methodik",
+          "spans": [
+            {
+              "offset": 347,
+              "length": 8
+            }
+          ]
+        },
+        {
+          "content": "Für das fiktive Studienregister wurden zwei Modellverläufe zu mehreren Zeitpunkten dokumentiert.",
+          "spans": [
+            {
+              "offset": 356,
+              "length": 96
+            }
+          ]
+        },
+        {
+          "content": "Eine Vergleichsgruppe gab es nicht.",
+          "spans": [
+            {
+              "offset": 453,
+              "length": 35
+            }
+          ]
+        },
+        {
+          "content": "Auszug aus dem Protokoll",
+          "spans": [
+            {
+              "offset": 489,
+              "length": 24
+            }
+          ]
+        },
+        {
+          "content": "Für einen Modellverlauf liegen zwei Einträge vor. Beim zweiten fehlt der Folgeeintrag. Die Angaben",
+          "spans": [
+            {
+              "offset": 514,
+              "length": 98
+            }
+          ]
+        },
+        {
+          "content": "erlauben keine Aussage zum Nutzen im Einzelfall.",
+          "spans": [
+            {
+              "offset": 613,
+              "length": 48
+            }
+          ]
+        },
+        {
+          "content": "Synthetische Daten. Mit KI erstellt, nicht klinisch geprüft.",
+          "spans": [
+            {
+              "offset": 662,
+              "length": 60
+            }
+          ]
+        },
+        {
+          "content": "Personen, Einrichtungen, Arzneimittel und Studien sind fiktiv. Nicht für den klinischen Einsatz.",
+          "spans": [
+            {
+              "offset": 723,
+              "length": 96
+            }
+          ]
+        }
+      ],
+      "selection_marks": []
+    }
+  ],
+  "deletion_warning": false
+}

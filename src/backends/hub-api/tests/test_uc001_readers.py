@@ -13,7 +13,13 @@ from pypdf.errors import DependencyError
 import check_layout
 from check_layout import FIXTURES
 from hub_api.uc001 import study
-from hub_api.uc001.layout import LayoutError, layout_client, parse_layout, read_layout
+from hub_api.uc001.layout import (
+    LayoutDocument,
+    LayoutError,
+    layout_client,
+    parse_layout,
+    read_layout,
+)
 from hub_api.uc001.study import MAX_STUDY_BYTES, StudyError, read_study
 
 STUDY = FIXTURES / "B/available/study.pdf"
@@ -61,6 +67,63 @@ def service() -> Mock:
         begin_analyze_document=AsyncMock(return_value=poller),
         delete_analyze_result=AsyncMock(),
     )
+
+
+def test_replay_layout_captures_for_only_the_initial_package():
+    root = FIXTURES / "layout-samples"
+    cases = json.loads((FIXTURES / "manifest.json").read_text(encoding="utf-8"))[
+        "cases"
+    ]
+    expected = {
+        (root / doc["path"]).with_suffix(".json"): doc["pageCount"]
+        for case in cases
+        for doc in case["documents"]
+    }
+    assert set(root.rglob("*.json")) == expected.keys()
+    for path, count in expected.items():
+        raw = json.loads(path.read_text(encoding="utf-8"))
+        document = LayoutDocument.model_validate(raw)
+        assert document.model_dump(mode="json") == raw  # No additional SDK metadata.
+        assert not document.deletion_warning
+        sdk_pages = [
+            {
+                "pageNumber": page["page_number"],
+                "spans": page["spans"],
+                "lines": page["lines"],
+                "selectionMarks": page["selection_marks"],
+            }
+            for page in raw["pages"]
+        ]
+        result = AnalyzeResult(
+            {
+                "apiVersion": "2024-11-30",
+                "modelId": "prebuilt-layout",
+                "stringIndexType": "unicodeCodePoint",
+                "content": document.content,
+                "pages": sdk_pages,
+            }
+        )
+        assert parse_layout(result, count) == document
+        for page in document.pages:
+            for mark in page.selection_marks:
+                assert (
+                    document.content[mark.span.offset : mark.span.end]
+                    == f":{mark.state}:"
+                )
+
+
+def test_captured_pages_retain_distinct_and_unrelated_evidence():
+    def text(case, name, number=1):
+        path = FIXTURES / "layout-samples" / case / f"{name}.json"
+        doc = LayoutDocument.model_validate_json(path.read_bytes())
+        return " ".join(line.content for line in doc.pages[number - 1].lines)
+
+    assert "Demolin A1" in text("A", "course_sheet")
+    assert "Demolin A2" in text("A", "course_sheet", 2)
+    assert "Exempline B et le sous-type Démo-B" in text("B", "physician_letter")
+    assert "ECOG 1 am 30.11.2026" in text("C", "request_form")
+    assert "ECOG 2 am 30.11.2026" in text("C", "course_sheet")
+    assert "Kopierpapier" in text("D", "course_sheet")
 
 
 def test_layout_reads_once_preserves_positions_and_deletes_result():

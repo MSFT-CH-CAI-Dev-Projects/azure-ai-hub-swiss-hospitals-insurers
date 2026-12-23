@@ -1,0 +1,171 @@
+{
+  "content": "Seite 1 / 1\nDEMO / FIKTIVES DOSSIER D\nMaterialausgabe / Dezember\nDemo Spital Nordstadt Interner Lieferschein für den Seminarraum West\nLieferdatum 01.12.2026\nBestellzeichen DEMO-PAPIER-04\nSchreibmaterial Zwei Schachteln Bleistifte und vier Packungen Kopierpapier A4.\nAblage Das Material wurde im Schrank neben dem Projektionstisch deponiert.\nRückgabe Leere Behälter bitte an der Materialausgabe abgeben.\nSynthetische Daten. Mit KI erstellt, nicht klinisch geprüft. Personen, Einrichtungen, Arzneimittel und Studien sind fiktiv. Nicht für den klinischen Einsatz.",
+  "pages": [
+    {
+      "page_number": 1,
+      "spans": [
+        {
+          "offset": 0,
+          "length": 560
+        }
+      ],
+      "lines": [
+        {
+          "content": "Seite 1 / 1",
+          "spans": [
+            {
+              "offset": 0,
+              "length": 11
+            }
+          ]
+        },
+        {
+          "content": "DEMO / FIKTIVES DOSSIER D",
+          "spans": [
+            {
+              "offset": 12,
+              "length": 25
+            }
+          ]
+        },
+        {
+          "content": "Materialausgabe / Dezember",
+          "spans": [
+            {
+              "offset": 38,
+              "length": 26
+            }
+          ]
+        },
+        {
+          "content": "Demo Spital Nordstadt",
+          "spans": [
+            {
+              "offset": 65,
+              "length": 21
+            }
+          ]
+        },
+        {
+          "content": "Interner Lieferschein für den Seminarraum West",
+          "spans": [
+            {
+              "offset": 87,
+              "length": 46
+            }
+          ]
+        },
+        {
+          "content": "Lieferdatum",
+          "spans": [
+            {
+              "offset": 134,
+              "length": 11
+            }
+          ]
+        },
+        {
+          "content": "01.12.2026",
+          "spans": [
+            {
+              "offset": 146,
+              "length": 10
+            }
+          ]
+        },
+        {
+          "content": "Bestellzeichen",
+          "spans": [
+            {
+              "offset": 157,
+              "length": 14
+            }
+          ]
+        },
+        {
+          "content": "DEMO-PAPIER-04",
+          "spans": [
+            {
+              "offset": 172,
+              "length": 14
+            }
+          ]
+        },
+        {
+          "content": "Schreibmaterial",
+          "spans": [
+            {
+              "offset": 187,
+              "length": 15
+            }
+          ]
+        },
+        {
+          "content": "Zwei Schachteln Bleistifte und vier Packungen Kopierpapier A4.",
+          "spans": [
+            {
+              "offset": 203,
+              "length": 62
+            }
+          ]
+        },
+        {
+          "content": "Ablage",
+          "spans": [
+            {
+              "offset": 266,
+              "length": 6
+            }
+          ]
+        },
+        {
+          "content": "Das Material wurde im Schrank neben dem Projektionstisch deponiert.",
+          "spans": [
+            {
+              "offset": 273,
+              "length": 67
+            }
+          ]
+        },
+        {
+          "content": "Rückgabe",
+          "spans": [
+            {
+              "offset": 341,
+              "length": 8
+            }
+          ]
+        },
+        {
+          "content": "Leere Behälter bitte an der Materialausgabe abgeben.",
+          "spans": [
+            {
+              "offset": 350,
+              "length": 52
+            }
+          ]
+        },
+        {
+          "content": "Synthetische Daten. Mit KI erstellt, nicht klinisch geprüft.",
+          "spans": [
+            {
+              "offset": 403,
+              "length": 60
+            }
+          ]
+        },
+        {
+          "content": "Personen, Einrichtungen, Arzneimittel und Studien sind fiktiv. Nicht für den klinischen Einsatz.",
+          "spans": [
+            {
+              "offset": 464,
+              "length": 96
+            }
+          ]
+        }
+      ],
+      "selection_marks": []
+    }
+  ],
+  "deletion_warning": false
+}
