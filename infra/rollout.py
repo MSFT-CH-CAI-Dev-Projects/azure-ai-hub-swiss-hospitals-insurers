@@ -304,8 +304,10 @@ class Rollout:
                 )
                 and len(template["containers"]) == 1
                 and template["containers"][0]["image"] == self.image
+                and not template["containers"][0].get("command")
+                and not template["containers"][0].get("args")
                 and template["scale"]["minReplicas"] == 0
-                and template["scale"]["maxReplicas"] == 2
+                and template["scale"]["maxReplicas"] == 1
                 and app["provisioningState"] == "Succeeded"
                 and app["latestReadyRevisionName"]
                 and app["latestReadyRevisionName"] == app["latestRevisionName"],

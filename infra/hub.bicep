@@ -89,7 +89,7 @@ module hub 'br/public:avm/res/app/container-app:0.23.1' = {
     ]
     scaleSettings: {
       minReplicas: 0
-      maxReplicas: 2
+      maxReplicas: 1
       rules: [
         {
           name: 'http'
