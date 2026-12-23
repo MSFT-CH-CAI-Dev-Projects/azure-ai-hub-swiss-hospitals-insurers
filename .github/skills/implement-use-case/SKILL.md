@@ -59,8 +59,8 @@ Check the spec against this list and show the user a table with one row per chec
 | Check | Passes when |
 | --- | --- |
 | Open questions | Each is answered in the spec, or the user accepts a stated assumption for the demo. None of them could change what the demo shows. |
-| Acceptance criteria | Each can be observed in the demo with synthetic inputs, and they include source links, the visible perspective, the synthetic data notice, and the selected language. |
-| Synthetic cases | "Synthetic data to prepare" lists every case the scenario uses, including the case where the AI finds nothing or hands over to a person. |
+| Acceptance criteria | Each can be observed with synthetic inputs. Include source links, visible perspective, synthetic data notice, selected language, "Run live" and "Explore a completed run" (HUB-020). |
+| Synthetic cases | "Synthetic data to prepare" lists every case, including a handover or no finding, and names a completed example with inputs, processing steps, sources and results. |
 | Azure | A quick Microsoft Learn check finds no blocker for the candidate building blocks, or the user accepts the gap. The detailed check happens in stage 2. |
 | Hub dependencies | The hub requirements the demo depends on are Agreed or Implemented, and the decisions are Accepted, for example sign-in and region. |
 | Critique | No point makes the demo misleading. Each point is handled in the spec or noted as a risk for the plan. |
@@ -118,7 +118,7 @@ If the product owner has delegated routine merges for the current work, continue
 ## Stage 5: Verify and close ✋
 
 1. Run the demo in the agreed environment, using the commands in the Stack line, or deploy it with `azd`.
-2. Walk through the spec's scenario. Check each acceptance criterion and the hub requirements that apply, in German and one other language and from each perspective the spec supports.
+2. Walk through the spec's scenario. Check each acceptance criterion and the hub requirements that apply, in German and one other language and from each perspective the spec supports. Before publication, verify both modes (HUB-020): navigate the completed example in all four languages with processing calls blocked, and confirm a live failure never substitutes the example.
 3. Post a verification comment in the parent issue: a table of criterion, result, and evidence (screenshots or test output).
 4. If a criterion fails, open a Task or Bug issue and fix it first. Don't weaken a criterion without the user's agreement.
 5. Ask the user to sign off. Then, in one pull request:

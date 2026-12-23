@@ -4,7 +4,7 @@ applyTo: "src/frontends/**"
 
 # Demo frontends
 
-These rules put the hub requirements in `docs/hub-requirements.md` into practice, mainly HUB-002 to HUB-010 and HUB-016 to HUB-018. If a rule here and a requirement disagree, ask the user and fix the one that is wrong.
+These rules put the hub requirements in `docs/hub-requirements.md` into practice, mainly HUB-002 to HUB-010, HUB-016 to HUB-018 and HUB-020. If a rule here and a requirement disagree, ask the user and fix the one that is wrong.
 
 - **Design quality is a requirement.** The hub must look deliberately designed, inspired by premium product websites with a Swiss, Azure, and healthcare character, not like a generic AI-generated UI. Before creating or restyling a page, screen, or component, use the `frontend-design` skill. Use only the shared design tokens and components; don't add one-off colors, font sizes, or spacing.
 - **Languages:** Every user-facing string must be available in German, French, Italian, and English. Keep strings in translation resources rather than in components, and let the presenter switch language at runtime. Use German as the default unless the use case spec says otherwise. Send the selected language to the backend so AI output matches it.
@@ -19,6 +19,7 @@ These rules put the hub requirements in `docs/hub-requirements.md` into practice
 - **Show that data is synthetic.** Display a visible "Synthetic demo data" notice on every demo screen.
 - **Disclose AI-made content.** When a demo shows fictional documents that were made with AI and not reviewed by a domain expert, show a short statement saying so, in the selected language, as the fixture's README describes (HUB-018).
 - **No tracking.** Don't add analytics, tracking scripts, or user-level telemetry (HUB-017). Keep demo state in the browser session unless the spec says otherwise.
+- **Demo modes (HUB-020).** Offer "Run live" and "Explore a completed run" explicitly. Keep "Completed run · not live" visible in the selected language. Let presenters jump between results, steps and original sources. Keep the selected step across language and perspective switches. Show scripted reviews as read-only, separate from live review controls and state. Never switch modes on failure.
 - **Presenting screens.** Every screen works at 1920 × 1080 on a projector and on laptop screens from 1366 × 768, without horizontal scrolling or cut-off content (HUB-016). Tablets and phones don't need to be supported.
 - **Clinical clarity:** Use calm, uncluttered layouts with readable type, sufficient contrast, and status shown by more than color alone. Follow Swiss conventions for dates (`dd.mm.yyyy`), times (24-hour), and units. Target WCAG 2.2 AA.
 - When the Playwright MCP server is available, use it to check the UI in a browser after visible changes, including at least one non-default language and both screen sizes.

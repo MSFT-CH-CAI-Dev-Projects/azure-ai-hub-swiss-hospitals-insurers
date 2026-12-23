@@ -38,3 +38,4 @@ Accepted decisions aren't edited later. To change one, write a new record and se
 | [0008](0008-provisioning-presenter-access.md) | Provisioning presenter access | Accepted | 2026-12-22 |
 | [0009](0009-remote-container-builds.md) | Remote container builds | Accepted | 2026-12-22 |
 | [0010](0010-single-api-process.md) | One API process for phase-one live demos | Accepted | 2026-12-23 |
+| [0011](0011-completed-runs.md) | Package curated completed runs with each demo | Accepted | 2026-12-23 |

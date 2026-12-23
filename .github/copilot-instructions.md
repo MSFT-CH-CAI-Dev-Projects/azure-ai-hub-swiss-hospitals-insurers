@@ -37,6 +37,7 @@ Place new files according to this layout. If something doesn't fit, ask rather t
 - **Authentication:** Use `DefaultAzureCredential` (or the language equivalent) with managed identity in Azure and the developer's `az login` locally. Don't use API keys or connection strings.
 - **UI design:** Frontends must look deliberately designed, not generic. Use the `frontend-design` skill for any UI work.
 - **Languages:** Demos support German, French, Italian, and English. AI prompts and outputs must follow the language the user selects.
+- **Demo modes:** Each demo must support "Run live" and "Explore a completed run" before publication (HUB-020). Supply a reviewed example from the real pipeline, not a saved presenter session or test answer key. Never substitute an example for failed live processing.
 - **Perspectives:** Every use case shows the hospital perspective, the insurer perspective, or both, and its spec says which. Every demo screen must make the current perspective visible, and AI prompts and outputs must follow the selected perspective. Frontend rules are in `.github/instructions/frontend.instructions.md`.
 - **Current APIs:** Azure AI and Foundry SDKs change quickly. Before writing or changing Azure SDK, Foundry, or Bicep code, check current usage with the Microsoft Learn MCP server or the Azure skills when they're available, rather than relying on memory.
 
