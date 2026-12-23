@@ -276,17 +276,11 @@ def selected(doc: LayoutDocument, page_number: int, quote: str) -> bool:
     return False
 
 
-def verify(candidate: Candidate, doc: LayoutDocument, original: str) -> Fact | None:
+def original_fact(candidate: Candidate, original: str) -> Fact | None:
     if candidate.value is None or not supported(candidate):
         return None
-    page = doc.pages[candidate.page - 1]
-    ocr = " ".join(line.content for line in page.lines)
     span = unique_span(original, candidate.quote)
-    if (
-        not span
-        or not unique_span(ocr, candidate.quote)
-        or not in_block(candidate, original, *span)
-    ):
+    if not span or not in_block(candidate, original, *span):
         return None
     if candidate.field in {"weeks", "assessmentTime"}:
         # Bind timing to the assessment row, not a nearby dose or publication.
@@ -297,12 +291,6 @@ def verify(candidate: Candidate, doc: LayoutDocument, original: str) -> Fact | N
         in_letter = "première évaluation" in quote.lower()
         if not (in_form or in_letter):
             return None
-    if (
-        candidate.field in {"claimedBasis", "reason"}
-        and candidate.document == "request_form.pdf"
-        and not selected(doc, candidate.page, candidate.quote)
-    ):
-        return None
     return Fact(
         document=candidate.document,
         page=candidate.page,
@@ -311,6 +299,20 @@ def verify(candidate: Candidate, doc: LayoutDocument, original: str) -> Fact | N
         offset=span[0],
         quote=span[1],
     )
+
+
+def verify(candidate: Candidate, doc: LayoutDocument, original: str) -> Fact | None:
+    page = doc.pages[candidate.page - 1]
+    ocr = " ".join(line.content for line in page.lines)
+    if not unique_span(ocr, candidate.quote):
+        return None
+    if (
+        candidate.field in {"claimedBasis", "reason"}
+        and candidate.document == "request_form.pdf"
+        and not selected(doc, candidate.page, candidate.quote)
+    ):
+        return None
+    return original_fact(candidate, original)
 
 
 def missing_observations(

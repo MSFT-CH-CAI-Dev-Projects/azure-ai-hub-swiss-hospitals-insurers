@@ -12,6 +12,7 @@ from hub_api.access import Claim, Principal
 from hub_api.main import create_app
 
 FRONTEND = Path(__file__).resolve().parents[2] / "frontends" / "hub" / "dist"
+FIXTURES = Path(__file__).resolve().parents[3] / "data/synthetic/uc-001"
 
 
 def local_app(*, presenter: bool) -> FastAPI:
@@ -26,7 +27,12 @@ def local_app(*, presenter: bool) -> FastAPI:
             claims=[Claim(typ="tid", val="local"), Claim(typ="roles", val="Presenter")],
         )
 
-    app = create_app(tenant="local", frontend=FRONTEND, principal_for=local_principal)
+    app = create_app(
+        tenant="local",
+        frontend=FRONTEND,
+        principal_for=local_principal,
+        fixtures=FIXTURES,
+    )
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost"])
     return app
 

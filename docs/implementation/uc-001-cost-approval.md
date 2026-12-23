@@ -79,7 +79,7 @@ The [shared synthetic package](../../data/synthetic/uc-001/README.md) supplies [
 
 ### API
 
-All routes below are relative to `/api/uc-001`, require `Presenter` and return `Cache-Control: no-store`. Resolve keys through the manifest, never a path or URL supplied by the browser.
+The [routes](../../src/backends/hub-api/src/hub_api/uc001/api.py) below are relative to `/api/uc-001`, require `Presenter` and return `Cache-Control: no-store`. Resolve keys through the manifest, never a path or URL supplied by the browser. The local presenter loads the source fixture folder; the container uses only the runtime package under `data/uc-001`, outside the static site.
 
 | Method and route | Request | Response |
 | --- | --- | --- |
@@ -94,6 +94,10 @@ Example: a review entry for B sent alongside the original snapshot to `/present`
 ```json
 { "findingId": "B:first_assessment", "action": "correct", "weeks": 9 }
 ```
+
+The [presentation service](../../src/backends/hub-api/src/hub_api/uc001/presentation.py) accepts `accept`, `correct` and `dismiss`. To resolve a conflicting ECOG observation include its `source` document key. A review never overwrites evidence. `humanValue` and `selectedSource` identify a correction separately. Omit `study` before selection; send `null` for an unreadable study. Only a matching citation closes item 9. The browser can set `confirmed` after explicit physician review of every item with no open points. This controls the preview label, not a submission or a coverage decision.
+
+Only verified values requiring translation enter the structured presentation call, grouped by finding and fact ID. Code assembles the sheet, preserves original quotes, checks numerical values and units, and rejects unrecognised references or prohibited conclusions. The browser keeps review times, the local study quote and private notes out of this request. The [API tests](../../src/backends/hub-api/tests/test_uc001_api.py) use the same Presenter guard and substitute offline readers and model calls.
 
 **Adding the study:** The presenter can select the fictional study or download it and upload it from disk. Show a synthetic-only notice. Both paths read the selected PDF's text in memory; never substitute a packaged copy for an upload. Compare the extracted title and year with the citation in the French letter, not the filename or file bytes. A different study leaves the reference open. If the reference cannot be read reliably, ask for human review. Show the quote against the actual selected page in the tab.
 
