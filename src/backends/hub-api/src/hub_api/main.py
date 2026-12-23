@@ -24,6 +24,7 @@ def create_app(
     tenant: str | None,
     frontend: Path,
     audience: str | None = None,
+    fixtures: Path | None = None,
     principal_for: Callable[[Request], Principal | None] = easy_auth_principal,
 ) -> FastAPI:
     app = FastAPI(
@@ -48,6 +49,11 @@ def create_app(
         # Register a demo only when both its route and its workflow are available.
         return []
 
+    if fixtures is not None:
+        from .uc001.api import router
+
+        app.include_router(router(fixtures))
+
     assets = frontend / "assets"
     if assets.is_dir():
         app.mount("/assets", StaticFiles(directory=assets))
@@ -69,4 +75,10 @@ def create_app(
 
 
 tenant, audience = container_identity()
-app = create_app(tenant=tenant, audience=audience, frontend=Path("static"))
+fixtures = Path("data/uc-001")
+app = create_app(
+    tenant=tenant,
+    audience=audience,
+    frontend=Path("static"),
+    fixtures=fixtures if fixtures.is_dir() else None,
+)

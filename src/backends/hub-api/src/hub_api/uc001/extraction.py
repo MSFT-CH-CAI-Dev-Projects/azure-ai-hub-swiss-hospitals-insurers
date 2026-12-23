@@ -259,31 +259,30 @@ async def model_client() -> AsyncIterator[AsyncOpenAI]:
         yield client
 
 
-async def extract(
+async def structured[T: Contract](
     client: AsyncOpenAI,
-    documents: dict[str, LayoutDocument],
-    *,
-    language: Language,
-    perspective: Perspective,
-) -> Extraction:
+    schema: type[T],
+    name: str,
+    prompt: str,
+    payload: str,
+) -> T:
     deployment = os.getenv("AZURE_OPENAI_DEPLOYMENT_NAME")
     if not deployment:
         raise ExtractionError("EXTRACTION_CONFIGURATION_INVALID")
-    payload, sources = model_input(documents, language, perspective)
     try:
         async with asyncio.timeout(90):
             response = await client.chat.completions.create(
                 model=deployment,
                 messages=[
-                    {"role": "system", "content": PROMPT_V1},
+                    {"role": "system", "content": prompt},
                     {"role": "user", "content": payload},
                 ],
                 response_format={
                     "type": "json_schema",
                     "json_schema": {
-                        "name": "uc001_extraction_v1",
+                        "name": name,
                         "strict": True,
-                        "schema": ExtractionV1.model_json_schema(),
+                        "schema": schema.model_json_schema(),
                     },
                 },
                 reasoning_effort="none",
@@ -303,9 +302,22 @@ async def extract(
     if choice.finish_reason != "stop" or not choice.message.content:
         raise ExtractionError("EXTRACTION_INVALID")
     try:
-        extraction = ExtractionV1.model_validate_json(choice.message.content)
+        return schema.model_validate_json(choice.message.content)
     except ValidationError:
         raise ExtractionError("EXTRACTION_INVALID") from None
+
+
+async def extract(
+    client: AsyncOpenAI,
+    documents: dict[str, LayoutDocument],
+    *,
+    language: Language,
+    perspective: Perspective,
+) -> Extraction:
+    payload, sources = model_input(documents, language, perspective)
+    extraction = await structured(
+        client, ExtractionV1, "uc001_extraction_v1", PROMPT_V1, payload
+    )
     facts = []
     for field, proposals in extraction:
         for proposal in proposals:
