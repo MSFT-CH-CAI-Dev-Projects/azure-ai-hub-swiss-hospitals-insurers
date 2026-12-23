@@ -149,6 +149,9 @@ def test_absent_and_incompatible_examples_never_fall_back(client, monkeypatch, m
 
 
 def test_manifest_has_only_safe_metadata_and_known_pdfs(client):
+    (entry,) = client.get("/api/demos").json()
+    assert entry["id"] == "uc-001"
+    assert set(entry["perspectives"]) == {"hospital", "insurer"}
     response = client.get(CASES)
     assert (
         response.status_code == 200 and response.headers["cache-control"] == "no-store"

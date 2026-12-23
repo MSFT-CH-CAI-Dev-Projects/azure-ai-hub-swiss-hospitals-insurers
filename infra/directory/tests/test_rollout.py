@@ -1,3 +1,4 @@
+import json
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -24,6 +25,54 @@ def config():
 
 
 class BuildTests(unittest.TestCase):
+    @patch("infra.rollout.az", return_value="Succeeded")
+    @patch("infra.rollout.provision.run")
+    @patch("infra.rollout.verify_uc001")
+    def test_changed_revision_during_promotion_restricts_ingress(
+        self, check, directory, az
+    ):
+        release = Mock(app_args=())
+        staged = {"latestReadyRevisionName": "tested"}
+        changed = {"latestReadyRevisionName": "other"}
+        release.app.side_effect = [staged, staged, changed]
+        release.wait_until_ready.side_effect = [staged, changed]
+        with self.assertRaisesRegex(ProvisionError, "differs from the tested"):
+            rollout.Rollout.publish(release)
+        check.assert_called_once_with((), "tested")
+        release.restrict.assert_called_once()
+
+    @patch("infra.rollout.subprocess.run")
+    def test_managed_identity_gate_requires_the_fixed_command_success_line(self, run):
+        for code, output in (
+            (0, b""),
+            (0, b"UC001_STAGE_FAILED"),
+            (1, b"UC001_STAGE_VERIFIED"),
+        ):
+            run.return_value = Mock(returncode=code, stdout=output)
+            with self.assertRaises(ProvisionError):
+                rollout.verify_uc001((), "new")
+        run.return_value = Mock(returncode=0, stdout=b"UC001_STAGE_VERIFIED\r\n")
+        rollout.verify_uc001((), "new")
+        command = run.call_args.args[0]
+        self.assertEqual(command[command.index("--revision") + 1], "new")
+        self.assertEqual(
+            command[command.index("--command") + 1],
+            "/app/.venv/bin/python -m hub_api.uc001.release",
+        )
+
+    @patch("infra.rollout.az")
+    @patch("infra.rollout.provision.run")
+    @patch("infra.rollout.verify_uc001", side_effect=ProvisionError("Check failed"))
+    def test_failed_staged_check_never_promotes(self, check, directory, az):
+        release = Mock(app_args=())
+        release.app.return_value = {"configuration": {"ingress": {"external": False}}}
+        release.wait_until_ready.return_value = {"latestReadyRevisionName": "new"}
+        with self.assertRaises(ProvisionError):
+            rollout.Rollout.publish(release)
+        check.assert_called_once_with((), "new")
+        az.assert_not_called()
+        release.restrict.assert_called_once()
+
     @patch("infra.rollout.provision.run")
     @patch("infra.rollout.save_environment_value")
     @patch("infra.rollout.subprocess.run")
@@ -55,6 +104,21 @@ class BuildTests(unittest.TestCase):
             self.assertIn("infra/Dockerfile", paths)
             self.assertIn("docs/assets/readme-hero.jpg", paths)
             self.assertIn("src/backends/hub-api/src/hub_api/access.py", paths)
+            base = "data/synthetic/uc-001/"
+            manifest = json.loads((destination / base / "manifest.json").read_text())
+            runtime = {
+                "manifest.json",
+                "checklist.json",
+                "pages.json",
+                "completed/B.json",
+            }
+            for case in manifest["cases"]:
+                for doc in case["documents"] + case["availableAttachments"]:
+                    runtime.add(doc["path"])
+            self.assertEqual(
+                {path for path in paths if path.startswith("data/")},
+                {base + name for name in runtime},
+            )
             for path in paths:
                 self.assertFalse(
                     any(

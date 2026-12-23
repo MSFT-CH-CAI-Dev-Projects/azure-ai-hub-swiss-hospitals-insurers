@@ -69,8 +69,7 @@ export async function openWorkspace(page: Page) {
     };
     return route.fulfill({ json: { caseId: id, language: body.language, perspective: body.perspective, findings, sheet } });
   });
-  await page.goto("/tests/browser/index.html?uc001");
-  await page.getByRole("listitem").getByRole("button").click();
+  await page.goto("/demos/uc-001");
   await page.getByRole("button", { name: messages.de.run.live }).click();
   await expect(page.getByRole("button", { name: copy.de.analyse })).toBeVisible();
   return calls;

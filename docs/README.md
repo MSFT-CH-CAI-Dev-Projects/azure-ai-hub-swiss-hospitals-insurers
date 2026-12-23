@@ -43,7 +43,7 @@ Run the [infrastructure checks](../infra/README.md#local-checks) from the root t
 
 ## Running the hub locally
 
-Build the frontend first using the commands above. From `src/backends/hub-api/`, run `uv run --locked python dev.py --presenter` and open [the hub](http://127.0.0.1:8000/). Switch between German, French, Italian and English in the header. An empty catalog is expected until the first demo is available. Rebuild after frontend changes.
+Build the frontend first using the commands above. From `src/backends/hub-api/`, run `uv run --locked python dev.py --presenter` and open [the hub](http://127.0.0.1:8000/). Select [UC-001](http://127.0.0.1:8000/demos/uc-001) and explore the completed example without Azure calls. Switch between German, French, Italian and English in the header. For a billable live run, use the authorised evaluator's [Document Intelligence](azure-setup.md#uc-001-document-intelligence) and [model settings](azure-setup.md#uc-001-extraction) with `AZURE_TOKEN_CREDENTIALS=AzureCliCredential`. Rebuild after frontend changes.
 
 The Playwright suite starts its own loopback server on port 4173. It exercises a populated catalog and both perspectives with [test-only registrations](../src/frontends/hub/tests/browser/fixture.tsx). These are not included in the deployed image.
 

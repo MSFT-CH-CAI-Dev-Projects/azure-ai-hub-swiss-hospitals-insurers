@@ -4,7 +4,6 @@ import { Hub } from "../../src/Hub";
 import type { DemoProps, Registration } from "../../src/catalog";
 import { ReviewPanel, type ReviewAction } from "../../src/components";
 import { messages } from "../../src/messages";
-import { costApproval } from "../../src/uc001/CompletedCase";
 
 const copy = {
   de: {
@@ -84,9 +83,6 @@ const registry: Registration[] = [
   },
 ];
 
-if (window.location.search === "?uc001") {
-  registry[0] = costApproval;
-}
 window.history.replaceState(null, "", "/");
 const root = document.getElementById("root");
 if (!root) throw new Error("Missing test mount point");

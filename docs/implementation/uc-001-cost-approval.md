@@ -168,6 +168,8 @@ Switching language or perspective calls **only** `/present`, never Layout or fac
 
 Each row becomes one `uc-001` Task and one pull request. Start after the foundation is Implemented. Keep the route out of the published catalog until it works end to end.
 
+The [client registration](../../src/frontends/hub/src/main.tsx) and [protected catalog](../../src/backends/hub-api/src/hub_api/main.py) share the UC-001 ID. The [image recipe](../../infra/Dockerfile) validates the [allowlisted inputs](../../.dockerignore) as the runtime user. Use the [protected rollout](../azure-setup.md#deploy-the-protected-website), not a local container build.
+
 | # | Work package | Done when | Issue |
 | --- | --- | --- | --- |
 | <a name="u1"></a>U1 | Documents and answer keys | Generate all inputs for A to D, including the scan and B's downloadable fictional study. Generate a re-export and a mismatched study for tests. Validate manifest, page index, page counts, 11 rules and expected findings. README and documents disclose synthetic origin and review status. | [#10](https://github.com/MSFT-CH-CAI-Dev-Projects/azure-ai-hub-swiss-hospitals-insurers/issues/10) |
