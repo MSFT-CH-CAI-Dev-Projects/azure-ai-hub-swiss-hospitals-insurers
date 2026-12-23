@@ -1,6 +1,6 @@
 import json
 from contextlib import asynccontextmanager
-from unittest.mock import AsyncMock
+from unittest.mock import AsyncMock, Mock
 
 import pytest
 from fastapi.testclient import TestClient
@@ -112,6 +112,40 @@ def test_all_endpoints_protected(tmp_path, role, status):
             )
             assert r.status_code == status and not r.content
             assert r.headers["cache-control"] == "no-store"
+        completed = c.get("/api/uc-001/completed/B")
+        assert completed.status_code == status and not completed.content
+
+
+def test_completed_example_is_read_only_without_model_calls(client, model):
+    response = client.get("/api/uc-001/completed/B")
+    assert response.status_code == 200
+    assert response.headers["cache-control"] == "no-store"
+    run = response.json()
+    assert "proof" not in run["snapshot"]
+    assert run["review"]["role"] == "technical-review"
+    assert set(run["variants"]) == {"de", "fr", "it", "en"}
+    for views in run["variants"].values():
+        assert set(views) == {"hospital", "insurer"}
+        pair = views["insurer"]
+        assert pair["before"]["sheet"]["openPoints"] == [
+            "B:first_assessment",
+            "B:publication",
+        ]
+        assert not pair["after"]["sheet"]["openPoints"]
+        assert pair["after"]["rows"][7]["humanValue"] == 9
+    assert client.post("/api/uc-001/completed/B", json={}).status_code == 405
+    assert client.get("/api/uc-001/completed/A").status_code == 404
+    api.read_layout.assert_not_awaited()
+    api.extract.assert_not_awaited()
+    model.assert_not_awaited()
+
+
+def test_absent_and_incompatible_examples_never_fall_back(client, monkeypatch, model):
+    for problem, status in [(FileNotFoundError(), 404), (ValueError("private"), 409)]:
+        monkeypatch.setattr(api, "load_example", Mock(side_effect=problem))
+        result = client.get("/api/uc-001/completed/B")
+        assert result.status_code == status and "private" not in result.text
+    model.assert_not_awaited()
 
 
 def test_manifest_has_only_safe_metadata_and_known_pdfs(client):

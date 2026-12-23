@@ -118,6 +118,23 @@ def test_unverified_values_never_become_evidence(change):
     assert not result.findings[7].evidence
 
 
+def test_letter_history_keeps_only_the_explicit_medicine_in_a_longer_proposal():
+    source = "Du 02.03.2026 au 15.09.2026, la patiente a reçu le traitement fictif Modèle B1."
+    assert (
+        literal_value("inlineHistory", "le traitement fictif Modèle B1", source)
+        == "Modèle B1"
+    )
+    assert literal_value("inlineHistory", "Modèle B2", source) == "Modèle B2"
+    assert literal_value("inlineHistory", "la patiente", source) == "la patiente"
+
+
+def test_french_header_uses_only_the_matching_printed_name():
+    passage = "Je vous écris au sujet de Béatrice Exemple, née le 14.05.1970."
+    assert literal_value("name", "Beatrice Exemple", passage) == "Béatrice Exemple"
+    assert literal_value("name", "Béatrice Démo", passage) == "Béatrice Démo"
+    assert literal_value("name", "Beatrice Exemple", passage * 2) == "Beatrice Exemple"
+
+
 def test_ambiguous_or_substituted_quotes_do_not_match():
     assert unique_span("2 mg  2 mg", "2 mg") is None
     assert unique_span("12 mg", "2 mg") is None
