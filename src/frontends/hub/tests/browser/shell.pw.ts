@@ -1,6 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page, type TestInfo } from "@playwright/test";
 import { messages, type Language } from "../../src/messages";
+import { example } from "./example";
 
 const entries = [
   { id: "uc-001", perspectives: ["insurer", "hospital"] },
@@ -61,6 +62,7 @@ for (const size of sizes) {
 
       await items.first().getByRole("button").click();
       await expect(page).toHaveURL(/\/demos\/uc-001$/);
+      await page.getByRole("button", { name: t.run.live }).click();
       await page.getByRole("combobox").selectOption("B");
       const switches = page.getByRole("group", { name: t.perspective });
       await expect(switches.getByRole("button").first()).toHaveAttribute("aria-pressed", "true");
@@ -100,6 +102,9 @@ test("keyboard navigation, review actions, history and single perspective", asyn
   await page.keyboard.press("Tab");
   await expect(page.getByRole("button", { name: messages.de.home })).toBeFocused();
   await page.keyboard.press("Tab");
+  await expect(page.getByRole("button", { name: messages.de.run.live })).toBeFocused();
+  await page.keyboard.press("Enter");
+  for (let i = 0; i < 4; i++) await page.keyboard.press("Tab");
   await expect(page.getByRole("combobox")).toBeFocused();
   await page.keyboard.press("Tab");
   await page.keyboard.press("Enter");
@@ -115,6 +120,131 @@ test("keyboard navigation, review actions, history and single perspective", asyn
   await expect(page.getByRole("group", { name: messages.de.perspective })).toHaveCount(0);
   await page.getByRole("button", { name: messages.de.home }).click();
   await expect(items).toHaveCount(2);
+});
+
+for (const width of [1440, 390]) {
+  test(`completed run at ${width}: sources, languages, roles and isolated live state`, async ({ page }, info) => {
+    await page.setViewportSize({ width, height: 900 });
+    const requests: string[] = [];
+    await page.route("**/api/**", (route) => {
+      const path = new URL(route.request().url()).pathname;
+      requests.push(path);
+      if (path === "/api/demos") return route.fulfill({ json: entries });
+      if (path === "/api/uc-001/completed/B") return route.fulfill({ json: example });
+      return route.abort();
+    });
+    await page.goto("/tests/browser/index.html");
+    await page.getByRole("listitem").first().getByRole("button").click();
+    const de = messages.de;
+    await expect(page.getByRole("combobox")).toHaveCount(0);
+    await checkScreen(page, info, "chooser");
+    await page.getByRole("button", { name: de.run.live }).click();
+    await page.getByRole("combobox").selectOption("B");
+    await page.getByRole("button", { name: de.accept }).click();
+    await page.getByRole("button", { name: de.run.explore }).press("Enter");
+    const nav = page.getByRole("navigation");
+    await expect(nav.getByRole("button").last()).toHaveAttribute("aria-current", "step");
+    await expect(page.getByRole("combobox")).not.toBeVisible();
+    await expect(page.getByRole("button", { name: de.accept })).not.toBeVisible();
+    for (const lang of ["de", "fr", "it", "en"] as const) {
+      await chooseLanguage(page, lang);
+      const t = messages[lang];
+      await expect(page.locator("header")).toContainText(t.run.label);
+      for (const role of ["hospital", "insurer"] as const) {
+        await page.getByRole("group", { name: t.perspective }).getByRole("button")
+          .nth(role === "hospital" ? 0 : 1).click();
+        await expect(page.getByRole("heading", { level: 2 })).toHaveText(example.variants[lang][role].draft.title);
+        await expect(page.locator(".step-kind")).toContainText(example.variants[lang][role].draft.reviewer);
+        if (lang === "de" || lang === "fr") await checkScreen(page, info, `${lang}-${role}-completed`);
+      }
+    }
+    await page.locator(".sources button:visible").press("Enter");
+    await expect(nav.getByRole("button").first()).toHaveAttribute("aria-current", "step");
+    await expect(page.getByRole("heading", { level: 2 })).toBeFocused();
+    await expect(page.getByText(/Je me réfère/)).toBeVisible();
+    await chooseLanguage(page, "de");
+    await expect(page.getByText(/Je me réfère/)).toBeVisible();
+    await nav.getByRole("button").nth(1).click();
+    await expect(page.getByRole("heading", { level: 2 })).toHaveText(de.run.rule);
+    await page.getByRole("button", { name: de.run.live }).click();
+    await expect(page.getByRole("combobox")).toHaveValue("B");
+    await expect(page.locator("output")).toHaveText(de.accept);
+    await page.getByRole("button", { name: de.run.reset }).click();
+    await page.getByRole("button", { name: de.run.live }).click();
+    await expect(page.getByRole("combobox")).toHaveValue("A");
+    await expect(page.locator("output")).toHaveCount(0);
+    expect(requests).toEqual(["/api/demos", "/api/uc-001/completed/B"]);
+  });
+}
+
+test("incompatible or missing example stays separate; retry supports a single perspective", async ({ page }) => {
+  const cycle = structuredClone(example);
+  cycle.variants.de.hospital.check.sources[0]!.step = "draft";
+  cycle.variants.de.hospital.draft.sources[0]!.step = "check";
+  const responses = [
+    { status: 404 },
+    { json: { ...example, schemaVersion: 2 } },
+    { json: cycle },
+    { json: { ...example, variants: { ...example.variants, it: { hospital: {} } } } },
+    { json: example },
+  ];
+  await page.route("**/api/demos", (route) => route.fulfill({ json: entries }));
+  await page.route("**/api/uc-002/completed/B", (route) => route.fulfill(responses.shift()!));
+  await page.goto("/tests/browser/index.html");
+  await page.getByRole("listitem").last().getByRole("button").click();
+  await page.getByRole("button", { name: messages.de.run.explore }).click();
+  for (let i = 0; i < 4; i++) {
+    await expect(page.getByRole("alert")).toContainText(messages.de.run.error);
+    await expect(page.getByRole("combobox")).toHaveCount(0);
+    await page.getByRole("button", { name: messages.de.retry }).click();
+  }
+  await expect(page.getByRole("navigation")).toBeVisible();
+  await page.getByRole("button", { name: messages.de.run.reset }).click();
+  await expect(page.getByRole("navigation")).toHaveCount(0);
+  await expect(page.getByText(messages.de.run.label)).toHaveCount(0);
+});
+
+test("a live failure needs an explicit switch; sign-out clears both modes", async ({ page }) => {
+  const t = messages.de;
+  let examples = 0;
+  await page.route("**/api/demos", (route) => route.fulfill({ json: entries }));
+  await page.route("**/api/uc-001/cases/B/analyse", (route) => route.fulfill({ status: 503 }));
+  await page.route("**/api/uc-001/completed/B", (route) => {
+    examples++;
+    return route.fulfill({ json: example });
+  });
+  await page.route("**/.auth/logout", (route) => route.fulfill({ body: "Signed out" }));
+  async function openLive() {
+    await page.goto("/tests/browser/index.html");
+    await page.getByRole("listitem").first().getByRole("button").click();
+    await expect(page.getByRole("navigation")).toHaveCount(0);
+    await page.getByRole("button", { name: t.run.live }).click();
+  }
+  await openLive();
+  await page.getByRole("combobox").selectOption("B");
+  await page.getByRole("button", { name: t.accept }).click();
+  await page.getByRole("button", { name: t.run.ai }).click();
+  await expect(page.getByRole("alert")).toHaveText(t.unavailable);
+  await expect(page.getByRole("button", { name: t.run.live })).toHaveAttribute("aria-pressed", "true");
+  expect(examples).toBe(0);
+  await page.getByRole("button", { name: t.run.explore }).click();
+  await expect(page.getByRole("navigation")).toBeVisible();
+  await page.getByRole("button", { name: t.run.signOut }).click();
+  await expect(page).toHaveURL(/\/\.auth\/logout$/);
+  await openLive();
+  await expect(page.getByRole("combobox")).toHaveValue("A");
+  await expect(page.locator("output")).toHaveCount(0);
+  expect(examples).toBe(1);
+});
+
+test("an expired completed run request discards the workspace and restarts sign-in", async ({ page }) => {
+  await page.route("**/api/demos", (route) => route.fulfill({ json: entries }));
+  await page.route("**/api/uc-001/completed/B", (route) => route.fulfill({ status: 401 }));
+  await page.route("**/.auth/login/**", (route) => route.fulfill({ body: "Sign in" }));
+  await page.goto("/tests/browser/index.html");
+  await page.getByRole("listitem").first().getByRole("button").click();
+  await page.getByRole("button", { name: messages.de.run.explore }).click();
+  await expect(page).toHaveURL(/\/\.auth\/login\/aad\?/);
 });
 
 test("denied access is not an empty catalog", async ({ page }) => {

@@ -1,5 +1,6 @@
 import type { ComponentType } from "react";
 import type { Language } from "./messages";
+import type { CompletedExample } from "./completed";
 
 export type Perspective = "hospital" | "insurer";
 export type DemoProps = { language: Language; perspective: Perspective };
@@ -7,6 +8,7 @@ export type Registration = {
   id: `uc-${string}`;
   copy: Record<Language, { title: string; summary: string }>;
   view: ComponentType<DemoProps>;
+  completed: CompletedExample;
   unreviewedDocuments: boolean;
 };
 export type Demo = Registration & {
