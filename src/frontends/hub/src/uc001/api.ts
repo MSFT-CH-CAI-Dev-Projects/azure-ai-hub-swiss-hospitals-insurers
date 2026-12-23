@@ -92,8 +92,19 @@ export function checkView(view: View, state: LiveCase, context: DemoProps) {
   if (view.caseId !== state.snapshot.caseId || view.language !== context.language ||
       view.perspective !== context.perspective || view.findings.length !== 11 ||
       new Set(view.findings.map((row) => row.findingId)).size !== 11 ||
-      view.findings.some((row) => row.findingId !== `${view.caseId}:${row.item}` ||
+      view.findings.some((row, index) => row.findingId !== `${view.caseId}:${row.item}` ||
+        row.findingId !== state.snapshot.findings[index]?.findingId ||
         !Array.isArray(row.evidence) || !Array.isArray(row.checkedPages))) {
+    throw new RequestError("failed");
+  }
+  const { sheet, findings } = view;
+  const unresolved = findings.filter((r) => r.status !== "present" || r.reviewState === "dismissed");
+  if (context.perspective === "insurer" && (!sheet || sheet.preview !== !state.confirmed ||
+      sheet.sections.length !== findings.length ||
+      findings.some((row, index) => row.findingId !== sheet.sections[index]?.findingId ||
+        row.item !== sheet.sections[index]?.item) ||
+      sheet.openPoints.length !== unresolved.length ||
+      unresolved.some((row, index) => row.findingId !== sheet.openPoints[index]))) {
     throw new RequestError("failed");
   }
 }
