@@ -109,6 +109,43 @@ class InfrastructureTests(unittest.TestCase):
         for grant in grants:
             self.assertIn("parameters('documentAccountName')", grant["scope"])
 
+    def test_snapshot_signer_is_limited_to_one_key_and_the_runtime_identity(self):
+        vault = next(m for m in self.modules if "keys" in m)
+        self.assertEqual(vault["sku"], "standard")
+        self.assertTrue(vault["enableRbacAuthorization"])
+        self.assertTrue(vault["enablePurgeProtection"])
+        self.assertNotIn("roleAssignments", vault)
+        self.assertNotIn("accessPolicies", vault)
+        (key,) = vault["keys"]
+        self.assertEqual(key["name"], "uc-001-snapshot")
+        self.assertEqual((key["kty"], key["keySize"]), ("RSA", 2048))
+        self.assertCountEqual(key["keyOps"], ["sign", "verify"])
+        (assignment,) = key["roleAssignments"]
+        role = next(
+            r
+            for r in resources(self.regional)
+            if r["type"] == "Microsoft.Authorization/roleDefinitions"
+        )
+        self.assertEqual(assignment["roleDefinitionIdOrName"], role["name"])
+        self.assertEqual(assignment["principalType"], "ServicePrincipal")
+        self.assertIn("identity", assignment["principalId"])
+        self.assertEqual(
+            role["properties"]["assignableScopes"], ["[resourceGroup().id]"]
+        )
+        (permission,) = role["properties"]["permissions"]
+        self.assertFalse(permission["actions"])
+        self.assertCountEqual(
+            permission["dataActions"],
+            [
+                "Microsoft.KeyVault/vaults/keys/read",
+                "Microsoft.KeyVault/vaults/keys/sign/action",
+                "Microsoft.KeyVault/vaults/keys/verify/action",
+            ],
+        )
+        self.assertTrue(
+            self.regional["outputs"]["snapshotKeyUri"]["value"].endswith("[0].uri]")
+        )
+
     def test_service_stages_internally_with_auth_and_no_local_credentials(self):
         settings = {
             "HUB_CONTAINER_APP_NAME": "test-app",
@@ -119,6 +156,7 @@ class InfrastructureTests(unittest.TestCase):
             "AZURE_AI_ACCOUNT_NAME": "test-account",
             "AZURE_OPENAI_DEPLOYMENT_NAME": "test-model",
             "AZURE_DOCUMENT_INTELLIGENCE_ENDPOINT": "https://test.example.invalid/",
+            "UC001_SNAPSHOT_KEY_URI": "https://test.example.invalid/keys/uc-001-snapshot",
         }
         # A first provision can load azure.yaml without a build, but the service
         # template must never use the provision-only image reference.
@@ -159,6 +197,9 @@ class InfrastructureTests(unittest.TestCase):
         self.assertEqual(env["HUB_ENTRA_APP_ID"], provider["registration"]["clientId"])
         self.assertNotEqual(env["HUB_ENTRA_APP_ID"], env["AZURE_CLIENT_ID"])
         self.assertEqual(env["AZURE_TOKEN_CREDENTIALS"], "ManagedIdentityCredential")
+        self.assertEqual(
+            env["UC001_SNAPSHOT_KEY_URI"], "[parameters('snapshotKeyUri')]"
+        )
         self.assertEqual(
             env["AZURE_DOCUMENT_INTELLIGENCE_ENDPOINT"],
             "[parameters('documentEndpoint')]",

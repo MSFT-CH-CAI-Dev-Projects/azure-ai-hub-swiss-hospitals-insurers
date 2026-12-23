@@ -12,7 +12,8 @@ from starlette.concurrency import run_in_threadpool
 from .checklist import Package
 from .extraction import Contract, ExtractionError, extract, model_client
 from .layout import LayoutError, layout_client, read_layout
-from .presentation import Context, InvalidReview, Presentation, present, seal
+from .presentation import Context, InvalidReview, Presentation, present
+from .signing import SigningError, seal
 from .study import MAX_STUDY_BYTES, StudyError, read_study
 
 
@@ -157,11 +158,11 @@ def router(root: Path) -> APIRouter:
                     documents, candidates, unreadable_course=unreadable_course
                 )
                 return {
-                    "snapshot": seal(
+                    "snapshot": await seal(
                         snapshot.model_copy(update={"deletionWarning": warning})
                     )
                 }
-        except (LayoutError, ExtractionError, TimeoutError) as exc:
+        except (LayoutError, ExtractionError, SigningError, TimeoutError) as exc:
             return JSONResponse(
                 {
                     "detail": "ANALYSIS_TIMEOUT"
@@ -183,7 +184,7 @@ def router(root: Path) -> APIRouter:
             raise HTTPException(
                 409 if str(exc) == "STALE_SNAPSHOT" else 422, str(exc)
             ) from None
-        except ExtractionError as exc:
+        except (ExtractionError, SigningError) as exc:
             raise HTTPException(503, str(exc)) from None
 
     return api

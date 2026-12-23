@@ -59,6 +59,16 @@ From `src/backends/hub-api/` run `uv run --locked python check_extraction.py --l
 
 The model never receives page transcripts, answer keys, uploads, notes or user identities. The service checks each proposed passage against the original page index after inference. Unverified evidence needs human review, not a fallback answer. This check does not repeat Layout or publish a route.
 
+## UC-001 snapshot signing
+
+**Network prerequisite:** The current template assumes the app can reach a public, Entra-protected vault endpoint. Check the effective network settings, not just the preview. If the vault requires [Private Link](https://learn.microsoft.com/azure/key-vault/general/private-link-service), stop before rollout. The [default Container Apps network](https://learn.microsoft.com/azure/container-apps/networking) cannot reach a private endpoint and cannot be converted in place. Do not relax network policy or grant wider roles to retry.
+
+Use [Preview and provision](#preview-and-provision). The deployer also needs permission to create a custom role in the healthcare group. The [regional template](../infra/regional.bicep) creates one Standard vault per environment, with Azure RBAC, soft delete and purge protection. The public endpoint requires Entra authentication. Check that the software RSA key permits only sign and verify, and that the sole new assignment is the hub identity on `uc-001-snapshot`, not on the vault. The role allows key read, sign and verify without key management. Do not grant a presenter or the local evaluator access to the key.
+
+`UC001_SNAPSHOT_KEY_URI` is the generated versionless URI, not a secret. The next [protected rollout](#deploy-the-protected-website) passes it to the app. Verify analysis and a language or perspective switch with the managed identity. The vault signs a digest, never a document or review. A configuration or vault failure must stop the operation; fix the binding or service and retry. Do not switch to local signing in Azure.
+
+For [rotation](https://learn.microsoft.com/azure/key-vault/keys/how-to-configure-key-rotation), create a new version under the same name and with the same key type, size and operations. Keep previous versions enabled until open reviews finish. Confirm a new analysis uses the new version and an earlier tab can still change views. No app redeployment is needed. When retiring an environment, account for the soft-deleted vault name and check for a remaining group-specific custom role after removing its assignments. Never purge the vault to reuse a name.
+
 ## Presenter access
 
 The [postprovision hook](../infra/directory/provision.py) uses the Azure CLI user's delegated Graph access, not the app identity. It derives the exact web callback from `HUB_CONTAINER_APP_NAME` and `HUB_ENVIRONMENT_DOMAIN`. It checks single-tenant sign-in, ID tokens only, normal ownership of both objects, required user assignment and the `Presenter` role. The [access decision](decisions/0008-provisioning-presenter-access.md) explains why these checks are separate from Azure resource permissions.
