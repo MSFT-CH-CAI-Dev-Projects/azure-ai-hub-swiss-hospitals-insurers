@@ -161,6 +161,8 @@ def supported(candidate: Candidate) -> bool:
             re.search(prefix + re.escape(value) + r"\b", quote, re.IGNORECASE)
         )
     if field == "reason":
+        if candidate.document not in {"request_form.pdf", "physician_letter.pdf"}:
+            return False
         if value == "side_effects":
             return "Nebenwirkungen" in quote or "effets indésirables" in quote
         return value == "no_suitable_listed_drug" and any(
@@ -198,9 +200,8 @@ def supported(candidate: Candidate) -> bool:
     if field == "listedDrug":
         if candidate.document == "course_sheet.pdf":
             return f"Therapie mit {value}." in quote and "führten zum Abbruch" in quote
-        return bool(
-            re.search(rf"(?:Präparat|médicament) {re.escape(value)}(?=:|\.|$)", quote)
-        )
+        medicine = re.search(r"(?:Präparat|médicament) ([^:.]+)(?=:|\.|$)", quote)
+        return bool(medicine and medicine[1] == value)
     if field == "physician":
         return value.startswith(("Dr. med. ", "Dre "))
     if field == "hospital":
@@ -469,6 +470,20 @@ class Package:
                     uncertain = True
                 elif fact not in facts:
                     facts.append(fact)
+            # A description is the fallback for an unscored passage. Keep the
+            # complete quote with the score, not a duplicate prose observation.
+            scored = {
+                (f.document, f.page, f.offset, f.quote)
+                for f in facts
+                if f.field in {"ecog", "karnofsky"}
+            }
+            if scored:
+                facts = [
+                    f
+                    for f in facts
+                    if f.field != "description"
+                    or (f.document, f.page, f.offset, f.quote) not in scored
+                ]
             accepted = {f.field for f in facts}
             # An abbreviated author list in a request is not an attached study.
             if rejected_subjects - accepted - {"authors"}:

@@ -220,6 +220,14 @@ def source_fragments(document: str, lines: list[str]) -> list[str]:
     fragments = []
     for line in lines:
         if (
+            document == "request_form.pdf"
+            and fragments
+            and re.fullmatch(r"\[x\] Nebenwirkungen [^:]+:", fragments[-1])
+            and not line.startswith("[")
+        ):
+            # Layout can wrap the adverse effects below their selected checkbox.
+            fragments[-1] += " " + line
+        elif (
             document == "course_sheet.pdf"
             and fragments
             and re.match(r"\d{2}\.\d{2}\.\d{4} ", fragments[-1])
