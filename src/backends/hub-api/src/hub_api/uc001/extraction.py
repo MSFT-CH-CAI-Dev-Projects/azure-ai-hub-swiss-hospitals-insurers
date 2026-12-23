@@ -196,6 +196,11 @@ def literal_value(field: str, value: str, quote: str) -> str:
         medicine = re.search(r"\ba reçu le traitement(?: fictif)? ([^.]+)\.", quote)
         if medicine and medicine[1] in value:
             return medicine[1]
+    if field == "sideEffects":
+        # Keep the full discontinuation quote, but not its verb in the typed list.
+        symptoms = re.fullmatch(r"([^.:]+) führten zum Abbruch\.?", value)
+        if symptoms:
+            return symptoms[1]
     if field == "title" and value.startswith("«") and value.endswith("»"):
         return value[1:-1]
     return value
@@ -220,6 +225,14 @@ def source_fragments(document: str, lines: list[str]) -> list[str]:
     fragments = []
     for line in lines:
         if (
+            document == "request_form.pdf"
+            and fragments
+            and re.fullmatch(r"\[x\] Nebenwirkungen [^:]+:", fragments[-1])
+            and not line.startswith("[")
+        ):
+            # Layout can wrap the adverse effects below their selected checkbox.
+            fragments[-1] += " " + line
+        elif (
             document == "course_sheet.pdf"
             and fragments
             and re.match(r"\d{2}\.\d{2}\.\d{4} ", fragments[-1])
