@@ -29,6 +29,7 @@ Check each service against current Microsoft Learn documentation before the plan
 ## Data and contracts
 
 - **Synthetic fixtures:** Which cases from the spec's "Synthetic data to prepare" are built, in which format, in `data/synthetic/uc-NNN/`.
+- **Completed run (HUB-020):** Which case to generate through the real pipeline, how to review and version each step, and how the shared viewer opens the packaged example in all languages and supported perspectives without processing calls.
 - **API:** Each backend endpoint with its request and response shape. Endpoints that produce AI output take `language` and `perspective` as parameters.
 - **Stored data:** What, if anything, the demo stores, where, and for how long.
 
@@ -69,6 +70,7 @@ How each demo acceptance criterion in the spec is checked before the use case is
 | Acceptance criterion | How we check |
 | --- | --- |
 | AI findings link to their source. | Open each finding of case A in the demo. |
+| Live and completed runs | Verify live processing and explicit failure. With processing blocked, navigate the labelled completed run from output to input, switch languages and perspectives, and check that no live state is read or changed. |
 
 ## Risks
 

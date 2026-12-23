@@ -93,10 +93,11 @@ One fictional case from start to finish, with concrete synthetic values: what co
   - AI findings link to their source, and missing information is marked rather than invented.
   - Every demo screen shows the active perspective, that the data is synthetic, and that AI output needs review.
   - AI output follows the selected language (German, French, Italian, or English).
+  - "Run live" processes the synthetic case. "Explore a completed run" shows a clearly labelled, read-only example without new processing. Name the case, the steps and the source links to inspect in each supported perspective (HUB-020).
 
 ## Synthetic data to prepare
 
-Which fictional cases and files the demo needs, so fixtures can be built before the code.
+Which fictional cases and files the demo needs, including the case to prepare as a completed run and which scripted human actions it shows.
 
 | Case | Purpose | Key content |
 | --- | --- | --- |

@@ -11,6 +11,7 @@ applyTo: "src/**,infra/**"
 - Don't record who uses the hub or what they do (HUB-017). Add no analytics, user-level telemetry, or server-side store of demo actions, and don't log names, e-mail addresses, or object IDs of signed-in users. Keep demo state in the browser session unless the spec says otherwise.
 - Link new frontends, backends, and infrastructure modules from the relevant spec's Implementation links section and from its implementation plan.
 - Load demo data from `data/synthetic/` rather than embedding large fixtures in source.
+- For HUB-020, serve only reviewed, packaged examples behind the same Presenter guard as live cases. Completed runs never invoke processing, including translation, and never enter the live review path. Reject missing or incompatible examples explicitly. Test both modes, isolation, failure and zero processing calls during replay (decision 0011).
 - Backend endpoints that produce AI output take the selected language and perspective (`hospital` or `insurer`) as explicit parameters, and prompts use both. Don't infer the perspective from other data.
 - Authenticate to Azure with `DefaultAzureCredential` (or the language equivalent). Keep keys, connection strings, and other secrets out of source and infrastructure parameters.
 - Read Azure endpoints and deployment names from configuration or environment variables, not hard-coded values.

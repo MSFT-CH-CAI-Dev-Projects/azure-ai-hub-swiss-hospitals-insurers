@@ -16,7 +16,7 @@ In Switzerland, compulsory health insurance pays only for medicines that are on 
 | **AI step** | Reads the form and the attachments, extracts facts with their source page, checks them against a demo checklist, and flags missing or conflicting information. |
 | **Output** | Hospital: a checklist with findings for the physician to verify. Insurer: a source-linked case sheet for the medical examiner. |
 | **Person decides** | The treating physician confirms the request. The medical examiner assesses the benefit. Authorised insurer staff decide on coverage. The AI never assesses benefit, recommends approval or rejection, or sets a price. |
-| **What we build** | A demo with four synthetic request cases (complete, incomplete, conflicting, nothing found), with documents in German and French, that shows a hospital checklist with source-linked findings the physician accepts, corrects, or dismisses, and an insurer case sheet with source links and open points, in German, French, Italian, or English. |
+| **What we build** | Run four synthetic cases live (complete, incomplete, conflicting, nothing found) or explore the completed French-letter case step by step. The physician reviews the hospital checklist. The insurer sees a case sheet with sources and open points. The views support German, French, Italian and English. |
 
 ### Auf einen Blick (Deutsch)
 
@@ -28,7 +28,7 @@ In der Schweiz vergütet die obligatorische Krankenpflegeversicherung (OKP) nur 
 | **KI-Schritt** | Liest Formular und Beilagen, extrahiert Fakten mit Quellseite, gleicht sie mit einer Demo-Checkliste ab und markiert fehlende oder widersprüchliche Angaben. |
 | **Ergebnis** | Spital: eine Checkliste mit Hinweisen, die die behandelnde Ärztin oder der behandelnde Arzt prüft. Versicherer: eine quellenverknüpfte Fallübersicht für die Vertrauensärztin oder den Vertrauensarzt. |
 | **Entscheidung durch Menschen** | Die behandelnde Ärztin oder der behandelnde Arzt bestätigt das Gesuch. Die Vertrauensärztin oder der Vertrauensarzt beurteilt den Nutzen. Berechtigte Mitarbeitende des Versicherers entscheiden über die Kostengutsprache. Die KI beurteilt nie den Nutzen, empfiehlt weder Zusage noch Ablehnung und legt keinen Preis fest. |
-| **Was wir bauen** | Eine Demo mit vier synthetischen Fällen (vollständig, unvollständig, widersprüchlich, nichts gefunden) mit Unterlagen auf Deutsch und Französisch: im Spital eine Checkliste mit quellenverknüpften Hinweisen, die die Ärztin oder der Arzt annimmt, korrigiert oder verwirft; beim Versicherer eine Fallübersicht mit Quellenlinks und offenen Punkten, in Deutsch, Französisch, Italienisch oder Englisch. |
+| **Was wir bauen** | Vier synthetische Fälle live durchspielen (vollständig, unvollständig, widersprüchlich, nichts gefunden) oder den abgeschlossenen Fall mit dem französischen Arztbrief Schritt für Schritt ansehen. Die Ärztin oder der Arzt prüft die Checkliste im Spital. Der Versicherer sieht eine Fallübersicht mit Quellen und offenen Punkten. Beide Ansichten sind auf Deutsch, Französisch, Italienisch und Englisch verfügbar. |
 
 ## Key terms
 
@@ -38,6 +38,7 @@ This table covers the terms this spec uses. For the broader glossary and the rol
 | --- | --- |
 | Individual-case reimbursement (Vergütung im Einzelfall, Art. 71a–71d KVV) | The exception under which basic insurance can pay for a medicine that normally isn't covered. It is the legal basis of this use case. |
 | Cost approval (Kostengutsprache, Gutsprache) | The insurer's formal commitment to pay for a named treatment. Here, it must be granted before treatment starts. |
+| Completed run | A read-only walkthrough of a previously processed synthetic case. The physician's actions are scripted examples, not a presenter's saved work. |
 | Request (Gesuch, Kostengutsprachegesuch) | The package the physician sends to the insurer: the standard form, or a letter, plus attachments (Beilagen). |
 | Physician letter (Arztbrief; French: lettre médicale) | A free-text letter from the physician. In the demo, Case B is a request written as such a letter instead of the standard form. |
 | Romandie (Westschweiz, Suisse romande) | The French-speaking part of Switzerland. Case B comes from a fictional hospital there. |
@@ -218,6 +219,8 @@ flowchart TB
         I3["10 Medical examiner reads the sheet and the sources - Person"]
         I4["11 Benefit assessment, advice, decision - Person, outside the demo"]
     end
+    Mode["Choose how to present"] -->|"Run live"| H1
+    Mode -->|"Explore a completed run"| Replay["Case B: inspect existing steps and sources in either view"]
     H1 --> H2 --> H3 --> H4 --> H5 --> H6 --> H7 --> I1 --> I2 --> I3 --> I4
     classDef ai fill:#dbeafe,stroke:#1d4ed8,color:#0f172a
     classDef rule fill:#f1f5f9,stroke:#64748b,color:#0f172a
@@ -227,7 +230,7 @@ flowchart TB
     class H1,H2,H6,H7,I3,I4 person
 ```
 
-Blue steps are AI, grey steps are fixed rules, green steps are people.
+Blue steps are AI, grey steps are fixed rules, green steps are people. The two uncoloured controls select the presentation mode or show the existing steps without running them again.
 
 ## Inputs, processing, and outputs
 
@@ -346,13 +349,15 @@ Not assessed by the demo: benefit, benefit category, price, eligibility, decisio
 
 **Case B, incomplete.** The request isn't the SGV form but a free-text letter in French from a physician at a fictional hospital in Romandie, so no tool checked the mandatory information. The letter never says when a first statement on success will be possible, and it cites "Beispiel et al., 2025", but no study is attached. The AI maps the letter to the checklist, and the hospital checklist shows two open items, with findings in the selected language and quotes in French. The staff member adds the missing study, either from the prepared list or by uploading the synthetic study PDF. The physician enters the missing time, and the demo re-runs the check. In the insurer view, if the package were submitted as it was, the case sheet would list both as open points, which shows why the check at the hospital saves a query round.
 
+**Case B in a short meeting.** Select "Explore a completed run". Start at the insurer's draft as received, jump back to the two open items and follow the citation to the French letter. Inspect the text read from the page, the extracted facts and the checklist checks. Compare the original draft with the result after the scripted addition of the study and the physician's timing entry. No live processing or coverage decision takes place.
+
 **Case C, conflict.** The form says ECOG 1 and the course sheet says ECOG 2. The AI doesn't choose. It shows both quotes, and the physician decides which value is right. The choice is recorded with the role and the time in the browser session.
 
 **Case D, the AI finds nothing.** The "course sheet" is a scan of an unrelated page. The AI reports that it found no therapy history and leaves item 5 as missing, with the reason. It does not guess from the rest of the package.
 
 ## Demo scope
 
-- **Scenario:** Use fully fictional requests. Do not model a real medicine, indication, patient, or coverage outcome.
+- **Scenario:** Choose "Explore a completed run" for the short Case B walkthrough above, or "Run live" for the following steps. Use fully fictional requests. Do not model a real medicine, indication, patient, or coverage outcome.
   1. Choose a language and the Hospital perspective. Open Case A and show the checklist, the extracted facts, and the source link behind each one. The physician marks the package ready.
   2. Open Case B, a French letter. Show that the AI maps the letter to the checklist and finds two open items. Add the missing study from the prepared list or by uploading the synthetic study PDF, enter the missing time, and re-run the check.
   3. Open Case C. Show the conflicting ECOG values with both quotes, and let the physician choose.
@@ -371,6 +376,7 @@ Not assessed by the demo: benefit, benefit category, price, eligibility, decisio
   - The physician's choices and uploaded documents stay in the browser session only, and "Reset demo" returns all cases to their initial state. If the live analysis can no longer be verified after a break, the presenter chooses whether to run it again. Changed findings need fresh review before the package can be marked ready again.
   - Every demo screen identifies the active perspective, shows that the data is synthetic, and marks AI-generated content as requiring human review. The demo states that the fictional medical documents were made with AI and not reviewed by a clinician.
   - AI output follows the selected language (German, French, Italian, or English), also for the French documents of Case B. Quotes stay in the language of the document.
+  - With live processing unavailable, the clearly labelled completed Case B still opens in either perspective. Inspect the original letter, extracted text, facts, sources, checklist, scripted changes and both versions of the draft in all four languages. Switching views keeps the step. No new analysis runs, no live review is changed and a failed live attempt never opens the example automatically.
 
 ## Synthetic data to prepare
 
@@ -380,6 +386,7 @@ Fixtures go in `data/synthetic/uc-001/`. All names, numbers, studies, and medici
 | --- | --- | --- |
 | A: complete and consistent | The normal path in both perspectives. | In German: a filled form with all mandatory blocks, a two-page course sheet, an excerpt of a fictional study. |
 | B: incomplete | Missing mandatory information and a cited study that isn't attached, in a request that doesn't come from the SGV tool. | In French: a free-text physician letter from a fictional hospital in Romandie that covers the form's content except the time until a first statement on success, and cites a study that isn't attached. The missing study is a separate PDF, offered in the prepared list and available for the upload. |
+| B: completed run | Inspect the incomplete request and its correction without waiting for processing. | The same letter and separately supplied study, with actual intermediate results and source links, scripted review and before-and-after drafts for both perspectives in all four languages. |
 | C: conflict | A conflicting value between the form and an attachment. | In German: ECOG 1 in the form, ECOG 2 in the course sheet. |
 | D: nothing found | The AI declines to guess. | In German: the course sheet is a scan of an unrelated page. |
 | Shared | Configuration and tests. | The checklist configuration, the expected findings per case for automated tests, and one scan-like page image. |

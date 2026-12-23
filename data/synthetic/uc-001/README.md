@@ -33,4 +33,4 @@ uv run --locked python -m unittest discover
 
 Keep the original OCR text intact. Layout can reorder headers, change French apostrophes and insert selection marks. Its offsets refer to its own document text, not to `pages.json`. For an exact source link, verify a unique passage on the right original page. Do not silently replace an unsupported quote with a transcript or answer-key value.
 
-At [U7](../../../docs/implementation/uc-001-cost-approval.md#u7), package only the manifest, page index, checklist and manifest-listed PDFs outside the web root. Exclude the generation tools, PNG, test variants, answers and any captured responses. Never send expected findings to a model or expose them through the API.
+At [U7](../../../docs/implementation/uc-001-cost-approval.md#u7), package only the manifest, page index, checklist, manifest-listed PDFs and the [reviewed Case B projection](../../../docs/implementation/uc-001-cost-approval.md#u6a) (`completed/B.json`) outside the web root. Exclude generation tools, PNG, test samples, variants, answers and raw responses. Never send expected findings to a model or expose them through the API.

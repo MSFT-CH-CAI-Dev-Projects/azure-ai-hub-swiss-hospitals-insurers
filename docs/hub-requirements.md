@@ -33,6 +33,7 @@ The spec of the hub itself. A [use case spec](../use-cases/README.md) says what 
 | [HUB-017](#hub-017-no-usage-tracking) | No usage tracking | Data and privacy | Implemented |
 | [HUB-018](#hub-018-disclosed-ai-made-content) | Disclosed AI-made content | Data and privacy | Agreed |
 | [HUB-019](#hub-019-container-builds-without-docker-desktop) | Container builds without Docker Desktop | Azure and operations | Implemented |
+| [HUB-020](#hub-020-live-and-completed-runs) | Live and completed runs | User experience | Agreed |
 
 ## Data and privacy
 
@@ -147,6 +148,15 @@ The spec of the hub itself. A [use case spec](../use-cases/README.md) says what 
 - **How we check:** Screenshots of each new screen at 1920 × 1080 and at 1366 × 768.
 - **Status:** Implemented ([foundation evidence][foundation])
 - **Enforced in:** `.github/instructions/frontend.instructions.md`
+
+### HUB-020: Live and completed runs
+
+- **Requirement:** Every demo offers **Run live** and **Explore a completed run**. The first processes the selected synthetic case now. The second opens at least one reviewed, read-only example from an actual completed run without new processing. The presenter can jump to the result, inspect the original inputs and each processing step, and trace findings back to their sources. Show where AI, rules and a person's review contributed. Label the example "Completed run · not live" throughout, including when changing language or perspective. A live failure shows an error in live mode. Only the presenter can choose to switch modes.
+- **Why:** A presenter with only a few minutes can show the outcome and explain how it was reached without waiting for processing.
+- **How we check:** Check the example's provenance and review record. Run a synthetic case live. Then block processing calls, verify a live failure stays live and explicitly open the completed example. Inspect its steps in either order and follow source links. Switch among all four languages and every supported perspective without losing the example or step. Check that the example cannot change live work and that reset or sign-out clears session state.
+- **Status:** Agreed ([implementation work](https://github.com/MSFT-CH-CAI-Dev-Projects/azure-ai-hub-swiss-hospitals-insurers/issues/40))
+- **Notes:** The examples are supplied demo material, not saved presenter sessions. No presenter identity, activity history, notes or user uploads are recorded (HUB-017). Presenter access, synthetic-data notices, sources and qualified review still apply. Distinguish scripted review actions from AI output and make live review available separately. See [decision 0011](decisions/0011-completed-runs.md).
+- **Enforced in:** `.github/copilot-instructions.md`, `.github/instructions/frontend.instructions.md`, `.github/instructions/implementation.instructions.md`, `.github/instructions/synthetic-data.instructions.md`, `.github/instructions/use-cases.instructions.md`, `.github/skills/implement-use-case/SKILL.md`, `use-cases/_template.md`, `docs/implementation/_template.md`
 
 ## Access and security
 
