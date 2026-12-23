@@ -10,6 +10,7 @@ from pydantic import ValidationError
 from starlette.concurrency import run_in_threadpool
 
 from .checklist import Package
+from .completed import load_example
 from .extraction import Contract, ExtractionError, extract, model_client
 from .layout import LayoutError, layout_client, read_layout
 from .presentation import (
@@ -91,6 +92,15 @@ def router(root: Path) -> APIRouter:
     @api.get("/cases")
     async def list_cases():
         return {"cases": cases}
+
+    @api.get("/completed/B")
+    def completed():
+        try:
+            return load_example(root, packages["B"])
+        except FileNotFoundError:
+            raise HTTPException(404, "EXAMPLE_UNAVAILABLE") from None
+        except (OSError, ValueError):
+            raise HTTPException(409, "INCOMPATIBLE_EXAMPLE") from None
 
     @api.get("/cases/{case_id}/documents/{key}")
     async def document(case_id: str, key: str):

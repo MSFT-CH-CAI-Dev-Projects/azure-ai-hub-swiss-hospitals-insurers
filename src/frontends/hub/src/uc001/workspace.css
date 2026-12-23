@@ -122,6 +122,17 @@
 }
 .sheet-rows .finding-values span { display: inline; margin-right: var(--space-2); }
 .sheet-rows .evidence { margin-top: var(--space-3); }
+.ocr-text { margin-top: var(--space-4); white-space: pre-wrap; }
+.completed-case { margin-top: var(--space-5); }
+.completed-case > p { margin-bottom: var(--space-3); color: var(--ink-secondary); }
+.completed-case details { border-top: 1px solid var(--line); }
+.completed-case summary {
+  padding-block: var(--space-3);
+  cursor: pointer;
+  color: var(--azure-text);
+  font-weight: var(--weight-semibold);
+}
+.completed-case details:last-of-type { margin-bottom: var(--space-4); }
 @media (max-width: 52rem) {
   .case-rail { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .case-columns { grid-template-columns: minmax(0, 1fr); }

@@ -1,0 +1,2247 @@
+{
+  "schemaVersion": 1,
+  "pipelineVersion": 1,
+  "generatedOn": "2026-12-23",
+  "layoutVersion": "2024-11-30",
+  "modelVersion": "gpt-5.1 2025-11-13",
+  "snapshot": {
+    "caseId": "B",
+    "fixtureVersion": 1,
+    "checklistVersion": 1,
+    "documents": [
+      "physician_letter.pdf"
+    ],
+    "findings": [
+      {
+        "findingId": "B:drug_and_dose",
+        "status": "present",
+        "reasonCode": "verified",
+        "evidence": [
+          {
+            "document": "physician_letter.pdf",
+            "page": 1,
+            "field": "drug",
+            "value": "Exempline B",
+            "offset": 389,
+            "quote": "Exempline B, 120 mg toutes les 3\nsemaines."
+          },
+          {
+            "document": "physician_letter.pdf",
+            "page": 1,
+            "field": "dose",
+            "value": "120 mg toutes les 3 semaines",
+            "offset": 389,
+            "quote": "Exempline B, 120 mg toutes les 3\nsemaines."
+          }
+        ],
+        "checkedPages": [
+          {
+            "document": "physician_letter.pdf",
+            "page": 1
+          }
+        ]
+      },
+      {
+        "findingId": "B:legal_basis",
+        "status": "present",
+        "reasonCode": "verified",
+        "evidence": [
+          {
+            "document": "physician_letter.pdf",
+            "page": 1,
+            "field": "claimedBasis",
+            "value": "71a",
+            "offset": 444,
+            "quote": "art. 71a OAMal : le médicament figure sur la liste des spécialités, mais l"
+          }
+        ],
+        "checkedPages": [
+          {
+            "document": "physician_letter.pdf",
+            "page": 1
+          }
+        ]
+      },
+      {
+        "findingId": "B:drug_rationale",
+        "status": "present",
+        "reasonCode": "verified",
+        "evidence": [
+          {
+            "document": "physician_letter.pdf",
+            "page": 1,
+            "field": "reason",
+            "value": "no_suitable_listed_drug",
+            "offset": 611,
+            "quote": "Aucun autre médicament de la liste ne convient à\nce sous-type."
+          }
+        ],
+        "checkedPages": [
+          {
+            "document": "physician_letter.pdf",
+            "page": 1
+          }
+        ]
+      },
+      {
+        "findingId": "B:diagnosis",
+        "status": "present",
+        "reasonCode": "verified",
+        "evidence": [
+          {
+            "document": "physician_letter.pdf",
+            "page": 1,
+            "field": "diagnosis",
+            "value": "un carcinome fictif de sous-type Démo-B",
+            "offset": 570,
+            "quote": "un carcinome fictif de sous-type Démo-B."
+          }
+        ],
+        "checkedPages": [
+          {
+            "document": "physician_letter.pdf",
+            "page": 1
+          }
+        ]
+      },
+      {
+        "findingId": "B:therapy_history",
+        "status": "present",
+        "reasonCode": "verified",
+        "evidence": [
+          {
+            "document": "physician_letter.pdf",
+            "page": 1,
+            "field": "inlineHistory",
+            "value": "Modèle B1",
+            "offset": 674,
+            "quote": "Du 02.03.2026 au 15.09.2026, la patiente a reçu le traitement fictif Modèle B1."
+          }
+        ],
+        "checkedPages": [
+          {
+            "document": "physician_letter.pdf",
+            "page": 1
+          }
+        ]
+      },
+      {
+        "findingId": "B:clinical_condition",
+        "status": "present",
+        "reasonCode": "verified",
+        "evidence": [
+          {
+            "document": "physician_letter.pdf",
+            "page": 1,
+            "field": "ecog",
+            "value": 1,
+            "offset": 801,
+            "quote": "Le 30.11.2026, son état général correspondait à un indice ECOG 1."
+          }
+        ],
+        "checkedPages": [
+          {
+            "document": "physician_letter.pdf",
+            "page": 1
+          }
+        ]
+      },
+      {
+        "findingId": "B:prognosis",
+        "status": "present",
+        "reasonCode": "verified",
+        "evidence": [
+          {
+            "document": "physician_letter.pdf",
+            "page": 1,
+            "field": "withoutDrug",
+            "value": "attends à une progression",
+            "offset": 892,
+            "quote": "attends à une progression."
+          },
+          {
+            "document": "physician_letter.pdf",
+            "page": 1,
+            "field": "withDrug",
+            "value": "objectif est une stabilisation, sans garantie de résultat",
+            "offset": 936,
+            "quote": "objectif est une stabilisation, sans\ngarantie de résultat."
+          }
+        ],
+        "checkedPages": [
+          {
+            "document": "physician_letter.pdf",
+            "page": 1
+          }
+        ]
+      },
+      {
+        "findingId": "B:first_assessment",
+        "status": "missing",
+        "reasonCode": "no_supported_value",
+        "evidence": [],
+        "checkedPages": [
+          {
+            "document": "physician_letter.pdf",
+            "page": 1
+          }
+        ]
+      },
+      {
+        "findingId": "B:publication",
+        "status": "missing",
+        "reasonCode": "referenced_evidence_absent",
+        "evidence": [
+          {
+            "document": "physician_letter.pdf",
+            "page": 1,
+            "field": "studyCited",
+            "value": true,
+            "offset": 995,
+            "quote": "Je me réfère à la publication de Beispiel et al., 2025 : «Exempline B et le sous-type Démo-B»."
+          },
+          {
+            "document": "physician_letter.pdf",
+            "page": 1,
+            "field": "title",
+            "value": "Exempline B et le sous-type Démo-B",
+            "offset": 995,
+            "quote": "Je me réfère à la publication de Beispiel et al., 2025 : «Exempline B et le sous-type Démo-B»."
+          },
+          {
+            "document": "physician_letter.pdf",
+            "page": 1,
+            "field": "year",
+            "value": 2025,
+            "offset": 995,
+            "quote": "Je me réfère à la publication de Beispiel et al., 2025 : «Exempline B et le sous-type Démo-B»."
+          }
+        ],
+        "checkedPages": [
+          {
+            "document": "physician_letter.pdf",
+            "page": 1
+          }
+        ]
+      },
+      {
+        "findingId": "B:patient_insurance",
+        "status": "present",
+        "reasonCode": "verified",
+        "evidence": [
+          {
+            "document": "physician_letter.pdf",
+            "page": 1,
+            "field": "name",
+            "value": "Béatrice Exemple",
+            "offset": 202,
+            "quote": "Je vous écris au sujet de Béatrice Exemple, née le 14.05.1970, assurée auprès de la Caisse Démo\nsous le numéro DEMO-0002."
+          },
+          {
+            "document": "physician_letter.pdf",
+            "page": 1,
+            "field": "birthDate",
+            "value": "14.05.1970",
+            "offset": 202,
+            "quote": "Je vous écris au sujet de Béatrice Exemple, née le 14.05.1970, assurée auprès de la Caisse Démo\nsous le numéro DEMO-0002."
+          },
+          {
+            "document": "physician_letter.pdf",
+            "page": 1,
+            "field": "insuredNumber",
+            "value": "DEMO-0002",
+            "offset": 202,
+            "quote": "Je vous écris au sujet de Béatrice Exemple, née le 14.05.1970, assurée auprès de la Caisse Démo\nsous le numéro DEMO-0002."
+          }
+        ],
+        "checkedPages": [
+          {
+            "document": "physician_letter.pdf",
+            "page": 1
+          }
+        ]
+      },
+      {
+        "findingId": "B:requester",
+        "status": "present",
+        "reasonCode": "verified",
+        "evidence": [
+          {
+            "document": "physician_letter.pdf",
+            "page": 1,
+            "field": "physician",
+            "value": "Dre Béatrice Démo",
+            "offset": 1124,
+            "quote": "Dre Béatrice Démo, service d"
+          },
+          {
+            "document": "physician_letter.pdf",
+            "page": 1,
+            "field": "hospital",
+            "value": "Hôpital fictif des Rives-Démo",
+            "offset": 80,
+            "quote": "Hôpital fictif des Rives-Démo, service d"
+          },
+          {
+            "document": "physician_letter.pdf",
+            "page": 1,
+            "field": "requestDate",
+            "value": "01.12.2026",
+            "offset": 121,
+            "quote": "oncologie, le 01.12.2026"
+          }
+        ],
+        "checkedPages": [
+          {
+            "document": "physician_letter.pdf",
+            "page": 1
+          }
+        ]
+      }
+    ],
+    "deletionWarning": false
+  },
+  "layout": {
+    "content": "DEMO / DOSSIER FICTIF B\nPage 1 / 1\nDemande de garantie de prise en charge\nHôpital fictif des Rives-Démo, service d'oncologie, le 01.12.2026\nMadame la Médecin-conseil, Monsieur le Médecin-conseil,\nJe vous écris au sujet de Béatrice Exemple, née le 14.05.1970, assurée auprès de la Caisse Démo sous le numéro DEMO-0002.\nJe sollicite, avant le début du traitement, la prise en charge d'Exempline B, 120 mg toutes les 3 semaines. J'invoque l'art. 71a OAMal : le médicament figure sur la liste des spécialités, mais l'emploi envisagé sort de la limitation.\nIl s'agit d'un carcinome fictif de sous-type Démo-B. Aucun autre médicament de la liste ne convient à ce sous-type.\nDu 02.03.2026 au 15.09.2026, la patiente a reçu le traitement fictif Modèle B1. Une progression a été constatée le 20.09.2026. Le 30.11.2026, son état général correspondait à un indice ECOG 1.\nSans ce traitement, je m'attends à une progression. Avec celui-ci, l'objectif est une stabilisation, sans garantie de résultat.\nJe me réfère à la publication de Beispiel et al., 2025 : «Exempline B et le sous-type Démo-B».\nAvec mes salutations distinguées,\nDre Béatrice Démo, service d'oncologie\nDonnées synthétiques. Document généré par IA, sans validation clinique.\nPersonnes, institutions, médicaments et études fictifs. Aucun usage clinique.",
+    "spans": [
+      {
+        "offset": 0,
+        "length": 1306
+      }
+    ]
+  },
+  "study": {
+    "title": "Exempline B et le sous-type Démo-B",
+    "year": 2025,
+    "authors": [
+      "Beat Beispiel",
+      "Lise Exemple",
+      "Paul Démo"
+    ],
+    "page": 1,
+    "quote": "Exempline B et le sous-type Démo-B Auteurs Beat Beispiel, Lise Exemple et Paul Démo Publication Revue fictive des Rives-Démo, 2025"
+  },
+  "variants": {
+    "de": {
+      "hospital": {
+        "before": {
+          "rows": [
+            {
+              "findingId": "B:drug_and_dose",
+              "status": "present",
+              "reviewState": "open",
+              "humanValue": null,
+              "formValue": "Exempline B · 120 mg alle 3 Wochen",
+              "otherValue": null
+            },
+            {
+              "findingId": "B:legal_basis",
+              "status": "present",
+              "reviewState": "open",
+              "humanValue": null,
+              "formValue": "71a",
+              "otherValue": null
+            },
+            {
+              "findingId": "B:drug_rationale",
+              "status": "present",
+              "reviewState": "open",
+              "humanValue": null,
+              "formValue": "Kein geeignetes Listenpräparat",
+              "otherValue": null
+            },
+            {
+              "findingId": "B:diagnosis",
+              "status": "present",
+              "reviewState": "open",
+              "humanValue": null,
+              "formValue": "Fiktives Karzinom, Subtyp Démo-B",
+              "otherValue": null
+            },
+            {
+              "findingId": "B:therapy_history",
+              "status": "present",
+              "reviewState": "open",
+              "humanValue": null,
+              "formValue": "Modèle B1",
+              "otherValue": null
+            },
+            {
+              "findingId": "B:clinical_condition",
+              "status": "present",
+              "reviewState": "open",
+              "humanValue": null,
+              "formValue": "ECOG 1",
+              "otherValue": null
+            },
+            {
+              "findingId": "B:prognosis",
+              "status": "present",
+              "reviewState": "open",
+              "humanValue": null,
+              "formValue": "Fortschreiten der Erkrankung erwartet · Stabilisierung angestrebt, Verlauf offen",
+              "otherValue": null
+            },
+            {
+              "findingId": "B:first_assessment",
+              "status": "missing",
+              "reviewState": "open",
+              "humanValue": null,
+              "formValue": null,
+              "otherValue": null
+            },
+            {
+              "findingId": "B:publication",
+              "status": "missing",
+              "reviewState": "open",
+              "humanValue": null,
+              "formValue": "Exempline B et le sous-type Démo-B · 2025",
+              "otherValue": null
+            },
+            {
+              "findingId": "B:patient_insurance",
+              "status": "present",
+              "reviewState": "open",
+              "humanValue": null,
+              "formValue": "Béatrice Exemple · 14.05.1970 · DEMO-0002",
+              "otherValue": null
+            },
+            {
+              "findingId": "B:requester",
+              "status": "present",
+              "reviewState": "open",
+              "humanValue": null,
+              "formValue": "Dre Béatrice Démo · Hôpital fictif des Rives-Démo · 01.12.2026",
+              "otherValue": null
+            }
+          ],
+          "sheet": null
+        },
+        "after": {
+          "rows": [
+            {
+              "findingId": "B:drug_and_dose",
+              "status": "present",
+              "reviewState": "accepted",
+              "humanValue": null,
+              "formValue": "Exempline B · 120 mg alle 3 Wochen",
+              "otherValue": null
+            },
+            {
+              "findingId": "B:legal_basis",
+              "status": "present",
+              "reviewState": "accepted",
+              "humanValue": null,
+              "formValue": "71a",
+              "otherValue": null
+            },
+            {
+              "findingId": "B:drug_rationale",
+              "status": "present",
+              "reviewState": "accepted",
+              "humanValue": null,
+              "formValue": "Kein geeignetes Listenpräparat",
+              "otherValue": null
+            },
+            {
+              "findingId": "B:diagnosis",
+              "status": "present",
+              "reviewState": "accepted",
+              "humanValue": null,
+              "formValue": "Fiktives Karzinom, Subtyp Démo-B",
+              "otherValue": null
+            },
+            {
+              "findingId": "B:therapy_history",
+              "status": "present",
+              "reviewState": "accepted",
+              "humanValue": null,
+              "formValue": "Modèle B1",
+              "otherValue": null
+            },
+            {
+              "findingId": "B:clinical_condition",
+              "status": "present",
+              "reviewState": "accepted",
+              "humanValue": null,
+              "formValue": "ECOG 1",
+              "otherValue": null
+            },
+            {
+              "findingId": "B:prognosis",
+              "status": "present",
+              "reviewState": "accepted",
+              "humanValue": null,
+              "formValue": "Fortschreiten der Erkrankung erwartet · Stabilisierung angestrebt",
+              "otherValue": null
+            },
+            {
+              "findingId": "B:first_assessment",
+              "status": "present",
+              "reviewState": "corrected",
+              "humanValue": 9,
+              "formValue": null,
+              "otherValue": null
+            },
+            {
+              "findingId": "B:publication",
+              "status": "present",
+              "reviewState": "accepted",
+              "humanValue": null,
+              "formValue": "Exempline B et le sous-type Démo-B · 2025",
+              "otherValue": null
+            },
+            {
+              "findingId": "B:patient_insurance",
+              "status": "present",
+              "reviewState": "accepted",
+              "humanValue": null,
+              "formValue": "Béatrice Exemple · 14.05.1970 · DEMO-0002",
+              "otherValue": null
+            },
+            {
+              "findingId": "B:requester",
+              "status": "present",
+              "reviewState": "accepted",
+              "humanValue": null,
+              "formValue": "Dre Béatrice Démo · Hôpital fictif des Rives-Démo · 01.12.2026",
+              "otherValue": null
+            }
+          ],
+          "sheet": null
+        }
+      },
+      "insurer": {
+        "before": {
+          "rows": [
+            {
+              "findingId": "B:drug_and_dose",
+              "status": "present",
+              "reviewState": "open",
+              "humanValue": null,
+              "formValue": "Exempline B · 120 mg alle 3 Wochen",
+              "otherValue": null
+            },
+            {
+              "findingId": "B:legal_basis",
+              "status": "present",
+              "reviewState": "open",
+              "humanValue": null,
+              "formValue": "71a",
+              "otherValue": null
+            },
+            {
+              "findingId": "B:drug_rationale",
+              "status": "present",
+              "reviewState": "open",
+              "humanValue": null,
+              "formValue": "Kein geeignetes Listenpräparat",
+              "otherValue": null
+            },
+            {
+              "findingId": "B:diagnosis",
+              "status": "present",
+              "reviewState": "open",
+              "humanValue": null,
+              "formValue": "Fiktives Karzinom, Subtyp Démo-B",
+              "otherValue": null
+            },
+            {
+              "findingId": "B:therapy_history",
+              "status": "present",
+              "reviewState": "open",
+              "humanValue": null,
+              "formValue": "Modèle B1",
+              "otherValue": null
+            },
+            {
+              "findingId": "B:clinical_condition",
+              "status": "present",
+              "reviewState": "open",
+              "humanValue": null,
+              "formValue": "ECOG 1",
+              "otherValue": null
+            },
+            {
+              "findingId": "B:prognosis",
+              "status": "present",
+              "reviewState": "open",
+              "humanValue": null,
+              "formValue": "Fortschreiten der Erkrankung erwartet · Stabilisierung angestrebt, Verlauf offen",
+              "otherValue": null
+            },
+            {
+              "findingId": "B:first_assessment",
+              "status": "missing",
+              "reviewState": "open",
+              "humanValue": null,
+              "formValue": null,
+              "otherValue": null
+            },
+            {
+              "findingId": "B:publication",
+              "status": "missing",
+              "reviewState": "open",
+              "humanValue": null,
+              "formValue": "Exempline B et le sous-type Démo-B · 2025",
+              "otherValue": null
+            },
+            {
+              "findingId": "B:patient_insurance",
+              "status": "present",
+              "reviewState": "open",
+              "humanValue": null,
+              "formValue": "Béatrice Exemple · 14.05.1970 · DEMO-0002",
+              "otherValue": null
+            },
+            {
+              "findingId": "B:requester",
+              "status": "present",
+              "reviewState": "open",
+              "humanValue": null,
+              "formValue": "Dre Béatrice Démo · Hôpital fictif des Rives-Démo · 01.12.2026",
+              "otherValue": null
+            }
+          ],
+          "sheet": {
+            "preview": true,
+            "sections": [
+              {
+                "findingId": "B:drug_and_dose",
+                "item": "drug_and_dose"
+              },
+              {
+                "findingId": "B:legal_basis",
+                "item": "legal_basis"
+              },
+              {
+                "findingId": "B:drug_rationale",
+                "item": "drug_rationale"
+              },
+              {
+                "findingId": "B:diagnosis",
+                "item": "diagnosis"
+              },
+              {
+                "findingId": "B:therapy_history",
+                "item": "therapy_history"
+              },
+              {
+                "findingId": "B:clinical_condition",
+                "item": "clinical_condition"
+              },
+              {
+                "findingId": "B:prognosis",
+                "item": "prognosis"
+              },
+              {
+                "findingId": "B:first_assessment",
+                "item": "first_assessment"
+              },
+              {
+                "findingId": "B:publication",
+                "item": "publication"
+              },
+              {
+                "findingId": "B:patient_insurance",
+                "item": "patient_insurance"
+              },
+              {
+                "findingId": "B:requester",
+                "item": "requester"
+              }
+            ],
+            "openPoints": [
+              "B:first_assessment",
+              "B:publication"
+            ]
+          }
+        },
+        "after": {
+          "rows": [
+            {
+              "findingId": "B:drug_and_dose",
+              "status": "present",
+              "reviewState": "accepted",
+              "humanValue": null,
+              "formValue": "Exempline B · 120 mg alle 3 Wochen",
+              "otherValue": null
+            },
+            {
+              "findingId": "B:legal_basis",
+              "status": "present",
+              "reviewState": "accepted",
+              "humanValue": null,
+              "formValue": "71a",
+              "otherValue": null
+            },
+            {
+              "findingId": "B:drug_rationale",
+              "status": "present",
+              "reviewState": "accepted",
+              "humanValue": null,
+              "formValue": "Kein geeignetes Listenpräparat",
+              "otherValue": null
+            },
+            {
+              "findingId": "B:diagnosis",
+              "status": "present",
+              "reviewState": "accepted",
+              "humanValue": null,
+              "formValue": "Fiktives Karzinom, Subtyp Démo-B",
+              "otherValue": null
+            },
+            {
+              "findingId": "B:therapy_history",
+              "status": "present",
+              "reviewState": "accepted",
+              "humanValue": null,
+              "formValue": "Modèle B1",
+              "otherValue": null
+            },
+            {
+              "findingId": "B:clinical_condition",
+              "status": "present",
+              "reviewState": "accepted",
+              "humanValue": null,
+              "formValue": "ECOG 1",
+              "otherValue": null
+            },
+            {
+              "findingId": "B:prognosis",
+              "status": "present",
+              "reviewState": "accepted",
+              "humanValue": null,
+              "formValue": "Fortschreiten der Erkrankung erwartet · Stabilisierung angestrebt, Verlauf offen",
+              "otherValue": null
+            },
+            {
+              "findingId": "B:first_assessment",
+              "status": "present",
+              "reviewState": "corrected",
+              "humanValue": 9,
+              "formValue": null,
+              "otherValue": null
+            },
+            {
+              "findingId": "B:publication",
+              "status": "present",
+              "reviewState": "accepted",
+              "humanValue": null,
+              "formValue": "Exempline B et le sous-type Démo-B · 2025",
+              "otherValue": null
+            },
+            {
+              "findingId": "B:patient_insurance",
+              "status": "present",
+              "reviewState": "accepted",
+              "humanValue": null,
+              "formValue": "Béatrice Exemple · 14.05.1970 · DEMO-0002",
+              "otherValue": null
+            },
+            {
+              "findingId": "B:requester",
+              "status": "present",
+              "reviewState": "accepted",
+              "humanValue": null,
+              "formValue": "Dre Béatrice Démo · Hôpital fictif des Rives-Démo · 01.12.2026",
+              "otherValue": null
+            }
+          ],
+          "sheet": {
+            "preview": false,
+            "sections": [
+              {
+                "findingId": "B:drug_and_dose",
+                "item": "drug_and_dose"
+              },
+              {
+                "findingId": "B:legal_basis",
+                "item": "legal_basis"
+              },
+              {
+                "findingId": "B:drug_rationale",
+                "item": "drug_rationale"
+              },
+              {
+                "findingId": "B:diagnosis",
+                "item": "diagnosis"
+              },
+              {
+                "findingId": "B:therapy_history",
+                "item": "therapy_history"
+              },
+              {
+                "findingId": "B:clinical_condition",
+                "item": "clinical_condition"
+              },
+              {
+                "findingId": "B:prognosis",
+                "item": "prognosis"
+              },
+              {
+                "findingId": "B:first_assessment",
+                "item": "first_assessment"
+              },
+              {
+                "findingId": "B:publication",
+                "item": "publication"
+              },
+              {
+                "findingId": "B:patient_insurance",
+                "item": "patient_insurance"
+              },
+              {
+                "findingId": "B:requester",
+                "item": "requester"
+              }
+            ],
+            "openPoints": []
+          }
+        }
+      }
+    },
+    "fr": {
+      "hospital": {
+        "before": {
+          "rows": [
+            {
+              "findingId": "B:drug_and_dose",
+              "status": "present",
+              "reviewState": "open",
+              "humanValue": null,
+              "formValue": "Exempline B · 120 mg toutes les 3 semaines",
+              "otherValue": null
+            },
+            {
+              "findingId": "B:legal_basis",
+              "status": "present",
+              "reviewState": "open",
+              "humanValue": null,
+              "formValue": "71a",
+              "otherValue": null
+            },
+            {
+              "findingId": "B:drug_rationale",
+              "status": "present",
+              "reviewState": "open",
+              "humanValue": null,
+              "formValue": "Aucun médicament adapté sur la liste",
+              "otherValue": null
+            },
+            {
+              "findingId": "B:diagnosis",
+              "status": "present",
+              "reviewState": "open",
+              "humanValue": null,
+              "formValue": "Carcinome fictif de sous-type Démo-B",
+              "otherValue": null
+            },
+            {
+              "findingId": "B:therapy_history",
+              "status": "present",
+              "reviewState": "open",
+              "humanValue": null,
+              "formValue": "Modèle B1",
+              "otherValue": null
+            },
+            {
+              "findingId": "B:clinical_condition",
+              "status": "present",
+              "reviewState": "open",
+              "humanValue": null,
+              "formValue": "ECOG 1",
+              "otherValue": null
+            },
+            {
+              "findingId": "B:prognosis",
+              "status": "present",
+              "reviewState": "open",
+              "humanValue": null,
+              "formValue": "Progression attendue · Stabilisation visée, résultat incertain",
+              "otherValue": null
+            },
+            {
+              "findingId": "B:first_assessment",
+              "status": "missing",
+              "reviewState": "open",
+              "humanValue": null,
+              "formValue": null,
+              "otherValue": null
+            },
+            {
+              "findingId": "B:publication",
+              "status": "missing",
+              "reviewState": "open",
+              "humanValue": null,
+              "formValue": "Exempline B et le sous-type Démo-B · 2025",
+              "otherValue": null
+            },
+            {
+              "findingId": "B:patient_insurance",
+              "status": "present",
+              "reviewState": "open",
+              "humanValue": null,
+              "formValue": "Béatrice Exemple · 14.05.1970 · DEMO-0002",
+              "otherValue": null
+            },
+            {
+              "findingId": "B:requester",
+              "status": "present",
+              "reviewState": "open",
+              "humanValue": null,
+              "formValue": "Dre Béatrice Démo · Hôpital fictif des Rives-Démo · 01.12.2026",
+              "otherValue": null
+            }
+          ],
+          "sheet": null
+        },
+        "after": {
+          "rows": [
+            {
+              "findingId": "B:drug_and_dose",
+              "status": "present",
+              "reviewState": "accepted",
+              "humanValue": null,
+              "formValue": "Exempline B · 120 mg toutes les 3 semaines",
+              "otherValue": null
+            },
+            {
+              "findingId": "B:legal_basis",
+              "status": "present",
+              "reviewState": "accepted",
+              "humanValue": null,
+              "formValue": "71a",
+              "otherValue": null
+            },
+            {
+              "findingId": "B:drug_rationale",
+              "status": "present",
+              "reviewState": "accepted",
+              "humanValue": null,
+              "formValue": "Aucun médicament adapté sur la liste",
+              "otherValue": null
+            },
+            {
+              "findingId": "B:diagnosis",
+              "status": "present",
+              "reviewState": "accepted",
+              "humanValue": null,
+              "formValue": "Carcinome fictif de sous-type Démo-B",
+              "otherValue": null
+            },
+            {
+              "findingId": "B:therapy_history",
+              "status": "present",
+              "reviewState": "accepted",
+              "humanValue": null,
+              "formValue": "Modèle B1",
+              "otherValue": null
+            },
+            {
+              "findingId": "B:clinical_condition",
+              "status": "present",
+              "reviewState": "accepted",
+              "humanValue": null,
+              "formValue": "ECOG 1",
+              "otherValue": null
+            },
+            {
+              "findingId": "B:prognosis",
+              "status": "present",
+              "reviewState": "accepted",
+              "humanValue": null,
+              "formValue": "Progression attendue · Stabilisation visée, résultat incertain",
+              "otherValue": null
+            },
+            {
+              "findingId": "B:first_assessment",
+              "status": "present",
+              "reviewState": "corrected",
+              "humanValue": 9,
+              "formValue": null,
+              "otherValue": null
+            },
+            {
+              "findingId": "B:publication",
+              "status": "present",
+              "reviewState": "accepted",
+              "humanValue": null,
+              "formValue": "Exempline B et le sous-type Démo-B · 2025",
+              "otherValue": null
+            },
+            {
+              "findingId": "B:patient_insurance",
+              "status": "present",
+              "reviewState": "accepted",
+              "humanValue": null,
+              "formValue": "Béatrice Exemple · 14.05.1970 · DEMO-0002",
+              "otherValue": null
+            },
+            {
+              "findingId": "B:requester",
+              "status": "present",
+              "reviewState": "accepted",
+              "humanValue": null,
+              "formValue": "Dre Béatrice Démo · Hôpital fictif des Rives-Démo · 01.12.2026",
+              "otherValue": null
+            }
+          ],
+          "sheet": null
+        }
+      },
+      "insurer": {
+        "before": {
+          "rows": [
+            {
+              "findingId": "B:drug_and_dose",
+              "status": "present",
+              "reviewState": "open",
+              "humanValue": null,
+              "formValue": "Exempline B · 120 mg toutes les 3 semaines",
+              "otherValue": null
+            },
+            {
+              "findingId": "B:legal_basis",
+              "status": "present",
+              "reviewState": "open",
+              "humanValue": null,
+              "formValue": "71a",
+              "otherValue": null
+            },
+            {
+              "findingId": "B:drug_rationale",
+              "status": "present",
+              "reviewState": "open",
+              "humanValue": null,
+              "formValue": "Aucun médicament adapté sur la liste",
+              "otherValue": null
+            },
+            {
+              "findingId": "B:diagnosis",
+              "status": "present",
+              "reviewState": "open",
+              "humanValue": null,
+              "formValue": "Carcinome fictif de sous-type Démo-B",
+              "otherValue": null
+            },
+            {
+              "findingId": "B:therapy_history",
+              "status": "present",
+              "reviewState": "open",
+              "humanValue": null,
+              "formValue": "Modèle B1",
+              "otherValue": null
+            },
+            {
+              "findingId": "B:clinical_condition",
+              "status": "present",
+              "reviewState": "open",
+              "humanValue": null,
+              "formValue": "ECOG 1",
+              "otherValue": null
+            },
+            {
+              "findingId": "B:prognosis",
+              "status": "present",
+              "reviewState": "open",
+              "humanValue": null,
+              "formValue": "Progression attendue · Stabilisation visée, résultat incertain",
+              "otherValue": null
+            },
+            {
+              "findingId": "B:first_assessment",
+              "status": "missing",
+              "reviewState": "open",
+              "humanValue": null,
+              "formValue": null,
+              "otherValue": null
+            },
+            {
+              "findingId": "B:publication",
+              "status": "missing",
+              "reviewState": "open",
+              "humanValue": null,
+              "formValue": "Exempline B et le sous-type Démo-B · 2025",
+              "otherValue": null
+            },
+            {
+              "findingId": "B:patient_insurance",
+              "status": "present",
+              "reviewState": "open",
+              "humanValue": null,
+              "formValue": "Béatrice Exemple · 14.05.1970 · DEMO-0002",
+              "otherValue": null
+            },
+            {
+              "findingId": "B:requester",
+              "status": "present",
+              "reviewState": "open",
+              "humanValue": null,
+              "formValue": "Dre Béatrice Démo · Hôpital fictif des Rives-Démo · 01.12.2026",
+              "otherValue": null
+            }
+          ],
+          "sheet": {
+            "preview": true,
+            "sections": [
+              {
+                "findingId": "B:drug_and_dose",
+                "item": "drug_and_dose"
+              },
+              {
+                "findingId": "B:legal_basis",
+                "item": "legal_basis"
+              },
+              {
+                "findingId": "B:drug_rationale",
+                "item": "drug_rationale"
+              },
+              {
+                "findingId": "B:diagnosis",
+                "item": "diagnosis"
+              },
+              {
+                "findingId": "B:therapy_history",
+                "item": "therapy_history"
+              },
+              {
+                "findingId": "B:clinical_condition",
+                "item": "clinical_condition"
+              },
+              {
+                "findingId": "B:prognosis",
+                "item": "prognosis"
+              },
+              {
+                "findingId": "B:first_assessment",
+                "item": "first_assessment"
+              },
+              {
+                "findingId": "B:publication",
+                "item": "publication"
+              },
+              {
+                "findingId": "B:patient_insurance",
+                "item": "patient_insurance"
+              },
+              {
+                "findingId": "B:requester",
+                "item": "requester"
+              }
+            ],
+            "openPoints": [
+              "B:first_assessment",
+              "B:publication"
+            ]
+          }
+        },
+        "after": {
+          "rows": [
+            {
+              "findingId": "B:drug_and_dose",
+              "status": "present",
+              "reviewState": "accepted",
+              "humanValue": null,
+              "formValue": "Exempline B · 120 mg toutes les 3 semaines",
+              "otherValue": null
+            },
+            {
+              "findingId": "B:legal_basis",
+              "status": "present",
+              "reviewState": "accepted",
+              "humanValue": null,
+              "formValue": "71a",
+              "otherValue": null
+            },
+            {
+              "findingId": "B:drug_rationale",
+              "status": "present",
+              "reviewState": "accepted",
+              "humanValue": null,
+              "formValue": "Aucun médicament adapté sur la liste",
+              "otherValue": null
+            },
+            {
+              "findingId": "B:diagnosis",
+              "status": "present",
+              "reviewState": "accepted",
+              "humanValue": null,
+              "formValue": "Carcinome fictif de sous-type Démo-B",
+              "otherValue": null
+            },
+            {
+              "findingId": "B:therapy_history",
+              "status": "present",
+              "reviewState": "accepted",
+              "humanValue": null,
+              "formValue": "Modèle B1",
+              "otherValue": null
+            },
+            {
+              "findingId": "B:clinical_condition",
+              "status": "present",
+              "reviewState": "accepted",
+              "humanValue": null,
+              "formValue": "ECOG 1",
+              "otherValue": null
+            },
+            {
+              "findingId": "B:prognosis",
+              "status": "present",
+              "reviewState": "accepted",
+              "humanValue": null,
+              "formValue": "Une progression de la maladie est attendue · Stabilisation visée, résultat incertain",
+              "otherValue": null
+            },
+            {
+              "findingId": "B:first_assessment",
+              "status": "present",
+              "reviewState": "corrected",
+              "humanValue": 9,
+              "formValue": null,
+              "otherValue": null
+            },
+            {
+              "findingId": "B:publication",
+              "status": "present",
+              "reviewState": "accepted",
+              "humanValue": null,
+              "formValue": "Exempline B et le sous-type Démo-B · 2025",
+              "otherValue": null
+            },
+            {
+              "findingId": "B:patient_insurance",
+              "status": "present",
+              "reviewState": "accepted",
+              "humanValue": null,
+              "formValue": "Béatrice Exemple · 14.05.1970 · DEMO-0002",
+              "otherValue": null
+            },
+            {
+              "findingId": "B:requester",
+              "status": "present",
+              "reviewState": "accepted",
+              "humanValue": null,
+              "formValue": "Dre Béatrice Démo · Hôpital fictif des Rives-Démo · 01.12.2026",
+              "otherValue": null
+            }
+          ],
+          "sheet": {
+            "preview": false,
+            "sections": [
+              {
+                "findingId": "B:drug_and_dose",
+                "item": "drug_and_dose"
+              },
+              {
+                "findingId": "B:legal_basis",
+                "item": "legal_basis"
+              },
+              {
+                "findingId": "B:drug_rationale",
+                "item": "drug_rationale"
+              },
+              {
+                "findingId": "B:diagnosis",
+                "item": "diagnosis"
+              },
+              {
+                "findingId": "B:therapy_history",
+                "item": "therapy_history"
+              },
+              {
+                "findingId": "B:clinical_condition",
+                "item": "clinical_condition"
+              },
+              {
+                "findingId": "B:prognosis",
+                "item": "prognosis"
+              },
+              {
+                "findingId": "B:first_assessment",
+                "item": "first_assessment"
+              },
+              {
+                "findingId": "B:publication",
+                "item": "publication"
+              },
+              {
+                "findingId": "B:patient_insurance",
+                "item": "patient_insurance"
+              },
+              {
+                "findingId": "B:requester",
+                "item": "requester"
+              }
+            ],
+            "openPoints": []
+          }
+        }
+      }
+    },
+    "it": {
+      "hospital": {
+        "before": {
+          "rows": [
+            {
+              "findingId": "B:drug_and_dose",
+              "status": "present",
+              "reviewState": "open",
+              "humanValue": null,
+              "formValue": "Exempline B · 120 mg ogni 3 settimane",
+              "otherValue": null
+            },
+            {
+              "findingId": "B:legal_basis",
+              "status": "present",
+              "reviewState": "open",
+              "humanValue": null,
+              "formValue": "71a",
+              "otherValue": null
+            },
+            {
+              "findingId": "B:drug_rationale",
+              "status": "present",
+              "reviewState": "open",
+              "humanValue": null,
+              "formValue": "Nessun medicamento adatto nell’elenco",
+              "otherValue": null
+            },
+            {
+              "findingId": "B:diagnosis",
+              "status": "present",
+              "reviewState": "open",
+              "humanValue": null,
+              "formValue": "Carcinoma fittizio, sottotipo Démo-B",
+              "otherValue": null
+            },
+            {
+              "findingId": "B:therapy_history",
+              "status": "present",
+              "reviewState": "open",
+              "humanValue": null,
+              "formValue": "Modèle B1",
+              "otherValue": null
+            },
+            {
+              "findingId": "B:clinical_condition",
+              "status": "present",
+              "reviewState": "open",
+              "humanValue": null,
+              "formValue": "ECOG 1",
+              "otherValue": null
+            },
+            {
+              "findingId": "B:prognosis",
+              "status": "present",
+              "reviewState": "open",
+              "humanValue": null,
+              "formValue": "Progressione prevista · Si mira alla stabilizzazione, esito incerto",
+              "otherValue": null
+            },
+            {
+              "findingId": "B:first_assessment",
+              "status": "missing",
+              "reviewState": "open",
+              "humanValue": null,
+              "formValue": null,
+              "otherValue": null
+            },
+            {
+              "findingId": "B:publication",
+              "status": "missing",
+              "reviewState": "open",
+              "humanValue": null,
+              "formValue": "Exempline B et le sous-type Démo-B · 2025",
+              "otherValue": null
+            },
+            {
+              "findingId": "B:patient_insurance",
+              "status": "present",
+              "reviewState": "open",
+              "humanValue": null,
+              "formValue": "Béatrice Exemple · 14.05.1970 · DEMO-0002",
+              "otherValue": null
+            },
+            {
+              "findingId": "B:requester",
+              "status": "present",
+              "reviewState": "open",
+              "humanValue": null,
+              "formValue": "Dre Béatrice Démo · Hôpital fictif des Rives-Démo · 01.12.2026",
+              "otherValue": null
+            }
+          ],
+          "sheet": null
+        },
+        "after": {
+          "rows": [
+            {
+              "findingId": "B:drug_and_dose",
+              "status": "present",
+              "reviewState": "accepted",
+              "humanValue": null,
+              "formValue": "Exempline B · 120 mg ogni 3 settimane",
+              "otherValue": null
+            },
+            {
+              "findingId": "B:legal_basis",
+              "status": "present",
+              "reviewState": "accepted",
+              "humanValue": null,
+              "formValue": "71a",
+              "otherValue": null
+            },
+            {
+              "findingId": "B:drug_rationale",
+              "status": "present",
+              "reviewState": "accepted",
+              "humanValue": null,
+              "formValue": "Nessun medicamento adatto nell’elenco",
+              "otherValue": null
+            },
+            {
+              "findingId": "B:diagnosis",
+              "status": "present",
+              "reviewState": "accepted",
+              "humanValue": null,
+              "formValue": "Carcinoma fittizio, sottotipo Démo-B",
+              "otherValue": null
+            },
+            {
+              "findingId": "B:therapy_history",
+              "status": "present",
+              "reviewState": "accepted",
+              "humanValue": null,
+              "formValue": "Modèle B1",
+              "otherValue": null
+            },
+            {
+              "findingId": "B:clinical_condition",
+              "status": "present",
+              "reviewState": "accepted",
+              "humanValue": null,
+              "formValue": "ECOG 1",
+              "otherValue": null
+            },
+            {
+              "findingId": "B:prognosis",
+              "status": "present",
+              "reviewState": "accepted",
+              "humanValue": null,
+              "formValue": "Progressione prevista · Si mira alla stabilizzazione, esito incerto",
+              "otherValue": null
+            },
+            {
+              "findingId": "B:first_assessment",
+              "status": "present",
+              "reviewState": "corrected",
+              "humanValue": 9,
+              "formValue": null,
+              "otherValue": null
+            },
+            {
+              "findingId": "B:publication",
+              "status": "present",
+              "reviewState": "accepted",
+              "humanValue": null,
+              "formValue": "Exempline B et le sous-type Démo-B · 2025",
+              "otherValue": null
+            },
+            {
+              "findingId": "B:patient_insurance",
+              "status": "present",
+              "reviewState": "accepted",
+              "humanValue": null,
+              "formValue": "Béatrice Exemple · 14.05.1970 · DEMO-0002",
+              "otherValue": null
+            },
+            {
+              "findingId": "B:requester",
+              "status": "present",
+              "reviewState": "accepted",
+              "humanValue": null,
+              "formValue": "Dre Béatrice Démo · Hôpital fictif des Rives-Démo · 01.12.2026",
+              "otherValue": null
+            }
+          ],
+          "sheet": null
+        }
+      },
+      "insurer": {
+        "before": {
+          "rows": [
+            {
+              "findingId": "B:drug_and_dose",
+              "status": "present",
+              "reviewState": "open",
+              "humanValue": null,
+              "formValue": "Exempline B · 120 mg ogni 3 settimane",
+              "otherValue": null
+            },
+            {
+              "findingId": "B:legal_basis",
+              "status": "present",
+              "reviewState": "open",
+              "humanValue": null,
+              "formValue": "71a",
+              "otherValue": null
+            },
+            {
+              "findingId": "B:drug_rationale",
+              "status": "present",
+              "reviewState": "open",
+              "humanValue": null,
+              "formValue": "Nessun medicamento adatto nell’elenco",
+              "otherValue": null
+            },
+            {
+              "findingId": "B:diagnosis",
+              "status": "present",
+              "reviewState": "open",
+              "humanValue": null,
+              "formValue": "Carcinoma fittizio, sottotipo Démo-B",
+              "otherValue": null
+            },
+            {
+              "findingId": "B:therapy_history",
+              "status": "present",
+              "reviewState": "open",
+              "humanValue": null,
+              "formValue": "Modèle B1",
+              "otherValue": null
+            },
+            {
+              "findingId": "B:clinical_condition",
+              "status": "present",
+              "reviewState": "open",
+              "humanValue": null,
+              "formValue": "ECOG 1",
+              "otherValue": null
+            },
+            {
+              "findingId": "B:prognosis",
+              "status": "present",
+              "reviewState": "open",
+              "humanValue": null,
+              "formValue": "Si prevede una progressione della malattia · Si mira alla stabilizzazione, esito incerto",
+              "otherValue": null
+            },
+            {
+              "findingId": "B:first_assessment",
+              "status": "missing",
+              "reviewState": "open",
+              "humanValue": null,
+              "formValue": null,
+              "otherValue": null
+            },
+            {
+              "findingId": "B:publication",
+              "status": "missing",
+              "reviewState": "open",
+              "humanValue": null,
+              "formValue": "Exempline B et le sous-type Démo-B · 2025",
+              "otherValue": null
+            },
+            {
+              "findingId": "B:patient_insurance",
+              "status": "present",
+              "reviewState": "open",
+              "humanValue": null,
+              "formValue": "Béatrice Exemple · 14.05.1970 · DEMO-0002",
+              "otherValue": null
+            },
+            {
+              "findingId": "B:requester",
+              "status": "present",
+              "reviewState": "open",
+              "humanValue": null,
+              "formValue": "Dre Béatrice Démo · Hôpital fictif des Rives-Démo · 01.12.2026",
+              "otherValue": null
+            }
+          ],
+          "sheet": {
+            "preview": true,
+            "sections": [
+              {
+                "findingId": "B:drug_and_dose",
+                "item": "drug_and_dose"
+              },
+              {
+                "findingId": "B:legal_basis",
+                "item": "legal_basis"
+              },
+              {
+                "findingId": "B:drug_rationale",
+                "item": "drug_rationale"
+              },
+              {
+                "findingId": "B:diagnosis",
+                "item": "diagnosis"
+              },
+              {
+                "findingId": "B:therapy_history",
+                "item": "therapy_history"
+              },
+              {
+                "findingId": "B:clinical_condition",
+                "item": "clinical_condition"
+              },
+              {
+                "findingId": "B:prognosis",
+                "item": "prognosis"
+              },
+              {
+                "findingId": "B:first_assessment",
+                "item": "first_assessment"
+              },
+              {
+                "findingId": "B:publication",
+                "item": "publication"
+              },
+              {
+                "findingId": "B:patient_insurance",
+                "item": "patient_insurance"
+              },
+              {
+                "findingId": "B:requester",
+                "item": "requester"
+              }
+            ],
+            "openPoints": [
+              "B:first_assessment",
+              "B:publication"
+            ]
+          }
+        },
+        "after": {
+          "rows": [
+            {
+              "findingId": "B:drug_and_dose",
+              "status": "present",
+              "reviewState": "accepted",
+              "humanValue": null,
+              "formValue": "Exempline B · 120 mg ogni 3 settimane",
+              "otherValue": null
+            },
+            {
+              "findingId": "B:legal_basis",
+              "status": "present",
+              "reviewState": "accepted",
+              "humanValue": null,
+              "formValue": "71a",
+              "otherValue": null
+            },
+            {
+              "findingId": "B:drug_rationale",
+              "status": "present",
+              "reviewState": "accepted",
+              "humanValue": null,
+              "formValue": "Nessun medicamento adatto nell’elenco",
+              "otherValue": null
+            },
+            {
+              "findingId": "B:diagnosis",
+              "status": "present",
+              "reviewState": "accepted",
+              "humanValue": null,
+              "formValue": "Carcinoma fittizio, sottotipo Démo-B",
+              "otherValue": null
+            },
+            {
+              "findingId": "B:therapy_history",
+              "status": "present",
+              "reviewState": "accepted",
+              "humanValue": null,
+              "formValue": "Modèle B1",
+              "otherValue": null
+            },
+            {
+              "findingId": "B:clinical_condition",
+              "status": "present",
+              "reviewState": "accepted",
+              "humanValue": null,
+              "formValue": "ECOG 1",
+              "otherValue": null
+            },
+            {
+              "findingId": "B:prognosis",
+              "status": "present",
+              "reviewState": "accepted",
+              "humanValue": null,
+              "formValue": "Si prevede una progressione della malattia · Si mira alla stabilizzazione, esito incerto",
+              "otherValue": null
+            },
+            {
+              "findingId": "B:first_assessment",
+              "status": "present",
+              "reviewState": "corrected",
+              "humanValue": 9,
+              "formValue": null,
+              "otherValue": null
+            },
+            {
+              "findingId": "B:publication",
+              "status": "present",
+              "reviewState": "accepted",
+              "humanValue": null,
+              "formValue": "Exempline B et le sous-type Démo-B · 2025",
+              "otherValue": null
+            },
+            {
+              "findingId": "B:patient_insurance",
+              "status": "present",
+              "reviewState": "accepted",
+              "humanValue": null,
+              "formValue": "Béatrice Exemple · 14.05.1970 · DEMO-0002",
+              "otherValue": null
+            },
+            {
+              "findingId": "B:requester",
+              "status": "present",
+              "reviewState": "accepted",
+              "humanValue": null,
+              "formValue": "Dre Béatrice Démo · Hôpital fictif des Rives-Démo · 01.12.2026",
+              "otherValue": null
+            }
+          ],
+          "sheet": {
+            "preview": false,
+            "sections": [
+              {
+                "findingId": "B:drug_and_dose",
+                "item": "drug_and_dose"
+              },
+              {
+                "findingId": "B:legal_basis",
+                "item": "legal_basis"
+              },
+              {
+                "findingId": "B:drug_rationale",
+                "item": "drug_rationale"
+              },
+              {
+                "findingId": "B:diagnosis",
+                "item": "diagnosis"
+              },
+              {
+                "findingId": "B:therapy_history",
+                "item": "therapy_history"
+              },
+              {
+                "findingId": "B:clinical_condition",
+                "item": "clinical_condition"
+              },
+              {
+                "findingId": "B:prognosis",
+                "item": "prognosis"
+              },
+              {
+                "findingId": "B:first_assessment",
+                "item": "first_assessment"
+              },
+              {
+                "findingId": "B:publication",
+                "item": "publication"
+              },
+              {
+                "findingId": "B:patient_insurance",
+                "item": "patient_insurance"
+              },
+              {
+                "findingId": "B:requester",
+                "item": "requester"
+              }
+            ],
+            "openPoints": []
+          }
+        }
+      }
+    },
+    "en": {
+      "hospital": {
+        "before": {
+          "rows": [
+            {
+              "findingId": "B:drug_and_dose",
+              "status": "present",
+              "reviewState": "open",
+              "humanValue": null,
+              "formValue": "Exempline B · 120 mg every 3 weeks",
+              "otherValue": null
+            },
+            {
+              "findingId": "B:legal_basis",
+              "status": "present",
+              "reviewState": "open",
+              "humanValue": null,
+              "formValue": "71a",
+              "otherValue": null
+            },
+            {
+              "findingId": "B:drug_rationale",
+              "status": "present",
+              "reviewState": "open",
+              "humanValue": null,
+              "formValue": "No suitable listed medicine",
+              "otherValue": null
+            },
+            {
+              "findingId": "B:diagnosis",
+              "status": "present",
+              "reviewState": "open",
+              "humanValue": null,
+              "formValue": "Fictional carcinoma, subtype Démo-B",
+              "otherValue": null
+            },
+            {
+              "findingId": "B:therapy_history",
+              "status": "present",
+              "reviewState": "open",
+              "humanValue": null,
+              "formValue": "Modèle B1",
+              "otherValue": null
+            },
+            {
+              "findingId": "B:clinical_condition",
+              "status": "present",
+              "reviewState": "open",
+              "humanValue": null,
+              "formValue": "ECOG 1",
+              "otherValue": null
+            },
+            {
+              "findingId": "B:prognosis",
+              "status": "present",
+              "reviewState": "open",
+              "humanValue": null,
+              "formValue": "Progression expected · Stabilisation sought, outcome uncertain",
+              "otherValue": null
+            },
+            {
+              "findingId": "B:first_assessment",
+              "status": "missing",
+              "reviewState": "open",
+              "humanValue": null,
+              "formValue": null,
+              "otherValue": null
+            },
+            {
+              "findingId": "B:publication",
+              "status": "missing",
+              "reviewState": "open",
+              "humanValue": null,
+              "formValue": "Exempline B et le sous-type Démo-B · 2025",
+              "otherValue": null
+            },
+            {
+              "findingId": "B:patient_insurance",
+              "status": "present",
+              "reviewState": "open",
+              "humanValue": null,
+              "formValue": "Béatrice Exemple · 14.05.1970 · DEMO-0002",
+              "otherValue": null
+            },
+            {
+              "findingId": "B:requester",
+              "status": "present",
+              "reviewState": "open",
+              "humanValue": null,
+              "formValue": "Dre Béatrice Démo · Hôpital fictif des Rives-Démo · 01.12.2026",
+              "otherValue": null
+            }
+          ],
+          "sheet": null
+        },
+        "after": {
+          "rows": [
+            {
+              "findingId": "B:drug_and_dose",
+              "status": "present",
+              "reviewState": "accepted",
+              "humanValue": null,
+              "formValue": "Exempline B · 120 mg every 3 weeks",
+              "otherValue": null
+            },
+            {
+              "findingId": "B:legal_basis",
+              "status": "present",
+              "reviewState": "accepted",
+              "humanValue": null,
+              "formValue": "71a",
+              "otherValue": null
+            },
+            {
+              "findingId": "B:drug_rationale",
+              "status": "present",
+              "reviewState": "accepted",
+              "humanValue": null,
+              "formValue": "No suitable listed medicine",
+              "otherValue": null
+            },
+            {
+              "findingId": "B:diagnosis",
+              "status": "present",
+              "reviewState": "accepted",
+              "humanValue": null,
+              "formValue": "Fictional carcinoma, subtype Démo-B",
+              "otherValue": null
+            },
+            {
+              "findingId": "B:therapy_history",
+              "status": "present",
+              "reviewState": "accepted",
+              "humanValue": null,
+              "formValue": "Modèle B1",
+              "otherValue": null
+            },
+            {
+              "findingId": "B:clinical_condition",
+              "status": "present",
+              "reviewState": "accepted",
+              "humanValue": null,
+              "formValue": "ECOG 1",
+              "otherValue": null
+            },
+            {
+              "findingId": "B:prognosis",
+              "status": "present",
+              "reviewState": "accepted",
+              "humanValue": null,
+              "formValue": "Progression expected · Stabilisation sought, outcome uncertain",
+              "otherValue": null
+            },
+            {
+              "findingId": "B:first_assessment",
+              "status": "present",
+              "reviewState": "corrected",
+              "humanValue": 9,
+              "formValue": null,
+              "otherValue": null
+            },
+            {
+              "findingId": "B:publication",
+              "status": "present",
+              "reviewState": "accepted",
+              "humanValue": null,
+              "formValue": "Exempline B et le sous-type Démo-B · 2025",
+              "otherValue": null
+            },
+            {
+              "findingId": "B:patient_insurance",
+              "status": "present",
+              "reviewState": "accepted",
+              "humanValue": null,
+              "formValue": "Béatrice Exemple · 14.05.1970 · DEMO-0002",
+              "otherValue": null
+            },
+            {
+              "findingId": "B:requester",
+              "status": "present",
+              "reviewState": "accepted",
+              "humanValue": null,
+              "formValue": "Dre Béatrice Démo · Hôpital fictif des Rives-Démo · 01.12.2026",
+              "otherValue": null
+            }
+          ],
+          "sheet": null
+        }
+      },
+      "insurer": {
+        "before": {
+          "rows": [
+            {
+              "findingId": "B:drug_and_dose",
+              "status": "present",
+              "reviewState": "open",
+              "humanValue": null,
+              "formValue": "Exempline B · 120 mg every 3 weeks",
+              "otherValue": null
+            },
+            {
+              "findingId": "B:legal_basis",
+              "status": "present",
+              "reviewState": "open",
+              "humanValue": null,
+              "formValue": "71a",
+              "otherValue": null
+            },
+            {
+              "findingId": "B:drug_rationale",
+              "status": "present",
+              "reviewState": "open",
+              "humanValue": null,
+              "formValue": "No suitable listed medicine",
+              "otherValue": null
+            },
+            {
+              "findingId": "B:diagnosis",
+              "status": "present",
+              "reviewState": "open",
+              "humanValue": null,
+              "formValue": "Fictional carcinoma, subtype Démo-B",
+              "otherValue": null
+            },
+            {
+              "findingId": "B:therapy_history",
+              "status": "present",
+              "reviewState": "open",
+              "humanValue": null,
+              "formValue": "Modèle B1",
+              "otherValue": null
+            },
+            {
+              "findingId": "B:clinical_condition",
+              "status": "present",
+              "reviewState": "open",
+              "humanValue": null,
+              "formValue": "ECOG 1",
+              "otherValue": null
+            },
+            {
+              "findingId": "B:prognosis",
+              "status": "present",
+              "reviewState": "open",
+              "humanValue": null,
+              "formValue": "Disease progression is expected · Stabilisation sought, outcome uncertain",
+              "otherValue": null
+            },
+            {
+              "findingId": "B:first_assessment",
+              "status": "missing",
+              "reviewState": "open",
+              "humanValue": null,
+              "formValue": null,
+              "otherValue": null
+            },
+            {
+              "findingId": "B:publication",
+              "status": "missing",
+              "reviewState": "open",
+              "humanValue": null,
+              "formValue": "Exempline B et le sous-type Démo-B · 2025",
+              "otherValue": null
+            },
+            {
+              "findingId": "B:patient_insurance",
+              "status": "present",
+              "reviewState": "open",
+              "humanValue": null,
+              "formValue": "Béatrice Exemple · 14.05.1970 · DEMO-0002",
+              "otherValue": null
+            },
+            {
+              "findingId": "B:requester",
+              "status": "present",
+              "reviewState": "open",
+              "humanValue": null,
+              "formValue": "Dre Béatrice Démo · Hôpital fictif des Rives-Démo · 01.12.2026",
+              "otherValue": null
+            }
+          ],
+          "sheet": {
+            "preview": true,
+            "sections": [
+              {
+                "findingId": "B:drug_and_dose",
+                "item": "drug_and_dose"
+              },
+              {
+                "findingId": "B:legal_basis",
+                "item": "legal_basis"
+              },
+              {
+                "findingId": "B:drug_rationale",
+                "item": "drug_rationale"
+              },
+              {
+                "findingId": "B:diagnosis",
+                "item": "diagnosis"
+              },
+              {
+                "findingId": "B:therapy_history",
+                "item": "therapy_history"
+              },
+              {
+                "findingId": "B:clinical_condition",
+                "item": "clinical_condition"
+              },
+              {
+                "findingId": "B:prognosis",
+                "item": "prognosis"
+              },
+              {
+                "findingId": "B:first_assessment",
+                "item": "first_assessment"
+              },
+              {
+                "findingId": "B:publication",
+                "item": "publication"
+              },
+              {
+                "findingId": "B:patient_insurance",
+                "item": "patient_insurance"
+              },
+              {
+                "findingId": "B:requester",
+                "item": "requester"
+              }
+            ],
+            "openPoints": [
+              "B:first_assessment",
+              "B:publication"
+            ]
+          }
+        },
+        "after": {
+          "rows": [
+            {
+              "findingId": "B:drug_and_dose",
+              "status": "present",
+              "reviewState": "accepted",
+              "humanValue": null,
+              "formValue": "Exempline B · 120 mg every 3 weeks",
+              "otherValue": null
+            },
+            {
+              "findingId": "B:legal_basis",
+              "status": "present",
+              "reviewState": "accepted",
+              "humanValue": null,
+              "formValue": "71a",
+              "otherValue": null
+            },
+            {
+              "findingId": "B:drug_rationale",
+              "status": "present",
+              "reviewState": "accepted",
+              "humanValue": null,
+              "formValue": "No suitable listed medicine",
+              "otherValue": null
+            },
+            {
+              "findingId": "B:diagnosis",
+              "status": "present",
+              "reviewState": "accepted",
+              "humanValue": null,
+              "formValue": "Fictional carcinoma, subtype Démo-B",
+              "otherValue": null
+            },
+            {
+              "findingId": "B:therapy_history",
+              "status": "present",
+              "reviewState": "accepted",
+              "humanValue": null,
+              "formValue": "Modèle B1",
+              "otherValue": null
+            },
+            {
+              "findingId": "B:clinical_condition",
+              "status": "present",
+              "reviewState": "accepted",
+              "humanValue": null,
+              "formValue": "ECOG 1",
+              "otherValue": null
+            },
+            {
+              "findingId": "B:prognosis",
+              "status": "present",
+              "reviewState": "accepted",
+              "humanValue": null,
+              "formValue": "Disease progression is expected · Stabilisation sought, outcome uncertain",
+              "otherValue": null
+            },
+            {
+              "findingId": "B:first_assessment",
+              "status": "present",
+              "reviewState": "corrected",
+              "humanValue": 9,
+              "formValue": null,
+              "otherValue": null
+            },
+            {
+              "findingId": "B:publication",
+              "status": "present",
+              "reviewState": "accepted",
+              "humanValue": null,
+              "formValue": "Exempline B et le sous-type Démo-B · 2025",
+              "otherValue": null
+            },
+            {
+              "findingId": "B:patient_insurance",
+              "status": "present",
+              "reviewState": "accepted",
+              "humanValue": null,
+              "formValue": "Béatrice Exemple · 14.05.1970 · DEMO-0002",
+              "otherValue": null
+            },
+            {
+              "findingId": "B:requester",
+              "status": "present",
+              "reviewState": "accepted",
+              "humanValue": null,
+              "formValue": "Dre Béatrice Démo · Hôpital fictif des Rives-Démo · 01.12.2026",
+              "otherValue": null
+            }
+          ],
+          "sheet": {
+            "preview": false,
+            "sections": [
+              {
+                "findingId": "B:drug_and_dose",
+                "item": "drug_and_dose"
+              },
+              {
+                "findingId": "B:legal_basis",
+                "item": "legal_basis"
+              },
+              {
+                "findingId": "B:drug_rationale",
+                "item": "drug_rationale"
+              },
+              {
+                "findingId": "B:diagnosis",
+                "item": "diagnosis"
+              },
+              {
+                "findingId": "B:therapy_history",
+                "item": "therapy_history"
+              },
+              {
+                "findingId": "B:clinical_condition",
+                "item": "clinical_condition"
+              },
+              {
+                "findingId": "B:prognosis",
+                "item": "prognosis"
+              },
+              {
+                "findingId": "B:first_assessment",
+                "item": "first_assessment"
+              },
+              {
+                "findingId": "B:publication",
+                "item": "publication"
+              },
+              {
+                "findingId": "B:patient_insurance",
+                "item": "patient_insurance"
+              },
+              {
+                "findingId": "B:requester",
+                "item": "requester"
+              }
+            ],
+            "openPoints": []
+          }
+        }
+      }
+    }
+  },
+  "review": {
+    "role": "technical-review",
+    "reviewedOn": "2026-12-23",
+    "generator": "prepare_completed.py"
+  }
+}

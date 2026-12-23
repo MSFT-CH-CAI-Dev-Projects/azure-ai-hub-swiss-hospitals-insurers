@@ -122,7 +122,9 @@ The hub supplies the mode chooser and step navigation ([#43](https://github.com/
 
 ### Completed Case B walkthrough
 
-Use [decision 0011](../decisions/0011-completed-runs.md) and the [shared viewer](https://github.com/MSFT-CH-CAI-Dev-Projects/azure-ai-hub-swiss-hospitals-insurers/issues/43). Generate a versioned example from B's packaged French letter through Layout, extraction, checklist and presentation. Capture the original two open points, then add the packaged study and a scripted physician timing correction. Show the change in the insurer's draft without implying a coverage decision. Check the study and timing separately against the original letter.
+Use [decision 0011](../decisions/0011-completed-runs.md) and the [shared viewer](https://github.com/MSFT-CH-CAI-Dev-Projects/azure-ai-hub-swiss-hospitals-insurers/issues/43). The [generator](../../src/backends/hub-api/prepare_completed.py) runs B's packaged French letter through Layout, extraction, checklist and presentation. Capture the original two open points, then add the packaged study and a scripted physician timing correction. Show the change in the insurer's draft without implying a coverage decision. Check the study and timing separately against the original letter.
+
+The [reader](../../src/backends/hub-api/src/hub_api/uc001/completed.py) checks the allowlisted projection, source anchors, versions and before/after states. The [Case B adapter](../../src/frontends/hub/src/uc001/CompletedCase.tsx) maps that compact response into eight viewer steps without duplicating the OCR and evidence for every language. The letter and study are separate inputs. The technical review checks fidelity, not clinical accuracy.
 
 Check the run against the [Case B evaluation](#evaluation) and record the review required by decision 0011. Prepare all eight language/perspective combinations; preserve French quotes and distinguish the human addition. Do not package a live proof, uploads, private notes or test answers. Serve the example read-only behind the Presenter guard. Do not call `/analyse`, `/study`, `/present` or external AI services when exploring it.
 

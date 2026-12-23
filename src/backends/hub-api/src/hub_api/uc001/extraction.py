@@ -5,6 +5,7 @@ import json
 import logging
 import os
 import re
+import unicodedata
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from typing import Literal, get_args
@@ -119,6 +120,9 @@ include labels or terminal punctuation. Apostrophes may separate text fragments.
 For request_form or physician_letter:
 - patientName is ONLY the insured person, NEVER the physician. Extract the full
   patient name, birthDate and insuredNumber from the insurance header or sentence.
+  Return exactly one patientName per header. Keep the original accents; never
+  add alternative spellings. In French copy only the name between "au sujet de"
+  and the comma preceding the birth date.
   Do not include words such as née le. Do not extract order numbers or letter dates here.
 - For physician keep the professional title. For hospital give the institutional
   name only, never the department. Dates are dd.mm.yyyy. The requestDate
@@ -135,7 +139,8 @@ For request_form or physician_letter:
   be empty unless that future assessment is explicitly planned in another unit.
 - courseReferenced=true for an explicit reference to a course sheet.
 - history: give only the prior medicine name from each dated treatment. Omit
-  standalone observations and references to another document.
+  standalone observations and references to another document. In French,
+  omit "a reçu le traitement fictif" and keep the complete medicine name after it.
 - For a citation return studyCited=true, citedTitle (inside the guillemets)
   and citedYear (integer), ALL from the citation itself, even if a study is attached.
 
@@ -166,6 +171,19 @@ VALUE_PATTERNS = {
 
 def literal_value(field: str, value: str, quote: str) -> str:
     """Isolate a single typed literal when a proposal copied an entire row."""
+    if field == "name":
+        # Keep the printed spelling if a model dropped accents in the French header.
+        names = re.findall(
+            r"\bau sujet de ([^,\n]+), née? le \d{2}\.\d{2}\.\d{4}\b", quote
+        )
+        if len(names) == 1:
+            plain = "".join(
+                c
+                for c in unicodedata.normalize("NFD", names[0])
+                if not unicodedata.combining(c)
+            )
+            if unicodedata.normalize("NFC", value) in (names[0], plain):
+                return names[0]
     if value not in quote:
         return value
     if field in VALUE_PATTERNS:
@@ -174,6 +192,10 @@ def literal_value(field: str, value: str, quote: str) -> str:
             return matches[0]
     if field in {"name", "physician"} and "," in value:
         return value.partition(",")[0].strip()
+    if field == "inlineHistory":
+        medicine = re.search(r"\ba reçu le traitement(?: fictif)? ([^.]+)\.", quote)
+        if medicine and medicine[1] in value:
+            return medicine[1]
     if field == "title" and value.startswith("«") and value.endswith("»"):
         return value[1:-1]
     return value

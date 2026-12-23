@@ -25,4 +25,6 @@ Register its ID, translated title and summary, disclosure flag and React view in
 
 The `completed` registration supplies a case ID, ordered step IDs, a result step and an optional read-only `Detail` component for case-specific presentation. The presenter-only `GET /api/uc-NNN/completed/{caseId}` returns `schemaVersion: 1`, `caseId` and `variants[language][perspective][stepId]`. Each [step](../src/frontends/hub/src/completed.ts) has a title, kind, text and source links. Every non-input step links to earlier steps, so following sources always reaches an input. AI steps require a reviewer. Check the demo-specific data, release versions and provenance before serving it. The viewer rejects incomplete variants rather than running live processing.
 
+For runs that share large source material across views, `completed.project` can map a compact, validated response to that same format in memory. It must not fetch data or generate new findings. See the [Case B adapter](../src/frontends/hub/src/uc001/CompletedCase.tsx).
+
 Check the four languages at 1366 × 768 and 1920 × 1080, and review 1440 px and 390 px layouts. Check keyboard focus, contrast, reduced motion and status text without colour. The test-only workspace is not a shipped route.

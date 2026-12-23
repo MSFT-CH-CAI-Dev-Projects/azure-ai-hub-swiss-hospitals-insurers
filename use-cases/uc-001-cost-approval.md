@@ -399,6 +399,7 @@ Fixtures go in `data/synthetic/uc-001/`. All names, numbers, studies, and medici
 - [Fact extraction](../src/backends/hub-api/src/hub_api/uc001/extraction.py) and [source-linked checklist](../src/backends/hub-api/src/hub_api/uc001/checklist.py)
 - [Protected package API](../src/backends/hub-api/src/hub_api/uc001/api.py) and [physician review and insurer draft](../src/backends/hub-api/src/hub_api/uc001/presentation.py)
 - [Live hospital checklist, source reader and insurer case sheet](../src/frontends/hub/src/uc001/Workspace.tsx)
+- [Completed Case B walkthrough](../src/frontends/hub/src/uc001/CompletedCase.tsx) and [protected example reader](../src/backends/hub-api/src/hub_api/uc001/completed.py)
 - [Parent issue #9](https://github.com/MSFT-CH-CAI-Dev-Projects/azure-ai-hub-swiss-hospitals-insurers/issues/9)
 - Workshop: [2026-12-18-swiss-healthcare-ai-use-cases](../workshops/2026-12-18-swiss-healthcare-ai-use-cases/README.md)
 - Workshop source: [KI-Anwendungsfaelle-Gesundheitswesen-Public.pdf](../workshops/2026-12-18-swiss-healthcare-ai-use-cases/KI-Anwendungsfaelle-Gesundheitswesen-Public.pdf)

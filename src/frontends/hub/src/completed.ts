@@ -15,6 +15,7 @@ export type CompletedExample = {
   caseId: string;
   steps: readonly [string, ...string[]];
   resultStep: string;
+  project?: (value: unknown) => unknown;
   Detail?: ComponentType<DemoProps & { id: string; step: CompletedStep }>;
 };
 
@@ -38,6 +39,7 @@ function validStep(value: unknown, prior: ReadonlyMap<string, CompletedStep>): v
 
 export function readExample(value: unknown, demo: Demo) {
   const { steps, caseId, resultStep } = demo.completed;
+  if (demo.completed.project) value = demo.completed.project(value);
   if (!record(value) || value.schemaVersion !== 1 || value.caseId !== caseId ||
       !steps.includes(resultStep) || new Set(steps).size !== steps.length ||
       !record(value.variants)) throw new Error("Incompatible example");
