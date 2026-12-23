@@ -103,6 +103,7 @@ def test_all_endpoints_protected(tmp_path, role, status):
             "/B/documents/study.pdf",
             "/B/analyse",
             "/B/study",
+            "/B/review",
             "/B/present",
         ]:
             r = c.request(
@@ -275,8 +276,30 @@ def test_insurer_preview_requires_all_items_reviewed_and_confirmation(client):
     assert not result["sheet"]["preview"]
     assert len(result["sheet"]["sections"]) == 11
     assert not result["sheet"]["openPoints"]
+    request["reviews"][-1]["action"] = "dismiss"
+    assert client.post(endpoint, json=request).status_code == 422
+    preview = client.post(endpoint, json={**request, "confirmed": False}).json()
+    assert preview["sheet"]["openPoints"] == ["A:requester"]
     request["reviews"].pop()
     assert client.post(endpoint, json=request).status_code == 422
+
+
+def test_hospital_review_checks_the_package_without_translation(client, model):
+    endpoint = CASES + "/B/review"
+    request = body("B")
+    assert client.post(endpoint, json=request).status_code == 422
+    request.update(
+        perspective="hospital",
+        reviews=[{"findingId": "B:first_assessment", "action": "correct", "weeks": 9}],
+    )
+    result = client.post(endpoint, json=request).json()["updates"]
+    assert result[7]["humanValue"] == 9 and result[7]["status"] == "present"
+    assert result[8]["status"] == "missing"
+    assert not any("evidence" in change for change in result)
+    assert client.post(endpoint, json={**request, "confirmed": True}).status_code == 422
+    request["snapshot"]["findings"][8]["status"] = "present"
+    assert client.post(endpoint, json=request).status_code == 409
+    model.assert_not_awaited()
 
 
 def test_missing_history_cannot_be_dismissed_into_existence(client):

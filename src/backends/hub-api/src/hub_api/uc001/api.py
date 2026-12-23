@@ -12,7 +12,14 @@ from starlette.concurrency import run_in_threadpool
 from .checklist import Package
 from .extraction import Contract, ExtractionError, extract, model_client
 from .layout import LayoutError, layout_client, read_layout
-from .presentation import Context, InvalidReview, Presentation, present, seal
+from .presentation import (
+    Context,
+    InvalidReview,
+    Presentation,
+    present,
+    reviewed_rows,
+    seal,
+)
 from .study import MAX_STUDY_BYTES, StudyError, read_study
 
 
@@ -172,6 +179,28 @@ def router(root: Path) -> APIRouter:
                 },
                 status_code=503,
             )
+
+    @api.post("/cases/{case_id}/review")
+    async def review(case_id: str, request: Request):
+        package = package_for(case_id)
+        body = await parse(request, Presentation)
+        if body.perspective != "hospital":
+            raise HTTPException(422, "INVALID_REVIEW")
+        try:
+            rows = reviewed_rows(package, body)
+        except InvalidReview as exc:
+            raise HTTPException(
+                409 if str(exc) == "STALE_SNAPSHOT" else 422, str(exc)
+            ) from None
+        fields = (
+            "findingId",
+            "status",
+            "reasonCode",
+            "reviewState",
+            "humanValue",
+            "selectedSource",
+        )
+        return {"updates": [{k: row[k] for k in fields} for row in rows]}
 
     @api.post("/cases/{case_id}/present")
     async def presentation(case_id: str, request: Request):
