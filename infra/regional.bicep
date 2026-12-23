@@ -12,6 +12,7 @@ param modelCapacity int
 var repository = 'hub-${resourceToken}'
 var accountName = 'ai-hub-${resourceToken}'
 var deploymentName = 'gpt-51-${resourceToken}'
+var documentAccountName = 'di-hub-${resourceToken}'
 
 // The budget AVM targets the subscription. Limit this budget to the hub's own group.
 resource budget 'Microsoft.Consumption/budgets@2024-08-01' = {
@@ -142,12 +143,29 @@ module foundry 'br/public:avm/res/cognitive-services/account:0.19.3' = {
   }
 }
 
+module documents 'br/public:avm/res/cognitive-services/account:0.19.3' = {
+  name: 'documents-${resourceToken}'
+  dependsOn: [budget]
+  params: {
+    name: documentAccountName
+    location: location
+    tags: tags
+    enableTelemetry: false
+    kind: 'FormRecognizer'
+    sku: 'S0'
+    customSubDomainName: documentAccountName
+    disableLocalAuth: true
+    publicNetworkAccess: 'Enabled'
+  }
+}
+
 module access './access.bicep' = {
   name: 'access-${resourceToken}'
   params: {
     registryName: registry.outputs.name
     repository: repository
     accountName: foundry.outputs.name
+    documentAccountName: documents.outputs.name
     identityPrincipal: identity.outputs.principalId
     operatorId: operatorId
   }
@@ -161,3 +179,4 @@ output environmentDomain string = environment.outputs.defaultDomain
 output identityName string = identity.outputs.name
 output aiAccountName string = foundry.outputs.name
 output modelDeployment string = deploymentName
+output documentEndpoint string = documents.outputs.endpoint

@@ -9,6 +9,7 @@ param identityName string
 param clientId string
 param accountName string
 param deploymentName string
+param documentEndpoint string
 
 @description('Only the post-deploy gate sets this after verifying the internal deployment.')
 param external bool = false
@@ -68,6 +69,8 @@ module hub 'br/public:avm/res/app/container-app:0.23.1' = {
           { name: 'AZURE_TENANT_ID', value: tenant().tenantId }
           { name: 'HUB_ENTRA_APP_ID', value: clientId }
           { name: 'AZURE_CLIENT_ID', value: identity.properties.clientId }
+          { name: 'AZURE_TOKEN_CREDENTIALS', value: 'ManagedIdentityCredential' }
+          { name: 'AZURE_DOCUMENT_INTELLIGENCE_ENDPOINT', value: documentEndpoint }
           { name: 'AZURE_OPENAI_DEPLOYMENT_NAME', value: deploymentName }
           {
             name: 'AZURE_OPENAI_ENDPOINT'

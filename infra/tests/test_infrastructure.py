@@ -82,6 +82,33 @@ class InfrastructureTests(unittest.TestCase):
             self.assertEqual(deployment["sku"]["name"], "Standard")
             self.assertEqual(deployment["versionUpgradeOption"], "NoAutoUpgrade")
 
+    def test_layout_has_a_dedicated_keyless_account_and_scoped_grants(self):
+        account = next(m for m in self.modules if m.get("kind") == "FormRecognizer")
+        self.assertEqual(account["sku"], "S0")
+        self.assertTrue(account["disableLocalAuth"])
+        self.assertEqual(account["customSubDomainName"], account["name"])
+        self.assertNotEqual(
+            account["name"],
+            next(m["name"] for m in self.modules if m.get("kind") == "AIServices"),
+        )
+        access = next(
+            r["properties"]["template"]
+            for r in resources(self.regional)
+            if "operatorId" in r["properties"].get("parameters", {})
+        )
+        grants = [
+            r
+            for r in resources(access)
+            if r["properties"]["roleDefinitionId"]
+            == "[variables('cognitiveServicesUser')]"
+        ]
+        self.assertCountEqual(
+            [g["properties"]["principalId"] for g in grants],
+            ["[parameters('identityPrincipal')]", "[parameters('operatorId')]"],
+        )
+        for grant in grants:
+            self.assertIn("parameters('documentAccountName')", grant["scope"])
+
     def test_service_stages_internally_with_auth_and_no_local_credentials(self):
         settings = {
             "HUB_CONTAINER_APP_NAME": "test-app",
@@ -91,6 +118,7 @@ class InfrastructureTests(unittest.TestCase):
             "HUB_ENTRA_APP_ID": "test-app-id",
             "AZURE_AI_ACCOUNT_NAME": "test-account",
             "AZURE_OPENAI_DEPLOYMENT_NAME": "test-model",
+            "AZURE_DOCUMENT_INTELLIGENCE_ENDPOINT": "https://test.example.invalid/",
         }
         # A first provision can load azure.yaml without a build, but the service
         # template must never use the provision-only image reference.
@@ -130,6 +158,11 @@ class InfrastructureTests(unittest.TestCase):
         env = {var["name"]: var["value"] for var in params["containers"][0]["env"]}
         self.assertEqual(env["HUB_ENTRA_APP_ID"], provider["registration"]["clientId"])
         self.assertNotEqual(env["HUB_ENTRA_APP_ID"], env["AZURE_CLIENT_ID"])
+        self.assertEqual(env["AZURE_TOKEN_CREDENTIALS"], "ManagedIdentityCredential")
+        self.assertEqual(
+            env["AZURE_DOCUMENT_INTELLIGENCE_ENDPOINT"],
+            "[parameters('documentEndpoint')]",
+        )
 
     def test_budget_is_scoped_and_private(self):
         for template in (self.main, self.regional):

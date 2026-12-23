@@ -1,6 +1,7 @@
 param registryName string
 param repository string
 param accountName string
+param documentAccountName string
 param identityPrincipal string
 @secure()
 param operatorId string
@@ -11,6 +12,10 @@ resource registry 'Microsoft.ContainerRegistry/registries@2025-11-01' existing =
 
 resource foundry 'Microsoft.CognitiveServices/accounts@2025-06-01' existing = {
   name: accountName
+}
+
+resource documents 'Microsoft.CognitiveServices/accounts@2025-06-01' existing = {
+  name: documentAccountName
 }
 
 // Public built-in role definitions, not identifiers of any deployment or user.
@@ -29,6 +34,10 @@ var repositoryWriter = subscriptionResourceId(
 var openAiUser = subscriptionResourceId(
   'Microsoft.Authorization/roleDefinitions',
   '5e0bd9bd-7b93-4f28-af87-19fc36ad61bd'
+)
+var cognitiveServicesUser = subscriptionResourceId(
+  'Microsoft.Authorization/roleDefinitions',
+  'a97b65f3-24c7-4388-baec-2e87135dc908'
 )
 
 resource build 'Microsoft.Authorization/roleAssignments@2022-04-01' = {
@@ -83,5 +92,25 @@ resource localEvaluation 'Microsoft.Authorization/roleAssignments@2022-04-01' = 
     principalId: operatorId
     principalType: 'User'
     roleDefinitionId: openAiUser
+  }
+}
+
+resource appLayout 'Microsoft.Authorization/roleAssignments@2022-04-01' = {
+  scope: documents
+  name: guid(documents.id, identityPrincipal, cognitiveServicesUser)
+  properties: {
+    principalId: identityPrincipal
+    principalType: 'ServicePrincipal'
+    roleDefinitionId: cognitiveServicesUser
+  }
+}
+
+resource localLayout 'Microsoft.Authorization/roleAssignments@2022-04-01' = {
+  scope: documents
+  name: guid(documents.id, operatorId, cognitiveServicesUser)
+  properties: {
+    principalId: operatorId
+    principalType: 'User'
+    roleDefinitionId: cognitiveServicesUser
   }
 }
