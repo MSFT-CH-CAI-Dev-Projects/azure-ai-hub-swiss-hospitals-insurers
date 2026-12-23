@@ -1,12 +1,37 @@
+import asyncio
 import json
+from contextlib import asynccontextmanager
 from dataclasses import asdict
+from unittest.mock import AsyncMock
 
 import pytest
+from test_uc001_extraction import proposed
 
-from check_layout import FIXTURES
+from check_extraction import FIXTURES, load_samples
+from hub_api.uc001 import release
 from hub_api.uc001.checklist import Package
 from hub_api.uc001.completed import Example, load_example
+from hub_api.uc001.extraction import Extraction
 from hub_api.uc001.study import read_study
+
+
+def test_staging_requires_the_actual_scan_and_verified_corrections(monkeypatch):
+    @asynccontextmanager
+    async def offline():
+        yield None
+
+    letter = load_samples(Package(FIXTURES, "B"))["physician_letter.pdf"]
+    scan = load_samples(Package(FIXTURES, "D"))["course_sheet.pdf"]
+    reader = AsyncMock(side_effect=[letter, scan, letter, letter])
+    model = AsyncMock(return_value=Extraction(facts=proposed("B")[1]))
+    monkeypatch.setattr(release, "layout_client", offline)
+    monkeypatch.setattr(release, "model_client", offline)
+    monkeypatch.setattr(release, "read_layout", reader)
+    monkeypatch.setattr(release, "extract", model)
+    asyncio.run(release.check(FIXTURES))
+    with pytest.raises(ValueError, match="LAYOUT_CHECK"):
+        asyncio.run(release.check(FIXTURES))
+    model.assert_awaited_once()
 
 
 def test_completed_sources_match_the_actual_letter_and_study():

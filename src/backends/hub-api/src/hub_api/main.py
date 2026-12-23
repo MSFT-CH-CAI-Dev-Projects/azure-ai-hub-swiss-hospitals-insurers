@@ -44,15 +44,23 @@ def create_app(
         response.headers["Cache-Control"] = "no-store"
         return response
 
-    @app.get("/api/demos")
-    async def demos() -> list[Demo]:
-        # Register a demo only when both its route and its workflow are available.
-        return []
-
+    catalog = []
     if fixtures is not None:
         from .uc001.api import router
+        from .uc001.checklist import Package
+        from .uc001.completed import load_example
 
         app.include_router(router(fixtures))
+        try:
+            load_example(fixtures, Package(fixtures, "B"))
+        except (OSError, ValueError):
+            logger.error("UC001_EXAMPLE_UNAVAILABLE")
+        else:
+            catalog.append(Demo(id="uc-001", perspectives={"hospital", "insurer"}))
+
+    @app.get("/api/demos")
+    async def demos() -> list[Demo]:
+        return catalog
 
     assets = frontend / "assets"
     if assets.is_dir():

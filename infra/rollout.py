@@ -8,6 +8,7 @@ import shutil
 import subprocess
 import sys
 import time
+from contextlib import ExitStack
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from urllib.parse import parse_qs, urljoin, urlsplit
@@ -73,6 +74,11 @@ def stage_context(destination):
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(source, target)
     require((destination / "infra/Dockerfile").is_file(), "Build recipe is missing.")
+    require(
+        (destination / "src/backends/hub-api/src/hub_api/uc001/release.py").is_file()
+        and (destination / "data/synthetic/uc-001/completed/B.json").is_file(),
+        "UC-001 release inputs are missing.",
+    )
 
 
 def build_image(registry, repository, server):
@@ -109,6 +115,43 @@ def build_image(registry, repository, server):
         "Unexpected ACR build output.",
     )
     return f"{server}/{repository}@{image['digest']}"
+
+
+def verify_uc001(app_args, revision):
+    # The CLI requires terminal input even for a fixed, non-interactive command.
+    import pty
+
+    with ExitStack() as stack:
+        master, slave = pty.openpty()
+        stack.callback(os.close, master)
+        stack.callback(os.close, slave)
+        try:
+            result = subprocess.run(
+                [
+                    "az",
+                    "containerapp",
+                    "exec",
+                    *app_args,
+                    "--revision",
+                    revision,
+                    "--container",
+                    "hub",
+                    "--command",
+                    "/app/.venv/bin/python -m hub_api.uc001.release",
+                    "--only-show-errors",
+                ],
+                stdin=slave,
+                capture_output=True,
+                timeout=210,
+                check=False,
+            )
+        except subprocess.TimeoutExpired:
+            raise ProvisionError("UC-001 staging check timed out.") from None
+    require(
+        result.returncode == 0
+        and b"UC001_STAGE_VERIFIED" in result.stdout.splitlines(),
+        "UC-001 staged managed identity check did not pass.",
+    )
 
 
 def verify_auth(auth, config):
@@ -343,8 +386,16 @@ class Rollout:
         app = self.app()
         require(app, "No staged container app found.")
         try:
-            self.verify(self.wait_until_ready(app), external=False, check_image=True)
+            staged = self.wait_until_ready(app)
+            self.verify(staged, external=False, check_image=True)
             provision.run(read_only=True)
+            verify_uc001(self.app_args, staged["latestReadyRevisionName"])
+            current = self.app()
+            self.verify(current, external=False, check_image=True)
+            require(
+                current["latestReadyRevisionName"] == staged["latestReadyRevisionName"],
+                "The staged revision changed during verification.",
+            )
             result = az(
                 "deployment",
                 "group",
@@ -360,6 +411,11 @@ class Rollout:
             require(result == "Succeeded", "External deployment did not complete.")
             published = self.wait_until_ready(self.app())
             self.verify(published, external=True, check_image=True)
+            require(
+                published["latestReadyRevisionName"]
+                == staged["latestReadyRevisionName"],
+                "The published revision differs from the tested revision.",
+            )
             host = published["configuration"]["ingress"]["fqdn"]
             require(
                 host == urlsplit(self.config.callback).hostname,

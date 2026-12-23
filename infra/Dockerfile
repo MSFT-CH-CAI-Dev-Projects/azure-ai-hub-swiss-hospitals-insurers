@@ -18,6 +18,8 @@ FROM python:3.12-slim-bookworm
 WORKDIR /app
 COPY --from=backend /app/.venv ./.venv
 COPY --from=frontend /build/src/frontends/hub/dist ./static
+COPY data/synthetic/uc-001 ./data/uc-001
 USER 10001:10001
+RUN .venv/bin/python -c "from hub_api.main import app, fixtures; from hub_api.uc001 import release; from hub_api.uc001.checklist import Package; from hub_api.uc001.completed import load_example; load_example(fixtures, Package(fixtures, 'B'))"
 EXPOSE 8000
 CMD ["/app/.venv/bin/uvicorn", "hub_api.main:app", "--workers", "1", "--host", "0.0.0.0", "--port", "8000", "--no-access-log"]

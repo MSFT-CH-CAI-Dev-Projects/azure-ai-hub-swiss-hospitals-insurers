@@ -24,8 +24,12 @@ for (const width of [390, 1366, 1440, 1920]) {
       }
       return route.abort();
     });
-    await page.goto("/tests/browser/index.html?uc001");
+    await page.goto("/");
+    await expect(page.getByRole("listitem")).toHaveCount(1);
+    await expect(page.getByRole("listitem")).toContainText(copy.de.title);
+    await page.screenshot({ path: info.outputPath("de-catalog.png"), fullPage: true });
     await page.getByRole("listitem").getByRole("button").click();
+    await expect(page).toHaveURL(/\/demos\/uc-001$/);
     await page.getByRole("button", { name: messages.de.run.explore }).press("Enter");
     const nav = page.getByRole("navigation");
     const heading = page.getByRole("heading", { level: 2 });
