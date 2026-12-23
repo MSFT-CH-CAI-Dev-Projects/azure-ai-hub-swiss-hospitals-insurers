@@ -1,6 +1,6 @@
 # Implementation plan: Hub foundation
 
-**Status:** Approved
+**Status:** Implemented ([verification evidence](https://github.com/MSFT-CH-CAI-Dev-Projects/azure-ai-hub-swiss-hospitals-insurers/issues/1#issuecomment-7965548040) and [owner sign-off, 2026-12-23](https://github.com/MSFT-CH-CAI-Dev-Projects/azure-ai-hub-swiss-hospitals-insurers/issues/1#issuecomment-7965815099))
 
 **Spec:** [Hub requirements](../hub-requirements.md)
 

@@ -18,5 +18,5 @@ Create and update plans with the `implement-use-case` skill. Start from [_templa
 
 | Plan | Spec | Status | Parent issue |
 | --- | --- | --- | --- |
-| [Hub foundation](hub-foundation.md) | [Hub requirements](../hub-requirements.md) | Approved | [#1](https://github.com/MSFT-CH-CAI-Dev-Projects/azure-ai-hub-swiss-hospitals-insurers/issues/1) |
+| [Hub foundation](hub-foundation.md) | [Hub requirements](../hub-requirements.md) | Implemented | [#1](https://github.com/MSFT-CH-CAI-Dev-Projects/azure-ai-hub-swiss-hospitals-insurers/issues/1) |
 | [UC-001: Individual-medicine cost approval](uc-001-cost-approval.md) | [UC-001](../../use-cases/uc-001-cost-approval.md) | Approved | [#9](https://github.com/MSFT-CH-CAI-Dev-Projects/azure-ai-hub-swiss-hospitals-insurers/issues/9) |

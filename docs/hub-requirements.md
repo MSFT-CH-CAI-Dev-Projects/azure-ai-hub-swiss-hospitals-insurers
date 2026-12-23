@@ -10,6 +10,8 @@ The spec of the hub itself. A [use case spec](../use-cases/README.md) says what 
 
 ## Overview
 
+[foundation]: https://github.com/MSFT-CH-CAI-Dev-Projects/azure-ai-hub-swiss-hospitals-insurers/issues/1#issuecomment-7965815099
+
 | ID | Requirement | Category | Status |
 | --- | --- | --- | --- |
 | [HUB-001](#hub-001-synthetic-data-only) | Synthetic data only | Data and privacy | Agreed |
@@ -18,19 +20,19 @@ The spec of the hub itself. A [use case spec](../use-cases/README.md) says what 
 | [HUB-004](#hub-004-source-linked-ai-findings) | Source-linked AI findings | AI behaviour | Agreed |
 | [HUB-005](#hub-005-four-languages) | Four languages | Languages and perspectives | Agreed |
 | [HUB-006](#hub-006-visible-perspective) | Visible perspective | Languages and perspectives | Agreed |
-| [HUB-007](#hub-007-deliberately-designed-ui) | Deliberately designed UI | User experience | Agreed |
-| [HUB-008](#hub-008-accessibility) | Accessibility | User experience | Agreed |
-| [HUB-009](#hub-009-swiss-formats) | Swiss formats | User experience | Agreed |
+| [HUB-007](#hub-007-deliberately-designed-ui) | Deliberately designed UI | User experience | Implemented |
+| [HUB-008](#hub-008-accessibility) | Accessibility | User experience | Implemented |
+| [HUB-009](#hub-009-swiss-formats) | Swiss formats | User experience | Implemented |
 | [HUB-010](#hub-010-one-hub-with-a-landing-page) | One hub with a landing page | User experience | Agreed |
-| [HUB-011](#hub-011-named-presenters-only) | Named presenters only | Access and security | Agreed |
-| [HUB-012](#hub-012-no-secrets-identity-based-access-to-azure) | No secrets, identity-based access to Azure | Access and security | Agreed |
-| [HUB-013](#hub-013-reproducible-deployment) | Reproducible deployment | Azure and operations | Agreed |
-| [HUB-014](#hub-014-switzerland-first) | Switzerland first | Azure and operations | Agreed |
-| [HUB-015](#hub-015-always-available-at-low-idle-cost) | Always available at low idle cost | Azure and operations | Agreed |
-| [HUB-016](#hub-016-presenting-screens) | Presenting screens | User experience | Agreed |
-| [HUB-017](#hub-017-no-usage-tracking) | No usage tracking | Data and privacy | Agreed |
+| [HUB-011](#hub-011-named-presenters-only) | Named presenters only | Access and security | Implemented |
+| [HUB-012](#hub-012-no-secrets-identity-based-access-to-azure) | No secrets, identity-based access to Azure | Access and security | Implemented |
+| [HUB-013](#hub-013-reproducible-deployment) | Reproducible deployment | Azure and operations | Implemented |
+| [HUB-014](#hub-014-switzerland-first) | Switzerland first | Azure and operations | Implemented |
+| [HUB-015](#hub-015-always-available-at-low-idle-cost) | Always available at low idle cost | Azure and operations | Implemented |
+| [HUB-016](#hub-016-presenting-screens) | Presenting screens | User experience | Implemented |
+| [HUB-017](#hub-017-no-usage-tracking) | No usage tracking | Data and privacy | Implemented |
 | [HUB-018](#hub-018-disclosed-ai-made-content) | Disclosed AI-made content | Data and privacy | Agreed |
-| [HUB-019](#hub-019-container-builds-without-docker-desktop) | Container builds without Docker Desktop | Azure and operations | Agreed |
+| [HUB-019](#hub-019-container-builds-without-docker-desktop) | Container builds without Docker Desktop | Azure and operations | Implemented |
 
 ## Data and privacy
 
@@ -55,7 +57,7 @@ The spec of the hub itself. A [use case spec](../use-cases/README.md) says what 
 - **Requirement:** The hub records nothing about who uses it or what they do in a demo, beyond the operational logs Azure needs to run and troubleshoot it. There are no analytics or tracking scripts and no per-user telemetry.
 - **Why:** There is nothing the team needs to analyse, and it keeps personal data out of the hub. Decided by the product owner on 2026-12-21.
 - **How we check:** A review of the frontend and the infrastructure finds no analytics, tracking scripts, or user-level telemetry, and no server-side store of demo actions.
-- **Status:** Agreed
+- **Status:** Implemented ([foundation evidence][foundation])
 - **Notes:** A demo keeps its working state, such as the findings a presenter accepted, in the browser session unless its spec says otherwise. Storing demo state in Azure is parked in the [backlog](../backlog/persistent-demo-state.md).
 - **Enforced in:** `.github/instructions/implementation.instructions.md`, `.github/instructions/frontend.instructions.md`
 
@@ -111,7 +113,7 @@ The spec of the hub itself. A [use case spec](../use-cases/README.md) says what 
 - **Requirement:** The hub looks deliberately designed, like a premium product website with a Swiss, Azure, and healthcare character, not like a generic AI-generated UI. All screens use the shared design tokens and components, with no one-off colours, font sizes, or spacing.
 - **Why:** The demos are shown to decision makers, and a polished experience makes the ideas credible.
 - **How we check:** UI pull requests include screenshots and follow the `frontend-design` skill.
-- **Status:** Agreed
+- **Status:** Implemented ([foundation evidence][foundation])
 - **Enforced in:** `.github/copilot-instructions.md`, `.github/instructions/frontend.instructions.md`, `.github/skills/frontend-design/SKILL.md`
 
 ### HUB-008: Accessibility
@@ -119,7 +121,7 @@ The spec of the hub itself. A [use case spec](../use-cases/README.md) says what 
 - **Requirement:** The hub meets WCAG 2.2 level AA. It uses calm layouts, readable type, sufficient contrast, and never shows status by colour alone.
 - **Why:** Healthcare audiences include people with different abilities, and accessibility is part of a credible design.
 - **How we check:** An automated accessibility check and a keyboard-only walk-through of each new screen.
-- **Status:** Agreed
+- **Status:** Implemented ([foundation evidence][foundation])
 - **Enforced in:** `.github/instructions/frontend.instructions.md`
 
 ### HUB-009: Swiss formats
@@ -127,7 +129,7 @@ The spec of the hub itself. A [use case spec](../use-cases/README.md) says what 
 - **Requirement:** Dates use `dd.mm.yyyy`, times use the 24-hour clock, and numbers and units follow Swiss conventions.
 - **Why:** The demos must feel native to Swiss users.
 - **How we check:** Screenshots of screens with dates, times, and amounts.
-- **Status:** Agreed
+- **Status:** Implemented ([foundation evidence][foundation])
 - **Enforced in:** `.github/instructions/frontend.instructions.md`
 
 ### HUB-010: One hub with a landing page
@@ -143,7 +145,7 @@ The spec of the hub itself. A [use case spec](../use-cases/README.md) says what 
 - **Requirement:** Every screen works on a laptop connected to a projector at 1920 × 1080 and on laptop screens from 1366 × 768 upwards, without horizontal scrolling or cut-off content. Tablets and phones don't need to be supported.
 - **Why:** A presenter shows the demos from a laptop, often on a projector. Decided by the product owner on 2026-12-21.
 - **How we check:** Screenshots of each new screen at 1920 × 1080 and at 1366 × 768.
-- **Status:** Agreed
+- **Status:** Implemented ([foundation evidence][foundation])
 - **Enforced in:** `.github/instructions/frontend.instructions.md`
 
 ## Access and security
@@ -153,7 +155,7 @@ The spec of the hub itself. A [use case spec](../use-cases/README.md) says what 
 - **Requirement:** Only people the hub owner has explicitly granted access can open the hub and call its APIs. They sign in with an account of the Microsoft Entra tenant the hub is deployed to, the demo tenant. At first, that is only the hub owner. Everyone else is refused, including accounts of the demo tenant without access, personal Microsoft accounts, and accounts of other organisations. There is no anonymous access and no shared account.
 - **Why:** The hub is a Microsoft demo that a presenter shows to customers. It runs in a Microsoft-managed demo tenant, and registering an app in the Microsoft corporate tenant isn't possible. Decided by the product owner on 2026-12-21. It replaces the earlier wording "Microsoft employees only".
 - **How we check:** The hub owner can sign in. An account of the demo tenant without access is refused. A request to the API without a valid sign-in, or from an account without access, is rejected.
-- **Status:** Agreed
+- **Status:** Implemented ([foundation evidence][foundation])
 - **Notes:** Customers see the demos through a presenter. To let a colleague present, the hub owner grants them access, for example by adding them as a user of the demo tenant. In the current demo tenant, adding users or inviting guests needs a tenant administrator or the Guest Inviter role. Letting customers use a demo themselves would need a change to this requirement. How sign-in is built is decided in [decision 0006](decisions/0006-sign-in-with-entra-id-and-user-assignment.md).
 - **Enforced in:** `.github/copilot-instructions.md` (Non-negotiable rules), `.github/instructions/implementation.instructions.md`
 
@@ -162,7 +164,7 @@ The spec of the hub itself. A [use case spec](../use-cases/README.md) says what 
 - **Requirement:** No keys, connection strings, or other secrets appear in code, configuration, or infrastructure parameters. Services authenticate to Azure with Microsoft Entra ID: managed identities in Azure and the developer's own sign-in locally. Local key-based authentication is disabled on services that support it.
 - **Why:** Keys leak, and the repository is public.
 - **How we check:** GitHub secret scanning, and a review of the Bicep files for disabled local authentication and role assignments.
-- **Status:** Agreed
+- **Status:** Implemented ([foundation evidence][foundation])
 - **Enforced in:** `.github/copilot-instructions.md`, `.github/instructions/implementation.instructions.md`, `.github/instructions/infra.instructions.md`
 
 ## Azure and operations
@@ -172,7 +174,7 @@ The spec of the hub itself. A [use case spec](../use-cases/README.md) says what 
 - **Requirement:** All Azure resources are defined as code and can be deployed to a new, empty environment from configuration alone. The generated resource group name identifies the healthcare hub and distinguishes its environments. No Azure region or complete resource name is hard-coded.
 - **Why:** Anyone on the team must be able to stand up their own copy of the hub for a presentation or for development.
 - **How we check:** A deployment into a new environment succeeds without manual steps in the Azure portal. The group, regional deployment target and `azd` output agree on `rg-healthcare-hub-<suffix>`. Entra admin consent for sign-in is a separate tenant prerequisite, not an Azure resource deployment.
-- **Status:** Agreed
+- **Status:** Implemented ([foundation evidence][foundation])
 - **Notes:** Identifiers of the target environment, such as the subscription ID, the tenant ID, and the object IDs of presenters, are configuration too. They live in the local `azd` environment (`.azure/<environment>/.env`), which git ignores, and never in the repository.
 - **Enforced in:** `.github/copilot-instructions.md`, `.github/instructions/infra.instructions.md`. Decision: [0001](decisions/0001-bicep-and-azd-for-infrastructure.md).
 
@@ -181,7 +183,7 @@ The spec of the hub itself. A [use case spec](../use-cases/README.md) says what 
 - **Requirement:** The hub's Azure resources run in the Switzerland North region, and requests to language models are processed in Switzerland. A service that isn't available in a Swiss region may run elsewhere only if the product owner agrees. The use case's implementation plan then names the service, the region, the data that leaves Switzerland, and why.
 - **Why:** Where data is processed is one of the first questions Swiss hospitals and insurers ask. Even with synthetic data, the demos should show that the AI can run in Switzerland. Decided by the product owner on 2026-12-21.
 - **How we check:** The deployed resources are in Switzerland North, and every model deployment uses a deployment type that processes data in its region. Any exception is listed in an implementation plan with the product owner's agreement.
-- **Status:** Agreed
+- **Status:** Implemented ([foundation evidence][foundation])
 - **Notes:** AI in the hub doesn't only mean language models. Where a use case needs classification, regression, or prediction, classical machine learning is welcome. Which models and services we use is decided in [decision 0005](decisions/0005-switzerland-north-and-ai-services.md).
 - **Enforced in:** `.github/copilot-instructions.md` (Technical conventions), `.github/instructions/infra.instructions.md`
 
@@ -190,7 +192,7 @@ The spec of the hub itself. A [use case spec](../use-cases/README.md) says what 
 - **Requirement:** The hub stays deployed, so a presenter can open it at any time without preparing a deployment. Its compute scales to zero when nobody uses it. The hub's Azure costs stay below CHF 1,000 per month, and a budget alert warns before that limit is reached.
 - **Why:** Presenters need the demos at short notice, but most of the time nobody uses them. Decided by the product owner on 2026-12-21. The limit is a ceiling, and lower costs are better.
 - **How we check:** The apps run with zero replicas when idle. A budget with an alert exists for the hub's resource group. The monthly costs in Microsoft Cost Management stay below the limit.
-- **Status:** Agreed
+- **Status:** Implemented ([foundation evidence][foundation])
 - **Notes:** The first request after an idle period takes a few seconds longer while the app starts, so open the hub shortly before a meeting.
 - **Enforced in:** `.github/instructions/infra.instructions.md`
 
@@ -199,7 +201,7 @@ The spec of the hub itself. A [use case spec](../use-cases/README.md) says what 
 - **Requirement:** No hub workflow uses or requires Docker Desktop. Build deployment images in Azure whenever possible. Developers can build and test the frontend and backend without a local container runtime.
 - **Why:** The development workflow must work on machines where Docker Desktop is not licensed for use.
 - **How we check:** Build and deploy from a machine without a container runtime. Confirm the remote build and deployed image digest match. If the remote build is unavailable, report the failure without starting a local build. Pull request checks run on hosted runners without Azure access.
-- **Status:** Agreed
+- **Status:** Implemented ([foundation evidence][foundation])
 - **Notes:** [Decision 0009](decisions/0009-remote-container-builds.md) distinguishes deployment images from disposable CI images.
 - **Enforced in:** `.github/copilot-instructions.md`, `.github/instructions/implementation.instructions.md`, `.github/instructions/infra.instructions.md`
 
