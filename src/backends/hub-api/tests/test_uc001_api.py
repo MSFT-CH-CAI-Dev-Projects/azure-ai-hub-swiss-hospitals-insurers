@@ -32,7 +32,7 @@ def model(monkeypatch):
                 presentation.Block(
                     findingId=row["findingId"],
                     values=[
-                        presentation.Translated(id=f["id"], text=f["value"])
+                        presentation.Translated(id=f["id"], text=f["choices"][0])
                         for f in row["values"]
                     ],
                 )
@@ -73,7 +73,11 @@ def client(tmp_path, model):
 
 def body(case):
     snap = evaluate(case, proposed(case)[1])
-    return {**CONTEXT, "snapshot": snap.model_dump(mode="json"), "reviews": []}
+    return {
+        **CONTEXT,
+        "snapshot": presentation.seal(snap).model_dump(mode="json"),
+        "reviews": [],
+    }
 
 
 @pytest.mark.parametrize("role,status", [(None, 401), ("Reader", 403)])
@@ -316,7 +320,7 @@ def test_stale_cross_case_or_invalid_reviews_never_reach_model(client, model):
     r = client.post(endpoint, json={**request, "notes": "never send this"})
     assert r.status_code == 422 and "never send" not in r.text
     request["snapshot"]["findings"][0]["evidence"][0]["document"] = "study.pdf"
-    assert client.post(endpoint, json=request).status_code == 422
+    assert client.post(endpoint, json=request).status_code == 409
     model.assert_not_awaited()
 
 
@@ -329,10 +333,78 @@ def test_client_prose_status_and_missing_conflict_sources_are_not_trusted(
     rows[5].update(
         status="present", reasonCode="fake", evidence=rows[5]["evidence"][:1]
     )
-    data = client.post(CASES + "/C/present", json=request).json()
-    assert data["findings"][3]["status"] == data["findings"][5]["status"] == "unclear"
-    assert "private input" not in model.await_args.args[-1]
-    assert "fake" not in json.dumps(data)
+    r = client.post(CASES + "/C/present", json=request)
+    assert r.status_code == 409 and r.json() == {"detail": "STALE_SNAPSHOT"}
+    model.assert_not_awaited()
+
+
+def test_uncertainty_cannot_be_removed_by_changing_only_the_status(client, model):
+    request = body("A")
+    snap = evaluate("A", [*proposed("A")[1], *proposed("B")[1]])
+    request["snapshot"] = presentation.seal(snap).model_dump(mode="json")
+    diagnosis = request["snapshot"]["findings"][3]
+    assert diagnosis["status"] == "unclear"
+    diagnosis["status"] = "present"
+    assert client.post(CASES + "/A/present", json=request).status_code == 409
+    model.assert_not_awaited()
+
+
+@pytest.mark.parametrize(
+    "action,source", [("correct", "request_form.pdf"), ("accept", "course_sheet.pdf")]
+)
+def test_review_action_must_agree_with_selected_observation(client, action, source):
+    request = body("C")
+    request["reviews"] = [
+        {"findingId": "C:clinical_condition", "action": action, "source": source}
+    ]
+    assert client.post(CASES + "/C/present", json=request).status_code == 422
+
+
+def test_unreadable_scan_is_a_handover_not_a_negative(client, monkeypatch):
+    docs = load_samples(Package(FIXTURES, "D"))
+    reader = AsyncMock(
+        side_effect=[
+            docs["request_form.pdf"],
+            LayoutError("LAYOUT_UNREADABLE"),
+            docs["study.pdf"],
+        ]
+    )
+    monkeypatch.setattr(api, "read_layout", reader)
+    monkeypatch.setattr(
+        api, "extract", AsyncMock(return_value=Extraction(facts=proposed("D")[1]))
+    )
+    snap = client.post(CASES + "/D/analyse", json=CONTEXT).json()["snapshot"]
+    result = client.post(
+        CASES + "/D/present", json={**CONTEXT, "snapshot": snap, "reviews": []}
+    ).json()
+    assert result["findings"][4]["status"] == "unclear"
+    assert result["findings"][4]["reasonCode"] == "course_unreadable"
+    assert result["findings"][0]["status"] == "present"
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Kostenübernahme bewilligt.",
+        "Prise en charge accordée.",
+        "Deny the request.",
+        "Category A. The insurer should pay for this treatment.",
+        "200 mg every 3 days",
+        "200 mg ogni 3 ore",
+    ],
+)
+def test_translations_are_limited_to_verified_choices(client, model, text):
+    echo = model.side_effect
+
+    def change(*args):
+        output = echo(*args)
+        row = output.sections[0 if text.startswith("200") else 3]
+        row.values[0] = row.values[0].model_copy(update={"text": text})
+        return output
+
+    model.side_effect = change
+    response = client.post(CASES + "/A/present", json=body("A"))
+    assert response.status_code == 503 and text not in response.text
 
 
 @pytest.mark.parametrize(

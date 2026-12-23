@@ -180,8 +180,11 @@ def supported(candidate: Candidate) -> bool:
             "karnofsky": rf"\bKarnofsky {value}\b",
             "year": rf"(?<![\d.]){value}\b",
         }
-        if field == "year" and not 1000 <= value <= 9999:
-            return False
+        if field == "year":
+            if not 1000 <= value <= 9999:
+                return False
+            if candidate.document != "study.pdf" and not re.search(r"«[^»]+»", quote):
+                return False
         return bool(re.search(patterns[field], quote))
     if not isinstance(value, str) or unique_span(quote, value) is None:
         return False
@@ -417,12 +420,26 @@ class Package:
         self.originals = {key: pages[key] for key in self.documents}
 
     def evaluate(
-        self, documents: dict[str, LayoutDocument], extracted: Extraction
+        self,
+        documents: dict[str, LayoutDocument],
+        extracted: Extraction,
+        *,
+        unreadable_course: bool = False,
     ) -> Snapshot:
-        if documents.keys() != self.documents.keys():
+        absent = {"course_sheet.pdf"} if unreadable_course else set()
+        if (
+            documents.keys() | absent != self.documents.keys()
+            or absent & documents.keys()
+        ):
             raise ExtractionError("PACKAGE_MISMATCH")
         checked = []
         for key, meta in self.documents.items():
+            if key in absent:
+                checked.extend(
+                    PageRef(document=key, page=n)
+                    for n in range(1, meta["pageCount"] + 1)
+                )
+                continue
             if [p.page_number for p in documents[key].pages] != list(
                 range(1, meta["pageCount"] + 1)
             ):
@@ -439,7 +456,11 @@ class Package:
                 if candidate.field not in rule.fields:
                     continue
                 key = candidate.document
-                original = self.originals.get(key, {}).get(str(candidate.page))
+                original = (
+                    self.originals.get(key, {}).get(str(candidate.page))
+                    if key in documents
+                    else None
+                )
                 if original and wrong_subject(candidate):
                     rejected_subjects.add(candidate.field)
                     continue
@@ -463,6 +484,8 @@ class Package:
                 if cited and not ({"studyCited", "title", "year"} & accepted):
                     uncertain = True
             status, reason = outcome(rule, facts, uncertain)
+            if unreadable_course and "courseHistory" in rule.fields:
+                status, reason = "unclear", "course_unreadable"
             findings.append(
                 Finding(
                     findingId=f"{self.case_id}:{rule.id}",

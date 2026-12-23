@@ -12,7 +12,7 @@ from starlette.concurrency import run_in_threadpool
 from .checklist import Package
 from .extraction import Contract, ExtractionError, extract, model_client
 from .layout import LayoutError, layout_client, read_layout
-from .presentation import Context, InvalidReview, Presentation, present
+from .presentation import Context, InvalidReview, Presentation, present, seal
 from .study import MAX_STUDY_BYTES, StudyError, read_study
 
 
@@ -123,16 +123,27 @@ def router(root: Path) -> APIRouter:
         package = package_for(case_id)
         context = await parse(request, Context)
         warning = False
+        unreadable_course = False
         try:
             async with asyncio.timeout(210):
                 documents = {}
                 async with layout_client() as client:
                     for key, meta in package.documents.items():
-                        result = await read_layout(
-                            client,
-                            paths[case_id, key].read_bytes(),
-                            expected_pages=meta["pageCount"],
-                        )
+                        try:
+                            result = await read_layout(
+                                client,
+                                paths[case_id, key].read_bytes(),
+                                expected_pages=meta["pageCount"],
+                            )
+                        except LayoutError as exc:
+                            if (
+                                str(exc) != "LAYOUT_UNREADABLE"
+                                or meta["type"] != "course_sheet"
+                            ):
+                                raise
+                            unreadable_course = True
+                            warning |= exc.deletion_warning
+                            continue
                         warning |= result.deletion_warning
                         documents[key] = result
                 async with model_client() as model:
@@ -142,7 +153,14 @@ def router(root: Path) -> APIRouter:
                         language=context.language,
                         perspective=context.perspective,
                     )
-                return {"snapshot": package.evaluate(documents, candidates)}
+                snapshot = package.evaluate(
+                    documents, candidates, unreadable_course=unreadable_course
+                )
+                return {
+                    "snapshot": seal(
+                        snapshot.model_copy(update={"deletionWarning": warning})
+                    )
+                }
         except (LayoutError, ExtractionError, TimeoutError) as exc:
             return JSONResponse(
                 {
