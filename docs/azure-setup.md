@@ -34,6 +34,23 @@ The [template](../infra/regional.bicep) pins Azure Verified Modules and disables
 
 On first provision `azd` validates the service image setting before the registry exists. The `.invalid` reference in `azure.yaml` is for that check only. The deployment module has no default image: the predeploy hook must supply the new ACR digest.
 
+## UC-001 Document Intelligence
+
+The [regional module](../infra/regional.bicep) adds a separate `FormRecognizer` S0 account in the same region as the hub. This is a **billable, per-page** service. Before provisioning, review the preview and the [two role assignments](../infra/access.bicep). The app identity and the normal deployer acting as local evaluator receive [Cognitive Services User](https://learn.microsoft.com/azure/role-based-access-control/built-in-roles/ai-machine-learning#cognitive-services-user) on this account only. This role includes permission to list keys. Local authentication is disabled; neither reader fetches or uses keys. These grants do not give anyone presenter access.
+
+After owner authorisation, follow [Preview and provision](#preview-and-provision). Confirm the custom subdomain, Swiss location, S0 SKU, disabled local authentication and account-scoped roles. Provisioning supplies `AZURE_DOCUMENT_INTELLIGENCE_ENDPOINT` for the next protected deployment. Do not copy an endpoint from a different environment.
+
+For an authorised local evaluation, select the intended `azd` environment, sign in with the evaluator's Azure CLI account and run from the repository root:
+
+```sh
+AZURE_DOCUMENT_INTELLIGENCE_ENDPOINT="$(azd env get-value AZURE_DOCUMENT_INTELLIGENCE_ENDPOINT)" \
+  uv run --locked --project src/backends/hub-api python src/backends/hub-api/check_layout.py --live
+```
+
+The [evaluation](../src/backends/hub-api/check_layout.py) reads the initial packages only (10 synthetic PDFs, 11 pages). It requests deletion of each analysis result and stops on failure. Azure can [retain inputs and results for up to 24 hours](https://learn.microsoft.com/azure/foundry/responsible-ai/document-intelligence/data-privacy-security). Never use this command on real material. Check the projected `data/synthetic/uc-001/layout-samples/` files privately before committing: only synthetic text, page/line spans, selection marks and the deletion warning flag belong there. Check both course pages in A, French accents in B, both observations in C and legible stationery text in D. Empty OCR is not proof of missing history. Do not publish raw SDK responses, operation identifiers, headers or traces.
+
+The additional French study is read from the selected bytes in memory, never sent to Layout. The [offline tests](../src/backends/hub-api/tests/test_uc001_readers.py) do not need an Azure login or any sample captures.
+
 ## Presenter access
 
 The [postprovision hook](../infra/directory/provision.py) uses the Azure CLI user's delegated Graph access, not the app identity. It derives the exact web callback from `HUB_CONTAINER_APP_NAME` and `HUB_ENVIRONMENT_DOMAIN`. It checks single-tenant sign-in, ID tokens only, normal ownership of both objects, required user assignment and the `Presenter` role. The [access decision](decisions/0008-provisioning-presenter-access.md) explains why these checks are separate from Azure resource permissions.

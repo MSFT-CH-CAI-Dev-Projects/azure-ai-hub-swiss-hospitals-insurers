@@ -1,0 +1,207 @@
+{
+  "content": "DEMO / DOSSIER FICTIF B\nPage 1 / 1\nDemande de garantie de prise en charge\nHôpital fictif des Rives-Démo, service d'oncologie, le 01.12.2026\nMadame la Médecin-conseil, Monsieur le Médecin-conseil,\nJe vous écris au sujet de Béatrice Exemple, née le 14.05.1970, assurée auprès de la Caisse Démo sous le numéro DEMO-0002.\nJe sollicite, avant le début du traitement, la prise en charge d'Exempline B, 120 mg toutes les 3 semaines. J'invoque l'art. 71a OAMal : le médicament figure sur la liste des spécialités, mais l'emploi envisagé sort de la limitation.\nIl s'agit d'un carcinome fictif de sous-type Démo-B. Aucun autre médicament de la liste ne convient à ce sous-type.\nDu 02.03.2026 au 15.09.2026, la patiente a reçu le traitement fictif Modèle B1. Une progression a été constatée le 20.09.2026. Le 30.11.2026, son état général correspondait à un indice ECOG 1.\nSans ce traitement, je m'attends à une progression. Avec celui-ci, l'objectif est une stabilisation, sans garantie de résultat.\nJe me réfère à la publication de Beispiel et al., 2025 : «Exempline B et le sous-type Démo-B».\nAvec mes salutations distinguées,\nDre Béatrice Démo, service d'oncologie\nDonnées synthétiques. Document généré par IA, sans validation clinique.\nPersonnes, institutions, médicaments et études fictifs. Aucun usage clinique.",
+  "pages": [
+    {
+      "page_number": 1,
+      "spans": [
+        {
+          "offset": 0,
+          "length": 1306
+        }
+      ],
+      "lines": [
+        {
+          "content": "DEMO / DOSSIER FICTIF B",
+          "spans": [
+            {
+              "offset": 0,
+              "length": 23
+            }
+          ]
+        },
+        {
+          "content": "Page 1 / 1",
+          "spans": [
+            {
+              "offset": 24,
+              "length": 10
+            }
+          ]
+        },
+        {
+          "content": "Demande de garantie de prise en charge",
+          "spans": [
+            {
+              "offset": 35,
+              "length": 38
+            }
+          ]
+        },
+        {
+          "content": "Hôpital fictif des Rives-Démo, service d'oncologie, le 01.12.2026",
+          "spans": [
+            {
+              "offset": 74,
+              "length": 65
+            }
+          ]
+        },
+        {
+          "content": "Madame la Médecin-conseil, Monsieur le Médecin-conseil,",
+          "spans": [
+            {
+              "offset": 140,
+              "length": 55
+            }
+          ]
+        },
+        {
+          "content": "Je vous écris au sujet de Béatrice Exemple, née le 14.05.1970, assurée auprès de la Caisse Démo",
+          "spans": [
+            {
+              "offset": 196,
+              "length": 95
+            }
+          ]
+        },
+        {
+          "content": "sous le numéro DEMO-0002.",
+          "spans": [
+            {
+              "offset": 292,
+              "length": 25
+            }
+          ]
+        },
+        {
+          "content": "Je sollicite, avant le début du traitement, la prise en charge d'Exempline B, 120 mg toutes les 3",
+          "spans": [
+            {
+              "offset": 318,
+              "length": 97
+            }
+          ]
+        },
+        {
+          "content": "semaines. J'invoque l'art. 71a OAMal : le médicament figure sur la liste des spécialités, mais l'emploi",
+          "spans": [
+            {
+              "offset": 416,
+              "length": 103
+            }
+          ]
+        },
+        {
+          "content": "envisagé sort de la limitation.",
+          "spans": [
+            {
+              "offset": 520,
+              "length": 31
+            }
+          ]
+        },
+        {
+          "content": "Il s'agit d'un carcinome fictif de sous-type Démo-B. Aucun autre médicament de la liste ne convient à",
+          "spans": [
+            {
+              "offset": 552,
+              "length": 101
+            }
+          ]
+        },
+        {
+          "content": "ce sous-type.",
+          "spans": [
+            {
+              "offset": 654,
+              "length": 13
+            }
+          ]
+        },
+        {
+          "content": "Du 02.03.2026 au 15.09.2026, la patiente a reçu le traitement fictif Modèle B1. Une progression a été",
+          "spans": [
+            {
+              "offset": 668,
+              "length": 101
+            }
+          ]
+        },
+        {
+          "content": "constatée le 20.09.2026. Le 30.11.2026, son état général correspondait à un indice ECOG 1.",
+          "spans": [
+            {
+              "offset": 770,
+              "length": 90
+            }
+          ]
+        },
+        {
+          "content": "Sans ce traitement, je m'attends à une progression. Avec celui-ci, l'objectif est une stabilisation, sans",
+          "spans": [
+            {
+              "offset": 861,
+              "length": 105
+            }
+          ]
+        },
+        {
+          "content": "garantie de résultat.",
+          "spans": [
+            {
+              "offset": 967,
+              "length": 21
+            }
+          ]
+        },
+        {
+          "content": "Je me réfère à la publication de Beispiel et al., 2025 : «Exempline B et le sous-type Démo-B».",
+          "spans": [
+            {
+              "offset": 989,
+              "length": 94
+            }
+          ]
+        },
+        {
+          "content": "Avec mes salutations distinguées,",
+          "spans": [
+            {
+              "offset": 1084,
+              "length": 33
+            }
+          ]
+        },
+        {
+          "content": "Dre Béatrice Démo, service d'oncologie",
+          "spans": [
+            {
+              "offset": 1118,
+              "length": 38
+            }
+          ]
+        },
+        {
+          "content": "Données synthétiques. Document généré par IA, sans validation clinique.",
+          "spans": [
+            {
+              "offset": 1157,
+              "length": 71
+            }
+          ]
+        },
+        {
+          "content": "Personnes, institutions, médicaments et études fictifs. Aucun usage clinique.",
+          "spans": [
+            {
+              "offset": 1229,
+              "length": 77
+            }
+          ]
+        }
+      ],
+      "selection_marks": []
+    }
+  ],
+  "deletion_warning": false
+}

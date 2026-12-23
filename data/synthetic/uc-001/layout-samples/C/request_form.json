@@ -1,0 +1,375 @@
+{
+  "content": "Seite 1 / 1\nDEMO / FIKTIVES DOSSIER C\nGesuch um Kostengutsprache\nPersonalien und Police\nCarla Testfall, 03.08.1974, Demo Krankenkasse AG, DEMO-0003\nArzneimittel und Dosis\nMusterlin C, 80 mg alle 2 Wochen\nRechtsgrundlage\n[x] Art. 71a KVV [ ] Art. 71b KVV [ ] Art. 71c KVV :selected:\nGeltungsbereich\nAuf der Spezialitätenliste, ausserhalb der Limitation.\nTherapiedauer\nZunächst bis zur ersten Verlaufskontrolle.\nBegründung\n[x] Nebenwirkungen unter dem gelisteten Präparat Listenmuster C: :selected: Hautausschlag und Juckreiz.\nDiagnose\nFiktives Lymphom Demo-C\nVorbehandlung\nSiehe beiliegendes Verlaufsblatt.\nKlinischer Zustand\nECOG 1 am 30.11.2026.\nPrognose ohne Therapie\nWeiteres Fortschreiten der Erkrankung erwartet.\nPrognose mit Therapie\nStabilisierung angestrebt, Verlauf offen.\nErste Beurteilung\nNach 4 Zyklen (8 Wochen).\nPublikation\n«Musterlin C beim Lymphom Demo-C», Beispiel et al., 2025 (Beilage).\nBemerkungen\nGesuch vor Therapiebeginn.\nAntrag\nDr. med. Cora Beispiel, Demo Spital Nordstadt, Onkologie, 01.12.2026\nSynthetische Daten. Mit KI erstellt, nicht klinisch geprüft.\nPersonen, Einrichtungen, Arzneimittel und Studien sind fiktiv. Nicht für den klinischen Einsatz. :unselected: :unselected:",
+  "pages": [
+    {
+      "page_number": 1,
+      "spans": [
+        {
+          "offset": 0,
+          "length": 1204
+        }
+      ],
+      "lines": [
+        {
+          "content": "Seite 1 / 1",
+          "spans": [
+            {
+              "offset": 0,
+              "length": 11
+            }
+          ]
+        },
+        {
+          "content": "DEMO / FIKTIVES DOSSIER C",
+          "spans": [
+            {
+              "offset": 12,
+              "length": 25
+            }
+          ]
+        },
+        {
+          "content": "Gesuch um Kostengutsprache",
+          "spans": [
+            {
+              "offset": 38,
+              "length": 26
+            }
+          ]
+        },
+        {
+          "content": "Personalien und Police",
+          "spans": [
+            {
+              "offset": 65,
+              "length": 22
+            }
+          ]
+        },
+        {
+          "content": "Carla Testfall, 03.08.1974, Demo Krankenkasse AG, DEMO-0003",
+          "spans": [
+            {
+              "offset": 88,
+              "length": 59
+            }
+          ]
+        },
+        {
+          "content": "Arzneimittel und Dosis",
+          "spans": [
+            {
+              "offset": 148,
+              "length": 22
+            }
+          ]
+        },
+        {
+          "content": "Musterlin C, 80 mg alle 2 Wochen",
+          "spans": [
+            {
+              "offset": 171,
+              "length": 32
+            }
+          ]
+        },
+        {
+          "content": "Rechtsgrundlage",
+          "spans": [
+            {
+              "offset": 204,
+              "length": 15
+            }
+          ]
+        },
+        {
+          "content": "[x] Art. 71a KVV [ ] Art. 71b KVV [ ] Art. 71c KVV",
+          "spans": [
+            {
+              "offset": 220,
+              "length": 50
+            }
+          ]
+        },
+        {
+          "content": "Geltungsbereich",
+          "spans": [
+            {
+              "offset": 282,
+              "length": 15
+            }
+          ]
+        },
+        {
+          "content": "Auf der Spezialitätenliste, ausserhalb der Limitation.",
+          "spans": [
+            {
+              "offset": 298,
+              "length": 54
+            }
+          ]
+        },
+        {
+          "content": "Therapiedauer",
+          "spans": [
+            {
+              "offset": 353,
+              "length": 13
+            }
+          ]
+        },
+        {
+          "content": "Zunächst bis zur ersten Verlaufskontrolle.",
+          "spans": [
+            {
+              "offset": 367,
+              "length": 42
+            }
+          ]
+        },
+        {
+          "content": "Begründung",
+          "spans": [
+            {
+              "offset": 410,
+              "length": 10
+            }
+          ]
+        },
+        {
+          "content": "[x] Nebenwirkungen unter dem gelisteten Präparat Listenmuster C:",
+          "spans": [
+            {
+              "offset": 421,
+              "length": 64
+            }
+          ]
+        },
+        {
+          "content": "Hautausschlag und Juckreiz.",
+          "spans": [
+            {
+              "offset": 497,
+              "length": 27
+            }
+          ]
+        },
+        {
+          "content": "Diagnose",
+          "spans": [
+            {
+              "offset": 525,
+              "length": 8
+            }
+          ]
+        },
+        {
+          "content": "Fiktives Lymphom Demo-C",
+          "spans": [
+            {
+              "offset": 534,
+              "length": 23
+            }
+          ]
+        },
+        {
+          "content": "Vorbehandlung",
+          "spans": [
+            {
+              "offset": 558,
+              "length": 13
+            }
+          ]
+        },
+        {
+          "content": "Siehe beiliegendes Verlaufsblatt.",
+          "spans": [
+            {
+              "offset": 572,
+              "length": 33
+            }
+          ]
+        },
+        {
+          "content": "Klinischer Zustand",
+          "spans": [
+            {
+              "offset": 606,
+              "length": 18
+            }
+          ]
+        },
+        {
+          "content": "ECOG 1 am 30.11.2026.",
+          "spans": [
+            {
+              "offset": 625,
+              "length": 21
+            }
+          ]
+        },
+        {
+          "content": "Prognose ohne Therapie",
+          "spans": [
+            {
+              "offset": 647,
+              "length": 22
+            }
+          ]
+        },
+        {
+          "content": "Weiteres Fortschreiten der Erkrankung erwartet.",
+          "spans": [
+            {
+              "offset": 670,
+              "length": 47
+            }
+          ]
+        },
+        {
+          "content": "Prognose mit Therapie",
+          "spans": [
+            {
+              "offset": 718,
+              "length": 21
+            }
+          ]
+        },
+        {
+          "content": "Stabilisierung angestrebt, Verlauf offen.",
+          "spans": [
+            {
+              "offset": 740,
+              "length": 41
+            }
+          ]
+        },
+        {
+          "content": "Erste Beurteilung",
+          "spans": [
+            {
+              "offset": 782,
+              "length": 17
+            }
+          ]
+        },
+        {
+          "content": "Nach 4 Zyklen (8 Wochen).",
+          "spans": [
+            {
+              "offset": 800,
+              "length": 25
+            }
+          ]
+        },
+        {
+          "content": "Publikation",
+          "spans": [
+            {
+              "offset": 826,
+              "length": 11
+            }
+          ]
+        },
+        {
+          "content": "«Musterlin C beim Lymphom Demo-C», Beispiel et al., 2025 (Beilage).",
+          "spans": [
+            {
+              "offset": 838,
+              "length": 67
+            }
+          ]
+        },
+        {
+          "content": "Bemerkungen",
+          "spans": [
+            {
+              "offset": 906,
+              "length": 11
+            }
+          ]
+        },
+        {
+          "content": "Gesuch vor Therapiebeginn.",
+          "spans": [
+            {
+              "offset": 918,
+              "length": 26
+            }
+          ]
+        },
+        {
+          "content": "Antrag",
+          "spans": [
+            {
+              "offset": 945,
+              "length": 6
+            }
+          ]
+        },
+        {
+          "content": "Dr. med. Cora Beispiel, Demo Spital Nordstadt, Onkologie, 01.12.2026",
+          "spans": [
+            {
+              "offset": 952,
+              "length": 68
+            }
+          ]
+        },
+        {
+          "content": "Synthetische Daten. Mit KI erstellt, nicht klinisch geprüft.",
+          "spans": [
+            {
+              "offset": 1021,
+              "length": 60
+            }
+          ]
+        },
+        {
+          "content": "Personen, Einrichtungen, Arzneimittel und Studien sind fiktiv. Nicht für den klinischen Einsatz.",
+          "spans": [
+            {
+              "offset": 1082,
+              "length": 96
+            }
+          ]
+        }
+      ],
+      "selection_marks": [
+        {
+          "state": "selected",
+          "confidence": 0.968,
+          "span": {
+            "offset": 271,
+            "length": 10
+          }
+        },
+        {
+          "state": "selected",
+          "confidence": 0.929,
+          "span": {
+            "offset": 486,
+            "length": 10
+          }
+        },
+        {
+          "state": "unselected",
+          "confidence": 0.1,
+          "span": {
+            "offset": 1179,
+            "length": 12
+          }
+        },
+        {
+          "state": "unselected",
+          "confidence": 0.1,
+          "span": {
+            "offset": 1192,
+            "length": 12
+          }
+        }
+      ]
+    }
+  ],
+  "deletion_warning": false
+}

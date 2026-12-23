@@ -71,3 +71,4 @@ output HUB_IMAGE_REPOSITORY string = regional.outputs.imageRepository
 output HUB_IDENTITY_NAME string = regional.outputs.identityName
 output AZURE_AI_ACCOUNT_NAME string = regional.outputs.aiAccountName
 output AZURE_OPENAI_DEPLOYMENT_NAME string = regional.outputs.modelDeployment
+output AZURE_DOCUMENT_INTELLIGENCE_ENDPOINT string = regional.outputs.documentEndpoint

@@ -46,7 +46,7 @@ flowchart TB
     I --> V
 ```
 
-The [foundation](hub-foundation.md#architecture) supplies hosting, sign-in, the model deployment and design components. UC-001 adds a route under `src/frontends/hub/`, a router and service code under `src/backends/hub-api/`, and a Document Intelligence module in `infra/`. No second app, external search, vector index, storage account or database is needed.
+The [foundation](hub-foundation.md#architecture) supplies hosting, sign-in, the model deployment and design components. UC-001 adds a route under `src/frontends/hub/`, a router and [document readers](../../src/backends/hub-api/src/hub_api/uc001/) in the backend, and a [Document Intelligence module](../../infra/regional.bicep). No second app, external search, vector index, storage account or database is needed.
 
 ## Azure services
 
@@ -102,6 +102,8 @@ Example: a review entry for B sent alongside the original snapshot to `/present`
 ## AI design
 
 ### Analyse once per package version
+
+The [Layout reader](../../src/backends/hub-api/src/hub_api/uc001/layout.py) uses Unicode code-point offsets into the service's document text, not PDF byte offsets. The [in-memory reader](../../src/backends/hub-api/src/hub_api/uc001/study.py) handles the supplied French study format separately (up to 2 MiB and three pages). See the [provisioning and evaluation steps](../azure-setup.md#uc-001-document-intelligence) for the local evaluator and the runtime identity.
 
 1. **Read the package.** Use Layout once per initial document, including D's scan. Preserve one-based pages, lines, spans and selection marks. Separate an unreadable or failed analysis from a successfully read page with no relevant history. B's later study goes through the separate in-memory reader, not Layout.
 2. **Extract candidates.** Keep versioned prompts and schemas with the UC-001 backend. Pass language and perspective explicitly in every AI request. Treat page-labelled text as data, not instructions. Extract the same checklist fields for both roles as typed values, source spans and discrepancies, not a localised narrative. Require every property, allow null for unknowns and reject additional properties. Never include test answers, notes or previous AI prose.

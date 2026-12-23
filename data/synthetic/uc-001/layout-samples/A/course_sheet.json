@@ -1,0 +1,327 @@
+{
+  "content": "Seite 1 / 2\nDEMO / FIKTIVES DOSSIER A\nVerlaufsblatt / Onkologie\nDemo Spital Nordstadt Anna Muster, 12.04.1961, Demo Krankenkasse AG, DEMO-0001\nDiagnose\nMetastasiertes Karzinom, fiktiver Subtyp Demo-A\n10.01.2026 / Erstvorstellung\nDie Patientin berichtet über zunehmende Müdigkeit. Der Befund wird im fiktiven Modellregister erfasst.\n15.01.2026 bis 30.04.2026 / Erste Linie\nTherapie mit Demolin A1. Bei der ersten Kontrolle unveränderter Befund.\n12.05.2026 / Verlauf\nIm Vergleich zur Voruntersuchung zeigt sich eine Zunahme der Befunde. Die erste Linie wird nicht fortgesetzt.\nSynthetische Daten. Mit KI erstellt, nicht klinisch geprüft.\nPersonen, Einrichtungen, Arzneimittel und Studien sind fiktiv. Nicht für den klinischen Einsatz.\nSeite 2 / 2\nDEMO / FIKTIVES DOSSIER A\nVerlaufsblatt / Onkologie\nDemo Spital Nordstadt Anna Muster, 12.04.1961, Demo Krankenkasse AG, DEMO-0001\nDiagnose\nMetastasiertes Karzinom, fiktiver Subtyp Demo-A\n01.06.2026 bis 15.11.2026 / Zweite Linie\nTherapie mit Demolin A2. Abbruch bei erneuter Progression.\n30.11.2026 / Sprechstunde\nECOG 1 am 30.11.2026, geht ohne Hilfe.\nGeplantes Schema\nExamplimab, 200 mg alle 3 Wochen\nWeiteres Vorgehen\nDie Kostengutsprache wird vor Beginn der geplanten Behandlung angefragt.\nSynthetische Daten. Mit KI erstellt, nicht klinisch geprüft.\nPersonen, Einrichtungen, Arzneimittel und Studien sind fiktiv. Nicht für den klinischen Einsatz.",
+  "pages": [
+    {
+      "page_number": 1,
+      "spans": [
+        {
+          "offset": 0,
+          "length": 732
+        }
+      ],
+      "lines": [
+        {
+          "content": "Seite 1 / 2",
+          "spans": [
+            {
+              "offset": 0,
+              "length": 11
+            }
+          ]
+        },
+        {
+          "content": "DEMO / FIKTIVES DOSSIER A",
+          "spans": [
+            {
+              "offset": 12,
+              "length": 25
+            }
+          ]
+        },
+        {
+          "content": "Verlaufsblatt / Onkologie",
+          "spans": [
+            {
+              "offset": 38,
+              "length": 25
+            }
+          ]
+        },
+        {
+          "content": "Demo Spital Nordstadt",
+          "spans": [
+            {
+              "offset": 64,
+              "length": 21
+            }
+          ]
+        },
+        {
+          "content": "Anna Muster, 12.04.1961, Demo Krankenkasse AG, DEMO-0001",
+          "spans": [
+            {
+              "offset": 86,
+              "length": 56
+            }
+          ]
+        },
+        {
+          "content": "Diagnose",
+          "spans": [
+            {
+              "offset": 143,
+              "length": 8
+            }
+          ]
+        },
+        {
+          "content": "Metastasiertes Karzinom, fiktiver Subtyp Demo-A",
+          "spans": [
+            {
+              "offset": 152,
+              "length": 47
+            }
+          ]
+        },
+        {
+          "content": "10.01.2026 / Erstvorstellung",
+          "spans": [
+            {
+              "offset": 200,
+              "length": 28
+            }
+          ]
+        },
+        {
+          "content": "Die Patientin berichtet über zunehmende Müdigkeit. Der Befund wird im fiktiven Modellregister erfasst.",
+          "spans": [
+            {
+              "offset": 229,
+              "length": 102
+            }
+          ]
+        },
+        {
+          "content": "15.01.2026 bis 30.04.2026 / Erste Linie",
+          "spans": [
+            {
+              "offset": 332,
+              "length": 39
+            }
+          ]
+        },
+        {
+          "content": "Therapie mit Demolin A1. Bei der ersten Kontrolle unveränderter Befund.",
+          "spans": [
+            {
+              "offset": 372,
+              "length": 71
+            }
+          ]
+        },
+        {
+          "content": "12.05.2026 / Verlauf",
+          "spans": [
+            {
+              "offset": 444,
+              "length": 20
+            }
+          ]
+        },
+        {
+          "content": "Im Vergleich zur Voruntersuchung zeigt sich eine Zunahme der Befunde. Die erste Linie wird nicht",
+          "spans": [
+            {
+              "offset": 465,
+              "length": 96
+            }
+          ]
+        },
+        {
+          "content": "fortgesetzt.",
+          "spans": [
+            {
+              "offset": 562,
+              "length": 12
+            }
+          ]
+        },
+        {
+          "content": "Synthetische Daten. Mit KI erstellt, nicht klinisch geprüft.",
+          "spans": [
+            {
+              "offset": 575,
+              "length": 60
+            }
+          ]
+        },
+        {
+          "content": "Personen, Einrichtungen, Arzneimittel und Studien sind fiktiv. Nicht für den klinischen Einsatz.",
+          "spans": [
+            {
+              "offset": 636,
+              "length": 96
+            }
+          ]
+        }
+      ],
+      "selection_marks": []
+    },
+    {
+      "page_number": 2,
+      "spans": [
+        {
+          "offset": 733,
+          "length": 663
+        }
+      ],
+      "lines": [
+        {
+          "content": "Seite 2 / 2",
+          "spans": [
+            {
+              "offset": 733,
+              "length": 11
+            }
+          ]
+        },
+        {
+          "content": "DEMO / FIKTIVES DOSSIER A",
+          "spans": [
+            {
+              "offset": 745,
+              "length": 25
+            }
+          ]
+        },
+        {
+          "content": "Verlaufsblatt / Onkologie",
+          "spans": [
+            {
+              "offset": 771,
+              "length": 25
+            }
+          ]
+        },
+        {
+          "content": "Demo Spital Nordstadt",
+          "spans": [
+            {
+              "offset": 797,
+              "length": 21
+            }
+          ]
+        },
+        {
+          "content": "Anna Muster, 12.04.1961, Demo Krankenkasse AG, DEMO-0001",
+          "spans": [
+            {
+              "offset": 819,
+              "length": 56
+            }
+          ]
+        },
+        {
+          "content": "Diagnose",
+          "spans": [
+            {
+              "offset": 876,
+              "length": 8
+            }
+          ]
+        },
+        {
+          "content": "Metastasiertes Karzinom, fiktiver Subtyp Demo-A",
+          "spans": [
+            {
+              "offset": 885,
+              "length": 47
+            }
+          ]
+        },
+        {
+          "content": "01.06.2026 bis 15.11.2026 / Zweite Linie",
+          "spans": [
+            {
+              "offset": 933,
+              "length": 40
+            }
+          ]
+        },
+        {
+          "content": "Therapie mit Demolin A2. Abbruch bei erneuter Progression.",
+          "spans": [
+            {
+              "offset": 974,
+              "length": 58
+            }
+          ]
+        },
+        {
+          "content": "30.11.2026 / Sprechstunde",
+          "spans": [
+            {
+              "offset": 1033,
+              "length": 25
+            }
+          ]
+        },
+        {
+          "content": "ECOG 1 am 30.11.2026, geht ohne Hilfe.",
+          "spans": [
+            {
+              "offset": 1059,
+              "length": 38
+            }
+          ]
+        },
+        {
+          "content": "Geplantes Schema",
+          "spans": [
+            {
+              "offset": 1098,
+              "length": 16
+            }
+          ]
+        },
+        {
+          "content": "Examplimab, 200 mg alle 3 Wochen",
+          "spans": [
+            {
+              "offset": 1115,
+              "length": 32
+            }
+          ]
+        },
+        {
+          "content": "Weiteres Vorgehen",
+          "spans": [
+            {
+              "offset": 1148,
+              "length": 17
+            }
+          ]
+        },
+        {
+          "content": "Die Kostengutsprache wird vor Beginn der geplanten Behandlung angefragt.",
+          "spans": [
+            {
+              "offset": 1166,
+              "length": 72
+            }
+          ]
+        },
+        {
+          "content": "Synthetische Daten. Mit KI erstellt, nicht klinisch geprüft.",
+          "spans": [
+            {
+              "offset": 1239,
+              "length": 60
+            }
+          ]
+        },
+        {
+          "content": "Personen, Einrichtungen, Arzneimittel und Studien sind fiktiv. Nicht für den klinischen Einsatz.",
+          "spans": [
+            {
+              "offset": 1300,
+              "length": 96
+            }
+          ]
+        }
+      ],
+      "selection_marks": []
+    }
+  ],
+  "deletion_warning": false
+}

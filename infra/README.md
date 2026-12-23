@@ -3,7 +3,7 @@
 [Regional deployment instructions](../docs/azure-setup.md) cover local settings, preview, provisioning and cleanup.
 
 - [azure.yaml](../azure.yaml) selects the [subscription entry point](main.bicep). [main.bicepparam](main.bicepparam) reads the selected environment at deployment time.
-- [regional.bicep](regional.bicep) creates the group-scoped budget, managed identity, registry, Log Analytics workspace, Container Apps environment and regional model. The budget precedes billable resources.
+- [regional.bicep](regional.bicep) creates the group-scoped budget, managed identity, registry, Log Analytics workspace, Container Apps environment, regional model and dedicated [UC-001 Document Intelligence account](../docs/azure-setup.md#uc-001-document-intelligence). The budget precedes billable resources.
 - [access.bicep](access.bicep) grants the runtime and developer only the roles this workload needs. Its GUIDs are public built-in role definitions, not environment identifiers.
 - [directory/provision.py](directory/provision.py) runs after provisioning to configure the dedicated Entra application, its service principal and direct user assignments. It runs on the operator's machine and is not included in the app image.
 - [Dockerfile](Dockerfile) is the image recipe. Provisioning the base does not build or deploy the app.
