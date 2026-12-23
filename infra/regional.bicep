@@ -159,65 +159,6 @@ module documents 'br/public:avm/res/cognitive-services/account:0.19.3' = {
   }
 }
 
-// The built-in crypto role also permits operations unrelated to snapshot signing.
-resource signer 'Microsoft.Authorization/roleDefinitions@2022-04-01' = {
-  name: guid(resourceGroup().id, 'uc-001-snapshot-signer')
-  properties: {
-    roleName: 'UC-001 snapshot signer ${resourceToken}'
-    type: 'CustomRole'
-    assignableScopes: [resourceGroup().id]
-    permissions: [
-      {
-        actions: []
-        dataActions: [
-          'Microsoft.KeyVault/vaults/keys/read'
-          'Microsoft.KeyVault/vaults/keys/sign/action'
-          'Microsoft.KeyVault/vaults/keys/verify/action'
-        ]
-      }
-    ]
-  }
-}
-
-module snapshots 'br/public:avm/res/key-vault/vault:0.15.0' = {
-  name: 'snapshots-${resourceToken}'
-  dependsOn: [budget]
-  params: {
-    name: 'kv-hub-${resourceToken}'
-    location: location
-    tags: tags
-    enableTelemetry: false
-    sku: 'standard'
-    enableRbacAuthorization: true
-    enableSoftDelete: true
-    enablePurgeProtection: true
-    enableVaultForDeployment: false
-    enableVaultForDiskEncryption: false
-    enableVaultForTemplateDeployment: false
-    publicNetworkAccess: 'Enabled'
-    networkAcls: {
-      bypass: 'None'
-      defaultAction: 'Allow'
-    }
-    keys: [
-      {
-        name: 'uc-001-snapshot'
-        tags: tags
-        kty: 'RSA'
-        keySize: 2048
-        keyOps: ['sign', 'verify']
-        roleAssignments: [
-          {
-            roleDefinitionIdOrName: signer.name
-            principalId: identity.outputs.principalId
-            principalType: 'ServicePrincipal'
-          }
-        ]
-      }
-    ]
-  }
-}
-
 module access './access.bicep' = {
   name: 'access-${resourceToken}'
   params: {
@@ -239,4 +180,3 @@ output identityName string = identity.outputs.name
 output aiAccountName string = foundry.outputs.name
 output modelDeployment string = deploymentName
 output documentEndpoint string = documents.outputs.endpoint
-output snapshotKeyUri string = snapshots.outputs.keys[0].uri

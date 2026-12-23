@@ -1,13 +1,15 @@
 """Recheck the tab's snapshot before translating any source-backed values."""
 
+import hmac
 import json
 import re
+import secrets
 from collections import Counter
 from typing import Literal
 
 from pydantic import Field
 
-from .checklist import Finding, Package, PageRef, original_fact, outcome
+from .checklist import Finding, Package, PageRef, Snapshot, original_fact, outcome
 from .extraction import (
     Candidate,
     Contract,
@@ -17,8 +19,24 @@ from .extraction import (
     model_client,
     structured,
 )
-from .signing import SignedSnapshot, authentic
 from .vocabulary import choices
+
+# Only an integrity key lives in process memory, never an identity or case.
+# A server restart makes prior snapshots stale rather than trusting lost OCR flags.
+_KEY = secrets.token_bytes(32)
+
+
+class SignedSnapshot(Snapshot):
+    proof: str = Field(pattern="^[0-9a-f]{64}$")
+
+
+def digest(snapshot: Snapshot) -> str:
+    payload = snapshot.model_dump_json(exclude={"proof"}).encode()
+    return hmac.digest(_KEY, payload, "sha256").hex()
+
+
+def seal(snapshot: Snapshot) -> SignedSnapshot:
+    return SignedSnapshot(**snapshot.model_dump(), proof=digest(snapshot))
 
 
 class Context(Contract):
@@ -49,15 +67,15 @@ class InvalidReview(Exception):
     """Invalid package, evidence membership or action."""
 
 
-async def recheck(package: Package, snapshot: SignedSnapshot) -> list[Finding]:
+def recheck(package: Package, snapshot: SignedSnapshot) -> list[Finding]:
     ids = [f"{package.case_id}:{rule.id}" for rule in package.rules.items]
     if (
-        snapshot.caseId != package.case_id
+        not hmac.compare_digest(snapshot.proof, digest(snapshot))
+        or snapshot.caseId != package.case_id
         or snapshot.fixtureVersion != package.version
         or snapshot.checklistVersion != package.rules.checklistVersion
         or snapshot.documents != tuple(package.documents)
         or [f.findingId for f in snapshot.findings] != ids
-        or not await authentic(snapshot)
     ):
         raise InvalidReview("STALE_SNAPSHOT")
     pages = tuple(
@@ -314,7 +332,7 @@ def display_values(row: dict, translations: dict) -> None:
 
 
 async def present(package: Package, request: Presentation) -> dict:
-    findings = await recheck(package, request.snapshot)
+    findings = recheck(package, request.snapshot)
     reviews = {entry.findingId: entry for entry in request.reviews}
     if len(reviews) != len(request.reviews) or not reviews.keys() <= {
         f.findingId for f in findings

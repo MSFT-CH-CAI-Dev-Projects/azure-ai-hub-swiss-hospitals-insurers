@@ -368,7 +368,7 @@ Not assessed by the demo: benefit, benefit category, price, eligibility, decisio
   - Case B shows a cited-but-unattached study and the missing mandatory information in a French letter. Adding the study from the prepared list or as an uploaded PDF closes the open item, and the upload screen asks for synthetic documents only. Case C shows both conflicting values and records the physician's choice. Case D reports that nothing was found.
   - The insurer view shows a factual case sheet with no benefit score, benefit category, price, or approval or rejection recommendation.
   - Switching perspectives keeps the same case and the selected language.
-  - The physician's choices and uploaded documents stay in the browser session only, and "Reset demo" returns all cases to their initial state.
+  - The physician's choices and uploaded documents stay in the browser session only, and "Reset demo" returns all cases to their initial state. If the live analysis can no longer be verified after a break, the presenter chooses whether to run it again. Changed findings need fresh review before the package can be marked ready again.
   - Every demo screen identifies the active perspective, shows that the data is synthetic, and marks AI-generated content as requiring human review. The demo states that the fictional medical documents were made with AI and not reviewed by a clinician.
   - AI output follows the selected language (German, French, Italian, or English), also for the French documents of Case B. Quotes stay in the language of the document.
 
@@ -391,7 +391,6 @@ Fixtures go in `data/synthetic/uc-001/`. All names, numbers, studies, and medici
 - [Document readers](../src/backends/hub-api/src/hub_api/uc001/) and [Document Intelligence setup](../docs/azure-setup.md#uc-001-document-intelligence)
 - [Fact extraction](../src/backends/hub-api/src/hub_api/uc001/extraction.py) and [source-linked checklist](../src/backends/hub-api/src/hub_api/uc001/checklist.py)
 - [Protected package API](../src/backends/hub-api/src/hub_api/uc001/api.py) and [physician review and insurer draft](../src/backends/hub-api/src/hub_api/uc001/presentation.py)
-- [Snapshot integrity](../src/backends/hub-api/src/hub_api/uc001/signing.py) and [signing infrastructure](../infra/regional.bicep)
 - [Parent issue #9](https://github.com/MSFT-CH-CAI-Dev-Projects/azure-ai-hub-swiss-hospitals-insurers/issues/9)
 - Workshop: [2026-12-18-swiss-healthcare-ai-use-cases](../workshops/2026-12-18-swiss-healthcare-ai-use-cases/README.md)
 - Workshop source: [KI-Anwendungsfaelle-Gesundheitswesen-Public.pdf](../workshops/2026-12-18-swiss-healthcare-ai-use-cases/KI-Anwendungsfaelle-Gesundheitswesen-Public.pdf)

@@ -1,24 +1,15 @@
-import asyncio
 import json
-import multiprocessing
-from concurrent.futures import ProcessPoolExecutor
 from contextlib import asynccontextmanager
-from types import SimpleNamespace
-from unittest.mock import AsyncMock, patch
+from unittest.mock import AsyncMock
 
 import pytest
-from azure.core.exceptions import AzureError, ResourceNotFoundError
-from azure.keyvault.keys import KeyVaultKey
-from azure.keyvault.keys.crypto import SignatureAlgorithm, SignResult
-from cryptography.hazmat.primitives import hashes
-from cryptography.hazmat.primitives.asymmetric import padding, rsa, utils
 from fastapi.testclient import TestClient
 from test_uc001_extraction import evaluate, proposed
 
 from check_extraction import FIXTURES, load_samples
 from hub_api.access import Claim, Principal
 from hub_api.main import create_app
-from hub_api.uc001 import api, presentation, signing
+from hub_api.uc001 import api, presentation
 from hub_api.uc001.checklist import Package
 from hub_api.uc001.extraction import Extraction, ExtractionError
 from hub_api.uc001.layout import LayoutError
@@ -26,7 +17,6 @@ from hub_api.uc001.study import MAX_STUDY_BYTES
 
 CASES = "/api/uc-001/cases"
 CONTEXT = {"language": "fr", "perspective": "insurer"}
-KEY_URI = "https://kv-hub-aaaaaaaaaaaaa.vault.azure.net/keys/uc-001-snapshot"
 
 
 @asynccontextmanager
@@ -85,7 +75,7 @@ def body(case):
     snap = evaluate(case, proposed(case)[1])
     return {
         **CONTEXT,
-        "snapshot": asyncio.run(signing.seal(snap)).model_dump(mode="json"),
+        "snapshot": presentation.seal(snap).model_dump(mode="json"),
         "reviews": [],
     }
 
@@ -200,120 +190,6 @@ def test_analyse_reads_only_initial_documents_and_propagates_failures(
         "deletionWarning": True,
     }
     extraction.assert_awaited_once()
-
-
-@pytest.fixture
-def container(monkeypatch):
-    monkeypatch.setenv("CONTAINER_APP_NAME", "ca-hub-aaaaaaaaaaaaa")
-    monkeypatch.setenv("UC001_SNAPSHOT_KEY_URI", KEY_URI)
-    monkeypatch.setenv("AZURE_TOKEN_CREDENTIALS", "ManagedIdentityCredential")
-    monkeypatch.setenv("AZURE_CLIENT_ID", "test-identity")
-    monkeypatch.setattr(signing, "DefaultAzureCredential", lambda **kw: AsyncMock())
-
-
-def public_key(version, modulus, uri=KEY_URI):
-    return KeyVaultKey(
-        f"{uri}/{version}",
-        attributes=SimpleNamespace(enabled=True, not_before=None, expires=None),
-        kty="RSA",
-        key_ops=["sign", "verify"],
-        n=modulus,
-        e=b"\x01\x00\x01",
-    )
-
-
-def verify_in_new_process(snapshot_json, public_keys):
-    # The new process gets public material only, with a different latest version.
-    async def lookup(name, version=None):
-        assert name == "uc-001-snapshot"
-        selected = version or "b" * 32
-        return public_key(
-            selected, public_keys[selected], KEY_URI.replace("/keys/", ":443/keys/")
-        )
-
-    with (
-        patch.object(signing, "DefaultAzureCredential", return_value=AsyncMock()),
-        patch.object(signing.KeyClient, "get_key", side_effect=lookup),
-    ):
-        snapshot = signing.SignedSnapshot.model_validate_json(snapshot_json)
-        return asyncio.run(signing.authentic(snapshot))
-
-
-def test_replica_handoff_and_rotation_preserve_only_the_original_analysis(
-    client, model, container, monkeypatch
-):
-    private = rsa.generate_private_key(public_exponent=65537, key_size=2048)
-    other = rsa.generate_private_key(public_exponent=65537, key_size=2048)
-    keys = {
-        version: key.public_key().public_numbers().n.to_bytes(256, "big")
-        for version, key in [("a" * 32, private), ("b" * 32, other)]
-    }
-    latest = "a" * 32
-
-    async def lookup(name, version=None):
-        selected = version or latest
-        return public_key(selected, keys[selected])
-
-    async def sign(crypto, algorithm, digest):
-        assert crypto.key_id == f"{KEY_URI}/{latest}"
-        assert algorithm == SignatureAlgorithm.ps256 and len(digest) == 32
-        signature = private.sign(
-            digest,
-            padding.PSS(mgf=padding.MGF1(hashes.SHA256()), salt_length=32),
-            utils.Prehashed(hashes.SHA256()),
-        )
-        return SignResult(crypto.key_id, algorithm, signature)
-
-    monkeypatch.setattr(signing.KeyClient, "get_key", AsyncMock(side_effect=lookup))
-    monkeypatch.setattr(signing.CryptographyClient, "sign", sign)
-    monkeypatch.setenv(
-        "UC001_SNAPSHOT_KEY_URI", KEY_URI.replace("/keys/", ":443/keys/")
-    )
-    request = body("B")
-    monkeypatch.setenv("UC001_SNAPSHOT_KEY_URI", KEY_URI)
-    latest = "b" * 32
-    snapshot = request["snapshot"]
-    with ProcessPoolExecutor(
-        max_workers=1, mp_context=multiprocessing.get_context("spawn")
-    ) as pool:
-        assert pool.submit(verify_in_new_process, json.dumps(snapshot), keys).result(20)
-    endpoint = CASES + "/B/present"
-    assert client.post(endpoint, json=request).status_code == 200
-    snapshot["findings"][0]["status"] = "unclear"
-    assert client.post(endpoint, json=request).status_code == 409
-    model.assert_awaited_once()
-
-
-def test_vault_failures_do_not_fall_back_or_leak_details(
-    client, model, container, monkeypatch
-):
-    lookup = AsyncMock(side_effect=AzureError("private service detail"))
-    monkeypatch.setattr(signing.KeyClient, "get_key", lookup)
-    doc = load_samples(Package(FIXTURES, "B"))["physician_letter.pdf"]
-    monkeypatch.setattr(api, "read_layout", AsyncMock(return_value=doc))
-    monkeypatch.setattr(
-        api, "extract", AsyncMock(return_value=Extraction(facts=proposed("B")[1]))
-    )
-    result = client.post(CASES + "/B/analyse", json=CONTEXT)
-    assert result.status_code == 503
-    assert result.json() == {"detail": "SIGNING_UNAVAILABLE", "deletionWarning": False}
-    with monkeypatch.context() as local:
-        local.delenv("CONTAINER_APP_NAME")
-        request = body("B")
-    endpoint = CASES + "/B/present"
-    assert client.post(endpoint, json=request).status_code == 409
-    request["snapshot"]["proof"] = "a" * 32 + "." + "0" * 512
-    result = client.post(endpoint, json=request)
-    assert result.status_code == 503 and result.json() == {
-        "detail": "SIGNING_UNAVAILABLE"
-    }
-    lookup.side_effect = ResourceNotFoundError()
-    assert client.post(endpoint, json=request).status_code == 409
-    monkeypatch.setenv("UC001_SNAPSHOT_KEY_URI", KEY_URI + "/another-key")
-    result = client.post(endpoint, json=request)
-    assert result.status_code == 503
-    assert result.json() == {"detail": "SIGNING_CONFIGURATION_INVALID"}
-    model.assert_not_awaited()
 
 
 @pytest.mark.parametrize(
@@ -448,6 +324,20 @@ def test_stale_cross_case_or_invalid_reviews_never_reach_model(client, model):
     model.assert_not_awaited()
 
 
+def test_restart_invalidates_live_analysis_without_repeating_processing(
+    client, model, monkeypatch
+):
+    request = body("B")
+    endpoint = CASES + "/B/present"
+    monkeypatch.setattr(presentation, "_KEY", presentation.secrets.token_bytes(32))
+    stale = client.post(endpoint, json=request)
+    assert stale.status_code == 409 and stale.json() == {"detail": "STALE_SNAPSHOT"}
+    model.assert_not_awaited()
+    api.read_layout.assert_not_awaited()
+    api.extract.assert_not_awaited()
+    assert client.post(endpoint, json=body("B")).status_code == 200
+
+
 def test_client_prose_status_and_missing_conflict_sources_are_not_trusted(
     client, model
 ):
@@ -465,7 +355,7 @@ def test_client_prose_status_and_missing_conflict_sources_are_not_trusted(
 def test_uncertainty_cannot_be_removed_by_changing_only_the_status(client, model):
     request = body("A")
     snap = evaluate("A", [*proposed("A")[1], *proposed("B")[1]])
-    request["snapshot"] = asyncio.run(signing.seal(snap)).model_dump(mode="json")
+    request["snapshot"] = presentation.seal(snap).model_dump(mode="json")
     diagnosis = request["snapshot"]["findings"][3]
     assert diagnosis["status"] == "unclear"
     diagnosis["status"] = "present"

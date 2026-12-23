@@ -6,7 +6,6 @@ dependencies = [
     "aiohttp>=3.12,<4",
     "azure-ai-documentintelligence>=1.0.2,<1.1",
     "azure-identity>=1.24,<2",
-    "azure-keyvault-keys>=4.11,<5",
     "fastapi>=0.120,<1",
     "openai>=2,<3",
     "pydantic>=2,<3",
