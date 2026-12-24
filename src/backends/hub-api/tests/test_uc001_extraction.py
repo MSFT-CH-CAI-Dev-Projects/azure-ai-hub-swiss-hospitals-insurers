@@ -184,6 +184,36 @@ def test_redundant_description_does_not_duplicate_or_erase_the_scored_passage():
     assert evaluate("A", [*facts, wrong]).findings[5].status == "unclear"
 
 
+def test_attachment_heading_cannot_supply_the_requesting_institution():
+    _, facts = proposed("D")
+    heading = candidate(
+        "hospital", "Demo Spital Nordstadt", "Demo Spital Nordstadt", "course_sheet.pdf"
+    )
+    row = evaluate("D", [*facts, heading]).findings[10]
+    assert row.status == "present"
+    assert {fact.document for fact in row.evidence} == {"request_form.pdf"}
+    missing = [f for f in facts if f.field != "hospital"]
+    row = evaluate("D", [*missing, heading]).findings[10]
+    assert row.status == "unclear"
+    assert not any(f.field == "hospital" for f in row.evidence)
+
+
+def test_course_discontinuation_corroborates_but_never_supplies_missing_selection():
+    _, facts = proposed("C")
+    quote = (
+        "01.07.2026 bis 18.11.2026 / Vorbehandlung Therapie mit Listenmuster C. "
+        "Hautausschlag und Juckreiz führten zum Abbruch."
+    )
+    corroboration = candidate("sideEffects", "Hautausschlag", quote, "course_sheet.pdf")
+    row = evaluate("C", [*facts, corroboration]).findings[2]
+    assert [(f.document, f.value) for f in row.evidence if f.field == "listedDrug"] == [
+        ("request_form.pdf", "Listenmuster C"),
+        ("course_sheet.pdf", "Listenmuster C"),
+    ]
+    missing = [f for f in facts if f.field != "listedDrug"]
+    assert evaluate("C", [*missing, corroboration]).findings[2].status == "missing"
+
+
 def test_ambiguous_mark_is_not_rescued_by_a_different_selected_mark():
     package = Package(FIXTURES, "A")
     docs = load_samples(package)
@@ -321,9 +351,10 @@ def test_side_effects_can_be_corroborated_by_a_course_discontinuation():
     assert symptoms == "Hautausschlag und Juckreiz"
     corroboration = candidate("sideEffects", symptoms, passage, "course_sheet.pdf")
     result = evaluate("C", [*facts, corroboration]).findings[2]
-    assert (
-        result.status == "present"
-        and "führten zum Abbruch" in result.evidence[-1].quote
+    assert result.status == "present"
+    assert any(
+        f.field == "sideEffects" and "führten zum Abbruch" in f.quote
+        for f in result.evidence
     )
     not_in_source = "Andere Beschwerden führten zum Abbruch"
     assert literal_value("sideEffects", not_in_source, passage) == not_in_source
