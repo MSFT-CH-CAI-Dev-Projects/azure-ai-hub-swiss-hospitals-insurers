@@ -69,10 +69,13 @@ async function walkthrough() {
     }
   }
   await nav.getByRole("button").first().click();
-  const pdf = page.waitForResponse((response) =>
-    response.url() === `${origin}/api/uc-001/cases/B/documents/physician_letter.pdf`);
-  await button("Physician letter · Page 1").click();
-  expect((await pdf).ok()).toBe(true);
+  const [pdf] = await Promise.all([
+    page.waitForResponse((response) =>
+      response.url() === `${origin}/api/uc-001/cases/B/documents/physician_letter.pdf`),
+    button("Physician letter · Page 1").click(),
+  ]);
+  expect(pdf.ok()).toBe(true);
+  expect(pdf.headers()["content-type"]).toContain("application/pdf");
   await page.keyboard.press("Escape");
   await language("de");
   await perspective("de", "hospital");
@@ -90,7 +93,17 @@ async function liveCases() {
   for (const id of ["B", "C", "D", "A"]) {
     phase = `live ${id}`;
     await page.getByRole("button", { name: new RegExp(`Fall ${id}`) }).click();
-    await button(t.analyse).click();
+    const [analysis] = await Promise.all([
+      page.waitForResponse(`${origin}/api/uc-001/cases/${id}/analyse`, { timeout: 225_000 }),
+      button(t.analyse).click(),
+    ]);
+    const result = await analysis.json();
+    if (result.deletionWarning || result.snapshot?.deletionWarning) {
+      phase = `live ${id}: early deletion warning`;
+      throw new Error("Deletion warning");
+    }
+    expect(analysis.ok()).toBe(true);
+    expect(result.snapshot.caseId).toBe(id);
     await wait(page.locator(".case-detail:visible"));
     const items = page.getByRole("navigation").getByRole("button");
     await expect(items).toHaveCount(11);
@@ -118,8 +131,15 @@ async function liveCases() {
     } else if (id === "C") {
       await expect(items.nth(5)).toContainText(t.conflict);
       await expect(page.locator("blockquote:visible")).toHaveCount(2);
-      await button(t.useReport).click();
+      const [review] = await Promise.all([
+        page.waitForResponse(`${origin}/api/uc-001/cases/C/review`),
+        button(t.useReport).click(),
+      ]);
+      expect(review.ok()).toBe(true);
+      const condition = (await review.json()).updates.find((entry) => entry.findingId === "C:clinical_condition");
+      expect(condition).toMatchObject({ selectedSource: "course_sheet.pdf", humanValue: 2 });
       await expect(items.nth(5)).toContainText(t.corrected);
+      await expect(page.locator(".finding-values:visible")).toContainText(`ECOG 2 · ${t.files["course_sheet.pdf"]}`);
     } else if (id === "D") {
       await expect(items.nth(4)).toContainText(t.missing);
       await expect(items.filter({ hasText: t.present })).toHaveCount(10);

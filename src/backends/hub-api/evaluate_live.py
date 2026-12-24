@@ -58,6 +58,9 @@ def reference_values(row: Finding, oracle: dict, package: Package) -> list[str]:
         ]
         if not local:
             issues.append("missing-source")
+        date = oracle["values"].get("date")
+        if date and not any(f.field == "ecog" and date in f.quote for f in local):
+            issues.append("date")
         for field, value in oracle["values"].items():
             for part in value if isinstance(value, list) else [value]:
                 if field == "date" or isinstance(part, bool):
@@ -125,8 +128,6 @@ def compare(snapshot: Snapshot) -> list[str]:
                 issues.append(f"{item}:score-source")
         for field, value in oracle["values"].items():
             if field == "date":
-                if not any(value in f.quote for f in facts):
-                    issues.append(f"{item}:date")
                 continue
             for part in value if isinstance(value, list) else [value]:
                 if not any(
@@ -166,6 +167,7 @@ def check_presentation(snapshot: Snapshot, view: dict, context: dict) -> list[st
             result.get("item") != item
             or result.get("reviewState") != "open"
             or result.get("humanValue") is not None
+            or result.get("selectedSource") is not None
         ):
             issues.append(f"{item}:unexpected-edit")
         for key, primary in (("formValue", True), ("otherValue", False)):

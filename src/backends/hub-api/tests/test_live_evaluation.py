@@ -26,6 +26,12 @@ def test_live_comparison_requires_all_reference_pages_and_score_roles():
     rows = list(snapshot.findings)
     form, report = rows[5].evidence
     rows[5] = rows[5].model_copy(
+        update={"evidence": (form, report.model_copy(update={"quote": "ECOG 2"}))}
+    )
+    assert "clinical_condition:date" in compare(
+        snapshot.model_copy(update={"findings": tuple(rows)})
+    )
+    rows[5] = rows[5].model_copy(
         update={"evidence": (form, report.model_copy(update={"value": form.value}))}
     )
     assert "clinical_condition:score-source" in compare(
@@ -66,6 +72,11 @@ def test_localised_dose_and_original_evidence_are_both_checked():
         ],
     }
     assert check_presentation(run.snapshot, view, context) == []
+    view["findings"][5]["selectedSource"] = "course_sheet.pdf"
+    assert check_presentation(run.snapshot, view, context) == [
+        "clinical_condition:unexpected-edit"
+    ]
+    view["findings"][5]["selectedSource"] = None
     view["findings"][0].update(formValue="900 mg", evidence=[])
     assert set(check_presentation(run.snapshot, view, context)) == {
         "drug_and_dose:display:formValue",
