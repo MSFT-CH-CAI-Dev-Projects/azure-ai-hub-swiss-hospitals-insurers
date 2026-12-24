@@ -10,7 +10,8 @@
     "typecheck": "tsc --noEmit",
     "build": "vite build",
     "test": "vitest run",
-    "test:browser": "playwright test"
+    "test:browser": "playwright test",
+    "verify:presenter": "node tests/presenter.mjs"
   },
   "dependencies": {
     "@fontsource/selawik": "^5.2.1",

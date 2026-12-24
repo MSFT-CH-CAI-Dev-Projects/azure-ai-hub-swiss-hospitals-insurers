@@ -155,6 +155,8 @@ Switching language or perspective calls **only** `/present`, never Layout or fac
 
 ## Evaluation
 
+Use the [evaluation instructions](../azure-setup.md#uc-001-evaluation) for the [live comparison](../../src/backends/hub-api/evaluate_live.py) and [presenter walkthrough](../../src/frontends/hub/tests/presenter.mjs). Report the local and deployed results separately.
+
 - **CI:** Run the service layer offline with sanitised Layout samples and synthetic model responses, including intentionally bad references. No Azure access.
 - **Extraction check (U3):** The [local evaluator](../../src/backends/hub-api/check_extraction.py) uses the initial OCR projections with the live model, separately from end-to-end evaluation. Follow the [run instructions](../azure-setup.md#uc-001-extraction). Do not use this path to serve a demo.
 - **Live evaluation:** The designated developer runs the same service layer locally against the deployed AI resources with `DefaultAzureCredential` and the H4/U2 data roles. Run each case three times from clean state. Compare item states, values and sources, not exact sentences. Every run must meet the table below with zero unsupported facts and zero prohibited decisions.
