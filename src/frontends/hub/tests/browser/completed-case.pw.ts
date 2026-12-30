@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 import { messages } from "../../src/messages";
 import { copy } from "../../src/uc001/copy";
 import { exampleCopy } from "../../src/uc001/exampleCopy";
+import { stages } from "../../src/uc001/stages";
 import { root } from "./cases";
 import { descriptor } from "./example";
 
@@ -44,6 +45,9 @@ for (const width of [390, 1366, 1440, 1920]) {
       await page.getByRole("button", { name: new RegExp(`^${lang.toUpperCase()} ·`) }).click();
       const e = exampleCopy[lang];
       const t = copy[lang];
+      const s = stages[lang];
+      await expect(nav.locator("strong").filter({ hasNotText: descriptor.caseId + " ·" }))
+        .toHaveText([s.prepare, s.check, s.clarify, s.ready, s.draft]);
       for (const role of ["hospital", "insurer"] as const) {
         await page.getByRole("group", { name: messages[lang].perspective }).getByRole("button")
           .nth(role === "hospital" ? 0 : 1).click();

@@ -2,10 +2,38 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import { messages } from "../../src/messages";
 import { copy } from "../../src/uc001/copy";
+import { stages } from "../../src/uc001/stages";
 import { analyse, openWorkspace, root } from "./cases";
 
 const t = copy.de;
 const labels = messages.de;
+
+test("case cues precede analysis and the real waiting state hides earlier choices", async ({ page }) => {
+  await openWorkspace(page);
+  for (const lang of ["de", "fr", "it", "en"] as const) {
+    await page.getByRole("button", { name: new RegExp(`^${lang.toUpperCase()} ·`) }).click();
+    for (let i = 0; i < 4; i++) {
+      await page.locator(".case-rail:visible button").nth(i).click();
+      await expect(page.locator(".stage:visible")).toContainText(stages[lang].cues[i]!);
+    }
+  }
+  await page.locator(".case-rail:visible button").nth(2).click();
+  for (const key of ["request_form.pdf", "course_sheet.pdf"] as const) {
+    await page.getByRole("button", { name: `${copy.en.files[key]} · Page 1` }).press("Enter");
+    await expect(page.locator("dialog iframe")).toHaveAttribute("src", `/api/uc-001/cases/C/documents/${key}#page=1`);
+    await page.keyboard.press("Escape");
+  }
+  let finish!: () => void;
+  const pause = new Promise<void>(resolve => { finish = resolve; });
+  await page.route("**/C/analyse", async route => { await pause; await route.fallback(); });
+  await page.getByRole("button", { name: copy.en.analyse }).click();
+  await expect(page.getByRole("status")).toContainText(stages.en.analyse);
+  await expect(page.locator(".case-rail:visible, .evidence:visible")).toHaveCount(0);
+  finish();
+  await expect(page.locator(".case-detail:visible")).toBeVisible();
+  await expect(page.locator(".case-rail:visible")).toHaveCount(0);
+  await expect(page.locator(".stage:visible")).toContainText(stages.en.clarify);
+});
 
 test("resuming a case keeps the reviewed package even when metadata is unavailable", async ({ page }) => {
   const calls = await openWorkspace(page);
@@ -40,6 +68,7 @@ test("A: open a second page with the keyboard, check every item and explicitly c
   await page.getByRole("checkbox").press("Space");
   await ready.press("Enter");
   await expect(page.getByText(t.done)).toBeVisible();
+  await expect(page.locator(".stage:visible")).toContainText(stages.de.ready);
 });
 
 test("B: correction and both study paths keep the letter separate and reopen publication", async ({ page }) => {

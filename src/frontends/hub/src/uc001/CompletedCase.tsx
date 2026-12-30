@@ -7,10 +7,15 @@ import { copy } from "./copy";
 import { Evidence } from "./Evidence";
 import { exampleCopy } from "./exampleCopy";
 import { guide, services } from "./guide";
+import { stages } from "./stages";
 import { Values, Workspace } from "./Workspace";
 
 const steps = ["letter", "layout", "facts", "checks", "before", "study", "review", "after"] as const;
 type StepId = typeof steps[number];
+const stageFor = {
+  letter: "prepare", layout: "check", facts: "check", checks: "check", before: "check",
+  study: "clarify", review: "ready", after: "draft",
+} as const;
 type Draft = { rows: Finding[]; sheet: View["sheet"] };
 type Pair = { before: Draft; after: Draft };
 type Run = {
@@ -38,7 +43,7 @@ function view(run: Run, language: Language, role: Perspective) {
   const summary = hospital ? t.checklist : t.sheet;
   const data = { run, before, after };
   function step(id: StepId, kind: CompletedStep["kind"], text: string, links: StepId[]): CompletedStep {
-    return { title: e[id], kind, text, data, reviewer,
+    return { title: e[id], stage: stages[language][stageFor[id]], kind, text, data, reviewer,
       sources: links.map((key) => ({ step: key, label: e[key] })) };
   }
   return {

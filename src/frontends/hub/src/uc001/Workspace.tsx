@@ -1,10 +1,12 @@
-import { Activity, useEffect, useState } from "react";
+import { Activity, useEffect, useState, type ReactNode } from "react";
 import type { DemoProps } from "../catalog";
+import { Stage } from "../Guide";
 import { swissDate, swissTime } from "../format";
 import { messages, type Language } from "../messages";
 import { casesUrl, pdfUrl, request, RequestError, type Case, type Finding, type Review } from "./api";
 import { copy, type Copy } from "./copy";
 import { Evidence } from "./Evidence";
+import { stages } from "./stages";
 import { useCase } from "./useCase";
 import "./workspace.css";
 
@@ -196,7 +198,9 @@ function Insurer({ group, language, live, notes, edit }: {
   );
 }
 
-function CasePane({ group, language, perspective, denied }: DemoProps & { group: Case; denied: () => void }) {
+function CasePane({ group, language, perspective, denied, picker, index }: DemoProps & {
+  group: Case; denied: () => void; picker: ReactNode; index: number;
+}) {
   const live = useCase(group.caseId, { language, perspective });
   const { state, view, error, pending } = live;
   const [notes, edit] = useState("");
@@ -207,20 +211,46 @@ function CasePane({ group, language, perspective, denied }: DemoProps & { group:
     if (error?.code === "forbidden") denied();
   }, [error, denied]);
   if (error?.code === "forbidden") return null;
+  const guide = stages[language];
+  const preparing = !state && !pending;
+  const waiting = pending === "analysing" || pending === "presenting";
+  const checking = pending === "checking" || pending === "study";
   return (
     <>
-      {pending && <p role="status">{t[pending]}</p>}
+      {preparing ? picker : <div className="case-heading">
+        <span>{shared.run.case} {group.caseId} · {t.cases[index]}
+          {live.started && ` · ${swissDate(live.started)} · ${swissTime(live.started)}`}</span>
+        {!pending && picker && <details className="case-switch"><summary>{guide.change}</summary>{picker}</details>}
+      </div>}
+      {preparing && <Stage title={guide.prepare} action={guide.cues[index]!} />}
+      {waiting && <div role="status" className="case-wait">
+        <Stage title={guide.check} action={pending === "analysing" ? guide.analyse : guide.present} />
+        <p>{t[pending]}</p>
+      </div>}
+      {checking && <p role="status">{pending === "study" ? guide.study : t.checking}</p>}
+      {checking && !view && <>
+        <Stage title={guide.clarify} action={t.limitation} />
+        <Evidence group={group} language={language} attachment={state?.attachment} />
+      </>}
       {(error?.warning || state?.snapshot.deletionWarning) && <p role="alert">{t.warning}</p>}
       {error && <p role="alert">{t[error.code]}</p>}
-      {!view && <>
+      {!view && !pending && <>
         <Evidence group={group} language={language} attachment={state?.attachment} />
-        {!pending && <button type="button" className="action" onClick={state && !live.stale ? live.retry : live.analyse}>
+        {preparing && <p className="processing-hint">{guide.analyse}</p>}
+        <button type="button" className="action" onClick={state && !live.stale ? live.retry : live.analyse}>
           {live.stale ? t.rerun : error ? shared.retry : t.analyse}
-        </button>}
+        </button>
       </>}
-      {view && (perspective === "hospital"
-        ? <Hospital {...{ group, language, live, selection, select }} />
-        : <Insurer {...{ group, language, live, notes, edit }} />)}
+      {view && !waiting && <>
+        {perspective === "hospital" ? <>
+          {state?.confirmed ? <Stage title={guide.ready} action={guide.examiner} />
+            : <Stage title={guide.clarify} action={guide.physician} />}
+          <Hospital {...{ group, language, live, selection, select }} />
+        </> : <>
+          <Stage title={view.sheet?.preview ? guide.check : guide.draft} action={guide.examiner} />
+          <Insurer {...{ group, language, live, notes, edit }} />
+        </>}
+      </>}
     </>
   );
 }
@@ -251,18 +281,21 @@ export function Workspace({ language, perspective, onDenied }: DemoProps & { onD
     <button className="action" type="button" onClick={() => { fail(undefined); retry(attempt + 1); }}>{shared.retry}</button>
   </div>;
   if (!groups) return <p role="status">{shared.loading}</p>;
+  const picker = (
+    <div role="group" aria-label={shared.run.case} className="case-rail">
+      {groups.map((group, i) => (
+        <button key={group.caseId} type="button" aria-pressed={i === active} onClick={() => select(i)}>
+          <span>{shared.run.case} {group.caseId}</span>{t.cases[i]}
+        </button>
+      ))}
+    </div>
+  );
   return (
     <div className="cost-approval">
-      <div role="group" aria-label={shared.run.case} className="case-rail">
-        {groups.map((group, i) => (
-          <button key={group.caseId} type="button" aria-pressed={i === active} onClick={() => select(i)}>
-            <span>{shared.run.case} {group.caseId}</span>{t.cases[i]}
-          </button>
-        ))}
-      </div>
       {groups.map((group, i) => (
         <Activity key={group.caseId} mode={i === active ? "visible" : "hidden"}>
-          <CasePane group={group} language={language} perspective={perspective} denied={onDenied} />
+          <CasePane group={group} index={i} language={language} perspective={perspective}
+            picker={i === active ? picker : null} denied={onDenied} />
         </Activity>
       ))}
     </div>

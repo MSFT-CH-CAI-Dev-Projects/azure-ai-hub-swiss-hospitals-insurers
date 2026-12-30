@@ -6,11 +6,12 @@ import {
 } from "./api";
 
 type Action = { review: Decision } | { attach: true; file?: File } | { confirm: true };
-type Job = "analysing" | "presenting" | "checking";
+type Job = "analysing" | "presenting" | "checking" | "study";
 
 export function useCase(caseId: string, { language, perspective }: DemoProps) {
   const [state, setState] = useState<LiveCase>();
   const [pending, setPending] = useState<Job>();
+  const [started, setStarted] = useState<Date>();
   const [error, setError] = useState<RequestError>();
   const [stale, markStale] = useState(false);
   const [failedView, setFailedView] = useState<string>();
@@ -59,6 +60,7 @@ export function useCase(caseId: string, { language, perspective }: DemoProps) {
   }
 
   function analyse() {
+    setStarted(new Date());
     void run("analysing", async (signal) => {
       const { snapshot } = await request<Pick<LiveCase, "snapshot">>(
         `${path}/analyse`, signal, { language, perspective },
@@ -92,7 +94,7 @@ export function useCase(caseId: string, { language, perspective }: DemoProps) {
   function change(action: Action) {
     if (!state || !view || pending || stale || perspective !== "hospital") return;
     if (state.confirmed) setState({ ...state, confirmed: false });
-    void run("checking", async (signal) => {
+    void run("attach" in action ? "study" : "checking", async (signal) => {
       const next = { ...state, confirmed: "confirm" in action };
       if ("review" in action) {
         const decision = action.review;
@@ -104,6 +106,8 @@ export function useCase(caseId: string, { language, perspective }: DemoProps) {
         const { file } = action;
         if (file && (!file.size || file.size > 2 * 1024 * 1024)) throw new RequestError("invalidPdf");
         const { study } = await request<{ study: Study | null }>(`${path}/study`, signal, file ?? { key: "study.pdf" });
+        signal.throwIfAborted();
+        setPending("checking");
         next.attachment = { file, study };
         selectedStudy.current = next.attachment;
         next.reviews = state.reviews.filter((r) => r.decision.findingId !== "B:publication");
@@ -119,7 +123,7 @@ export function useCase(caseId: string, { language, perspective }: DemoProps) {
       return { ...next, view: { ...view, findings } };
     });
   }
-  return { state, view: stale ? undefined : view, pending,
+  return { state, view: stale ? undefined : view, pending, started,
     error: view && failedView && error?.code === "failed" && !stale ? undefined : error,
     change, analyse, stale, retry: () => setFailedView(undefined) };
 }

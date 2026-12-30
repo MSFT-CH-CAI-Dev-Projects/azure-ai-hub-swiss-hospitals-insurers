@@ -91,12 +91,15 @@ function CompletedRun({ run, example, ...props }: Props & { run: Run; example: R
     <div className="walkthrough">
       <nav aria-label={t.run.steps}>
         <RunLabel {...props} run={run} />
-        {steps.map((key, index) => (
-          <button key={key} type="button" aria-current={id === key ? "step" : undefined}
-            onClick={() => jump(key)}>
-            <span>{String(index + 1).padStart(2, "0")}</span>{view.get(key)!.title}
-          </button>
-        ))}
+        {steps.map((key, index) => {
+          const { stage, title } = view.get(key)!;
+          return <div key={key}>
+            {stage && stage !== view.get(steps[index - 1]!)?.stage && <strong>{stage}</strong>}
+            <button type="button" aria-current={id === key ? "step" : undefined} onClick={() => jump(key)}>
+              <span>{String(index + 1).padStart(2, "0")}</span>{title}
+            </button>
+          </div>;
+        })}
       </nav>
       <section className={step.kind === "ai" ? "review" : undefined} aria-labelledby="step-title">
         <p className="step-kind">{step.kind === "ai" ? `${t.draft} · ${t.review}: ${step.reviewer}` : t.run[step.kind]}</p>

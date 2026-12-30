@@ -4,6 +4,7 @@ import { languages, type Language } from "./messages";
 
 export type CompletedStep = {
   title: string;
+  stage?: string;
   kind: "input" | "ai" | "rule" | "person" | "result";
   text: string;
   reviewer?: string;

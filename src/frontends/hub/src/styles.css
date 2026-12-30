@@ -353,6 +353,11 @@ html:has(.architecture-panel[open]) { overflow: hidden; }
   color: var(--ink-secondary);
 }
 .walkthrough nav p { padding-inline: var(--space-4); }
+.walkthrough nav div > strong {
+  display: block;
+  margin: var(--space-3) var(--space-4) var(--space-1);
+  font-weight: var(--weight-semibold);
+}
 .walkthrough nav button {
   width: 100%;
   display: flex;

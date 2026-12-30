@@ -62,10 +62,12 @@ test("open points and private notes are isolated by case, not by language", asyn
   await expect(notes).toHaveValue("Synthetic note");
   await expect(page.getByRole("checkbox")).not.toBeChecked();
   await expect(page.getByRole("heading", { name: /Offene Punkte · 1/ })).toBeVisible();
+  await page.locator(".case-switch:visible summary").click();
   await page.getByRole("button", { name: /Fall A/ }).click();
   await page.getByRole("button", { name: copy.de.analyse }).click();
   await expect(notes).toHaveValue("");
   await notes.fill("Other case");
+  await page.locator(".case-switch:visible summary").click();
   await page.getByRole("button", { name: /Fall B/ }).click();
   await expect(notes).toHaveValue("Synthetic note");
   expect(calls.filter((p) => p.endsWith("/analyse"))).toEqual(["B/analyse", "A/analyse"]);
@@ -92,7 +94,9 @@ test.describe("in-flight reviews and retries", () => {
     await page.getByRole("spinbutton").fill("9");
     await page.getByRole("button", { name: messages.de.edit }).click();
     await page.getByRole("button", { name: messages.de.insurer }).click();
-    await expect(page.getByText(copy.de.checking)).toBeVisible();
+    await expect(page.getByRole("status")).toContainText(copy.de.checking);
+    await expect(page.getByRole("button", { name: "Arztbrief · Seite 1" })).toBeVisible();
+    await expect(page.getByRole("button", { name: copy.de.analyse })).toHaveCount(0);
     finish();
     await expect(page.getByRole("heading", { name: /Offene Punkte · 1/ })).toBeVisible();
     await expect(page.locator(".insurer:visible")).toContainText("9 Wochen");
@@ -115,6 +119,7 @@ test.describe("in-flight reviews and retries", () => {
     await page.getByRole("button", { name: messages.de.insurer }).click();
     await expect(page.getByRole("alert")).toHaveText(copy.de.failed);
     await expect(page.getByRole("button", { name: copy.de.prepared })).toBeVisible();
+    await page.locator(".case-switch:visible summary").click();
     await page.getByRole("button", { name: /Fall A/ }).click();
     await page.getByRole("button", { name: /Fall B/ }).click();
     await expect(page.getByRole("alert")).toHaveText(copy.de.failed);
