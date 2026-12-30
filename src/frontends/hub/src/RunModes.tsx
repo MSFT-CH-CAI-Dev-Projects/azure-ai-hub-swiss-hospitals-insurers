@@ -2,6 +2,7 @@ import { Activity, useEffect, useRef, useState } from "react";
 import type { Demo, DemoProps } from "./catalog";
 import { readExample } from "./completed";
 import { Icon } from "./components";
+import { Architecture, Introduction } from "./Guide";
 import { messages } from "./messages";
 
 export type Mode = "choose" | "live" | "completed" | "forbidden" | "expired";
@@ -93,7 +94,7 @@ export function RunModes({ mode, ...props }: Props & { mode: Mode }) {
   if (mode === "forbidden") return <p role="alert">{t.forbidden}</p>;
   return (
     <>
-      {mode === "choose" && <p className="mode-intro">{demo.copy[language].summary}</p>}
+      {mode === "choose" && <Introduction {...props} />}
       <div className="mode-actions" role="group" aria-label={t.run.mode}>
         <button type="button" ref={start} aria-pressed={mode === "live"}
           onClick={() => { setStarted(true); choose("live"); }}>
@@ -111,6 +112,7 @@ export function RunModes({ mode, ...props }: Props & { mode: Mode }) {
             <Icon name="refresh" />{t.run.reset}
           </button>
         )}
+        <Architecture {...props} replay={mode === "completed"} />
         <button type="button" onClick={() => {
           choose("expired");
           window.location.replace("/.auth/logout");

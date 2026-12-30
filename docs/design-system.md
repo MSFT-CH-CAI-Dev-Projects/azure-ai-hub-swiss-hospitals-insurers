@@ -10,6 +10,7 @@ Set `services` on each registration to the actual Azure service names from its p
 
 ## Workspace
 
+- Supply a translated `guide` per demo. Use the ordered process diagram to show who does what and the optional architecture panel for data destinations. Its diagram is structured text, not a screenshot. The two unmodified SVGs in `src/frontends/hub/src/architecture/` come from [Microsoft's Azure architecture icons](https://learn.microsoft.com/azure/architecture/icons/) (V25, Form Recognizers and Azure OpenAI). Microsoft permits these icons for architecture diagrams, training and documentation only; all other rights reserved. Do not use them as branding.
 - The sticky header carries the case-independent controls: return to the catalog, synthetic-data notice, perspective and language. Hospital uses a building and teal; insurer uses a shield and violet. Show one indicator for a single perspective, or one segmented switch for two. The active segment supplies the indicator. Keep the icon and a short label on narrow screens.
 - Keep case state in the mounted demo, not in translated text or a component keyed by language or perspective. Use the [Swiss formatters](../src/frontends/hub/src/format.ts) for dates, times, amounts and other numbers.
 - `ReviewPanel` requires the reviewing role, a timestamp, at least one source or input and an action handler. The demo owns the review state. Accepting a draft does not authorise a clinical or insurance decision. Mark unreviewed AI-made documents in the demo registration.

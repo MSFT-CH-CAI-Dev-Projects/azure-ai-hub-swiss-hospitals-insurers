@@ -1,12 +1,14 @@
 import type { ComponentType } from "react";
 import type { Language } from "./messages";
 import type { CompletedExample } from "./completed";
+import type { Guide } from "./Guide";
 
 export type Perspective = "hospital" | "insurer";
 export type DemoProps = { language: Language; perspective: Perspective };
 export type Registration = {
   id: `uc-${string}`;
   services: readonly string[];
+  guide: Record<Language, Guide>;
   copy: Record<Language, { title: string; summary: string }>;
   view: ComponentType<DemoProps>;
   completed: CompletedExample;
