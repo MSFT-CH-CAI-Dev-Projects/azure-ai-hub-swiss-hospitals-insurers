@@ -106,5 +106,6 @@ function Detail({ id, step, language, perspective }: DemoProps & { id: string; s
 
 export const costApproval: Registration = {
   id: "uc-001", copy, unreviewedDocuments: true, view: Workspace,
+  services: ["Azure AI Document Intelligence", "Azure OpenAI in Microsoft Foundry"],
   completed: { caseId: "B", steps, resultStep: "before", project, Detail },
 };

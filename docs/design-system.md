@@ -6,6 +6,8 @@ The [H3 brief](implementation/hub-foundation.md#h3-design-brief) separates the s
 
 Use the Swiss cross as the home mark, one red eyebrow, a two-line headline and the repository's alpine hospital photograph. The catalog is a list, not a grid of promotional tiles. Each row names the demo, describes the task and shows its supported perspectives. A valid empty list, a loading request, a failure and denied access are different states. Do not show unreleased demos.
 
+Set `services` on each registration to the actual Azure service names from its plan. Show the first three under the task, with any remaining names in a keyboard-accessible disclosure separate from the button that opens the demo.
+
 ## Workspace
 
 - The sticky header carries the case-independent controls: return to the catalog, synthetic-data notice, perspective and language. Hospital uses a building and teal; insurer uses a shield and violet. Show one indicator for a single perspective, or one segmented switch for two. The active segment supplies the indicator. Keep the icon and a short label on narrow screens.

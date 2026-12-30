@@ -6,6 +6,7 @@ export type Perspective = "hospital" | "insurer";
 export type DemoProps = { language: Language; perspective: Perspective };
 export type Registration = {
   id: `uc-${string}`;
+  services: readonly string[];
   copy: Record<Language, { title: string; summary: string }>;
   view: ComponentType<DemoProps>;
   completed: CompletedExample;

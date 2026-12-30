@@ -58,7 +58,18 @@ for (const size of sizes) {
       await expect(items).toHaveCount(2);
       await expect(items.first()).toContainText(t.short.insurer);
       await expect(items.last()).not.toContainText(t.short.insurer);
+      await expect(items.first()).toContainText("Azure AI Document Intelligence");
+      const extra = items.last().getByText(/Azure Storage/);
+      await expect(extra).toBeHidden();
+      const toggle = items.last().locator("summary");
+      await expect(toggle).toHaveText(`+2 ${t.moreServices}`);
+      await toggle.press("Enter");
+      await expect(extra).toBeVisible();
+      await expect(page).toHaveURL(/\/$/);
+      await page.evaluate(() => window.scrollTo(0, 0));
       await checkScreen(page, info, "catalog");
+      await toggle.press("Space");
+      await expect(extra).toBeHidden();
 
       await items.first().getByRole("button").click();
       await expect(page).toHaveURL(/\/demos\/uc-001$/);
@@ -115,7 +126,7 @@ test("keyboard navigation, review actions, history and single perspective", asyn
     await expect(page.locator("output")).toHaveText(messages.de[action]);
   }
   await page.goBack();
-  await items.last().getByRole("button").click();
+  await items.last().locator(".entry").click();
   await expect(page.getByText(messages.de.hospital)).toBeVisible();
   await expect(page.getByRole("group", { name: messages.de.perspective })).toHaveCount(0);
   await page.getByRole("button", { name: messages.de.home }).click();
@@ -191,7 +202,7 @@ test("incompatible or missing example stays separate; retry supports a single pe
   await page.route("**/api/demos", (route) => route.fulfill({ json: entries }));
   await page.route("**/api/uc-002/completed/B", (route) => route.fulfill(responses.shift()!));
   await page.goto("/tests/browser/index.html");
-  await page.getByRole("listitem").last().getByRole("button").click();
+  await page.getByRole("listitem").last().locator(".entry").click();
   await page.getByRole("button", { name: messages.de.run.explore }).click();
   for (let i = 0; i < 4; i++) {
     await expect(page.getByRole("alert")).toContainText(messages.de.run.error);

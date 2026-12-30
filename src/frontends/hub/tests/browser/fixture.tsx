@@ -71,9 +71,11 @@ const completed = {
 } as const;
 
 const registry: Registration[] = [
-  { id: "uc-001", view: Fixture, copy, completed, unreviewedDocuments: true },
+  { id: "uc-001", view: Fixture, copy, completed, unreviewedDocuments: true,
+    services: ["Azure AI Document Intelligence", "Azure OpenAI in Microsoft Foundry"] },
   {
     id: "uc-002", view: Fixture, completed, unreviewedDocuments: false,
+    services: ["Azure AI Search", "Azure OpenAI", "Azure Container Apps", "Azure Storage", "Azure Monitor"],
     copy: {
       de: { title: "Kodierrevision", summary: "Diagnosen und Prozeduren mit der Akte vergleichen." },
       fr: { title: "Audit du codage", summary: "Comparer diagnostics et procédures au dossier." },
