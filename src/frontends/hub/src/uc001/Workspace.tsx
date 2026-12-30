@@ -1,9 +1,9 @@
-import { Activity, useEffect, useState, type ReactNode } from "react";
+import { Activity, useEffect, useRef, useState, type ReactNode } from "react";
 import type { DemoProps } from "../catalog";
 import { Stage } from "../Guide";
 import { swissDate, swissTime } from "../format";
 import { messages, type Language } from "../messages";
-import { casesUrl, pdfUrl, request, RequestError, type Case, type Finding, type Review } from "./api";
+import { casesUrl, eligibleRows, pdfUrl, request, RequestError, type Case, type Finding, type Review } from "./api";
 import { copy, type Copy } from "./copy";
 import { Evidence } from "./Evidence";
 import { stages } from "./stages";
@@ -38,7 +38,9 @@ export function Values({ row, language, review }: { row: Finding; language: Lang
   );
 }
 
-function Actions({ row, language, change }: { row: Finding; language: Language; change: Change }) {
+function Actions({ row, language, change, originalStatus }: {
+  row: Finding; language: Language; change: Change; originalStatus: Finding["status"];
+}) {
   const t = copy[language];
   const labels = messages[language];
   const { findingId } = row;
@@ -47,7 +49,7 @@ function Actions({ row, language, change }: { row: Finding; language: Language; 
       row.evidence.some((fact) => fact.field === "ecog" && fact.document === key));
   return (
     <>
-      {row.item === "first_assessment" && (
+      {row.item === "first_assessment" && (row.status === "present" || row.status === "missing") && (
         <form onSubmit={(event) => {
           event.preventDefault();
           const weeks = Number(new FormData(event.currentTarget).get("weeks"));
@@ -73,12 +75,58 @@ function Actions({ row, language, change }: { row: Finding; language: Language; 
         {conflict ? <>
           <button type="button" onClick={() => change({ review: { findingId, action: "accept", source: "request_form.pdf" } })}>{t.keep}</button>
           <button type="button" onClick={() => change({ review: { findingId, action: "correct", source: "course_sheet.pdf" } })}>{t.useReport}</button>
-        </> : <button type="button" onClick={() => change({ review: { findingId, action: "accept" } })}>
+        </> : row.status === "present" && row.evidence.length > 0 &&
+          (row.humanValue === null || originalStatus === "present") &&
+          <button type="button" onClick={() => change({ review: { findingId, action: "accept" } })}>
           {row.humanValue !== null ? t.keep : labels.accept}
         </button>}
-        <button type="button" onClick={() => change({ review: { findingId, action: "dismiss" } })}>{labels.reject}</button>
+        {row.reviewState !== "dismissed" &&
+          <button type="button" onClick={() => change({ review: { findingId, action: "dismiss" } })}>{labels.reject}</button>}
       </div>
     </>
+  );
+}
+
+function GroupReview({ rows, checklist, group, language, change }: {
+  rows: Finding[]; checklist: Finding[]; group: Case; language: Language; change: Change;
+}) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [open, show] = useState(false);
+  useEffect(() => {
+    const element = dialog.current!;
+    return () => element.close();
+  }, []);
+  const t = copy[language];
+  const shared = messages[language];
+  return (
+    <div className="group-review">
+      <button className="case-link" type="button" onClick={() => {
+        show(true);
+        dialog.current?.showModal();
+      }}>
+        {t.previewGroup} ({rows.length})
+      </button>
+      <dialog className="group-dialog" ref={dialog} aria-label={t.previewGroup} onClose={() => show(false)}>
+        <div className="panel-heading">
+          <div>
+            <h2>{t.previewGroup} ({rows.length})</h2>
+            <button type="button" onClick={() => dialog.current?.close()}>{t.close}</button>
+          </div>
+          <p>{shared.hospital} · {shared.synthetic} · {shared.draft} · {shared.review}: {t.physician}</p>
+        </div>
+        <p>{t.groupHint}</p>
+        {open && rows.map(row => (
+          <details key={row.findingId}>
+            <summary>{t.items[checklist.indexOf(row)]} · {row.formValue || row.otherValue || t.present}</summary>
+            <Evidence row={row} language={language} group={group} />
+          </details>
+        ))}
+        <button type="button" className="action" onClick={() => {
+          dialog.current?.close();
+          change({ group: rows.map(row => row.findingId) });
+        }}>{t.acceptGroup} ({rows.length})</button>
+      </dialog>
+    </div>
   );
 }
 
@@ -92,13 +140,17 @@ function Hospital({ group, language, live, selection, select }: {
   const shared = messages[language];
   if (!view || !state) return null;
   const rows = view.findings;
+  const eligible = eligibleRows(state, view);
   const index = selection ?? Math.max(0, rows.findIndex((item) => item.status !== "present"));
   const row = rows[index]!;
+  const review = state.reviews.find(r => r.decision.findingId === row.findingId);
   const next = rows.findIndex((item) => item.reviewState === "open");
   const complete = rows.every((item) => item.status === "present" &&
     (item.reviewState === "accepted" || item.reviewState === "corrected"));
   return (
     <>
+      {!!eligible.length && !pending &&
+        <GroupReview rows={eligible} checklist={rows} group={group} language={language} change={change} />}
       <div className="case-columns">
         <nav aria-label={t.checklist} className="case-index">
           <h2>{t.checklist}</h2>
@@ -115,15 +167,24 @@ function Hospital({ group, language, live, selection, select }: {
           <div className="review">
             <p>{shared.draft} · {shared.review}: {t.physician}</p>
             <h2>{t.items[index]} · {t[row.status]}</h2>
-            <Values row={row} language={language} review={state.reviews.find((r) => r.decision.findingId === row.findingId)} />
+            <Values row={row} language={language} review={review} />
           </div>
           <Evidence row={row} group={group} language={language} attachment={state.attachment} />
           <fieldset disabled={!!pending}>
-            <Actions key={`${row.findingId}:${row.humanValue}:${row.reviewState}`} row={row} language={language} change={(action) => {
+            <Actions key={`${row.findingId}:${row.humanValue}:${row.reviewState}`} row={row} language={language}
+              originalStatus={state.snapshot.findings[index]!.status} change={(action) => {
               check(false);
               select(index);
               change(action);
             }} />
+            {review?.decision.action === "dismiss" && <div className="disagreement">
+              <p>{t.stillOpen}</p>
+              <label>{t.disagreement}
+                <textarea autoComplete="off" spellCheck={false} rows={3} value={review.reason ?? ""}
+                  onChange={e => live.explain(row.findingId, e.target.value)} />
+              </label>
+              <p>{t.private}</p>
+            </div>}
           </fieldset>
           {next >= 0 && index !== next && (
             <button className="case-link" type="button" onClick={() => select(next)}>{t.next} →</button>

@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { expect, type Page } from "@playwright/test";
 import { messages } from "../../src/messages";
-import type { Decision, Finding, Page as Source } from "../../src/uc001/api";
+import type { Case, Decision, Finding, Page as Source } from "../../src/uc001/api";
 import { copy } from "../../src/uc001/copy";
 
 export const root = "../../../data/synthetic/uc-001";
@@ -11,7 +11,7 @@ type Answer = {
   reasonCode?: string; values: Record<string, unknown>;
 };
 
-export async function openWorkspace(page: Page) {
+export async function openWorkspace(page: Page, options: { changeDiagnosisOnRerun?: boolean } = {}) {
   const calls: string[] = [];
   await page.route("**/api/demos", (route) => route.fulfill({
     json: [{ id: "uc-001", perspectives: ["hospital", "insurer"] }],
@@ -26,6 +26,9 @@ export async function openWorkspace(page: Page) {
       contentType: "application/pdf",
     });
     const data = JSON.parse(readFileSync(`${root}/expected/${id}.json`, "utf8"));
+    if (options.changeDiagnosisOnRerun && calls.filter(p => p === "A/analyse").length > 1) {
+      data.findings.diagnosis.evidence.pop();
+    }
     if (action === "study") {
       const { evidence, ...study } = data.addedStudy;
       if (request.headers()["content-type"] === "application/pdf") {
@@ -36,9 +39,17 @@ export async function openWorkspace(page: Page) {
       return route.fulfill({ json: { study: { ...study, ...evidence }, readable: true } });
     }
     const body = request.postDataJSON();
+    const group = (manifest.cases as Case[]).find(entry => entry.caseId === id)!;
+    const checkedPages = group.documents.flatMap(doc => Array.from({ length: doc.pageCount },
+      (_, i) => ({ document: doc.key, page: i + 1 })));
+    const evidenceFor = (item: string, answer: Answer) => answer.evidence.map((fact) => ({
+      ...fact, field: fact.ecog ? "ecog" : item, value: fact.ecog ?? fact.quote,
+    }));
     if (action === "analyse") return route.fulfill({ json: { snapshot: {
       caseId: id, deletionWarning: false, fixtureVersion: 1, checklistVersion: 1,
-      findings: Object.keys(data.findings).map((item) => ({ findingId: `${id}:${item}` })),
+      findings: Object.entries<Answer>(data.findings).map(([item, row]) => ({
+        findingId: `${id}:${item}`, status: row.status, evidence: evidenceFor(item, row),
+      })),
     } } });
     expect(body.snapshot.caseId).toBe(id);
     expect(body).not.toHaveProperty("notes");
@@ -47,16 +58,14 @@ export async function openWorkspace(page: Page) {
       const findingId = `${id}:${item}`;
       const edit = body.reviews.find((d: Decision) => d.findingId === findingId);
       if (edit) expect(edit).not.toHaveProperty("time");
-      const evidence = answer.evidence.map((fact) => ({
-        ...fact, field: fact.ecog ? "ecog" : item, value: fact.ecog ?? fact.quote,
-      }));
+      const evidence = evidenceFor(item, answer);
       const humanValue = edit?.weeks ?? evidence.find((x) => x.document === edit?.source)?.ecog ?? null;
       const resolved = humanValue !== null || (item === "publication" && body.study);
       return {
         findingId, item, evidence, humanValue, selectedSource: edit?.source ?? null,
         status: resolved ? "present" : answer.status, reasonCode: answer.reasonCode ?? "verified",
         formValue: evidence[0]?.quote ?? null, otherValue: evidence[1]?.quote ?? null,
-        checkedPages: answer.evidence.length ? answer.evidence : [{ document: "physician_letter.pdf", page: 1 }],
+        checkedPages,
         reviewState: !edit ? "open" : edit.action === "correct" ? "corrected" :
           edit.action === "accept" ? "accepted" : "dismissed",
       };
