@@ -342,6 +342,59 @@ async def structured[T: Contract](
         raise ExtractionError("EXTRACTION_INVALID") from None
 
 
+def requester_institution(
+    facts: list[Candidate], documents: dict[str, LayoutDocument]
+) -> Candidate | None:
+    """Anchor a repeated institution to the signed form, never to an attachment."""
+    key = "request_form.pdf"
+    form = documents.get(key)
+    if not form:
+        return None
+    hospitals = [fact for fact in facts if fact.field == "hospital"]
+    if not hospitals or any(
+        fact.document != "course_sheet.pdf" or fact.value != fact.quote.strip()
+        for fact in hospitals
+    ):
+        return None
+    headers = [
+        (page, index)
+        for page in form.pages
+        for index, line in enumerate(page.lines)
+        if line.content.strip() == "Antrag"
+    ]
+    if len(headers) != 1:
+        return None
+    page, index = headers[0]
+    if index + 1 >= len(page.lines):
+        return None
+    quote = page.lines[index + 1].content
+    fields = quote.split(", ")
+    if len(fields) != 4 or any(not part or "," in part for part in fields):
+        return None
+    physician, institution, _, date = fields
+    if not physician.startswith("Dr. med. ") or not re.fullmatch(
+        VALUE_PATTERNS["requestDate"], date
+    ):
+        return None
+    if any(fact.value != institution for fact in hospitals):
+        return None
+    for field, value in (("physician", physician), ("requestDate", date)):
+        proposals = {
+            (fact.document, fact.page, fact.quote, fact.value)
+            for fact in facts
+            if fact.field == field
+        }
+        if proposals != {(key, page.page_number, quote, value)}:
+            return None
+    return Candidate(
+        field="hospital",
+        document=key,
+        page=page.page_number,
+        quote=quote,
+        value=institution,
+    )
+
+
 async def extract(
     client: AsyncOpenAI,
     documents: dict[str, LayoutDocument],
@@ -374,4 +427,7 @@ async def extract(
                     value=value,
                 )
             )
+    institution = requester_institution(facts, documents)
+    if institution:
+        facts.append(institution)
     return Extraction(facts=facts)
