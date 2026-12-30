@@ -4,7 +4,7 @@ import { Icon } from "./components";
 import { messages } from "./messages";
 
 type Node = { label: string; text: string; icon?: string };
-export type Guide = { need: string; process: Node[]; architecture: Node[]; boundary: string };
+export type Guide = { need: string; process: Node[]; architecture: Node[]; recorded: string[]; boundary: string };
 type Props = DemoProps & { demo: Demo };
 
 function Flow({ nodes, label }: { nodes: Node[]; label: string }) {
@@ -45,13 +45,17 @@ export function Architecture({ demo, language, perspective, replay }: Props & { 
         <Icon name="stack" />{t.guide.architecture}
       </button>
       <dialog className="architecture-panel" ref={dialog} aria-label={t.guide.architecture}>
-        <div>
-          <h2>{t.guide.architecture}</h2>
-          <button type="button" onClick={() => dialog.current?.close()}>{t.guide.close}</button>
+        <div className="panel-heading">
+          <div>
+            <h2>{t.guide.architecture}</h2>
+            <button type="button" onClick={() => dialog.current?.close()}>{t.guide.close}</button>
+          </div>
+          <p>{t[perspective]} · {t.synthetic}</p>
+          {replay && <p className="run-label">{t.run.label}</p>}
         </div>
-        <p>{t[perspective]} · {t.synthetic}</p>
-        {replay && <p className="run-label">{t.run.label} · {t.guide.replay}</p>}
-        <Flow nodes={guide.architecture} label={t.guide.architecture} />
+        {replay && <p>{t.guide.replay}</p>}
+        <Flow nodes={replay ? guide.architecture.map((node, i) => ({ ...node, text: guide.recorded[i]! }))
+          : guide.architecture} label={t.guide.architecture} />
         <p>{guide.boundary}</p>
       </dialog>
     </>

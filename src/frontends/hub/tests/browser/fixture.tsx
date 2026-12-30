@@ -94,7 +94,7 @@ const registry: Registration[] = [
 
 function single(input: string, task: string) {
   return { need: task, process: [{ label: input, text: task }],
-    architecture: [{ label: "Azure AI Search", text: input }], boundary: task };
+    architecture: [{ label: "Azure AI Search", text: input }], recorded: [input], boundary: task };
 }
 
 window.history.replaceState(null, "", "/");

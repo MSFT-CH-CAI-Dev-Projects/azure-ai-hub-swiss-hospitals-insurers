@@ -265,7 +265,7 @@ footer {
   color: var(--ink-secondary);
   overflow-wrap: anywhere;
 }
-.flow li > div, .architecture-panel > div { display: flex; align-items: center; gap: var(--space-3); color: var(--ink); }
+.flow li > div, .panel-heading > div { display: flex; align-items: center; gap: var(--space-3); color: var(--ink); }
 .flow li > div { margin-bottom: var(--space-2); }
 .flow strong, .stage strong { font-weight: var(--weight-semibold); }
 .flow img { width: var(--space-6); height: var(--space-6); }
@@ -273,6 +273,15 @@ footer {
 .stage { margin-block: var(--space-4); }
 .stage strong, .architecture-panel h2 { font-size: var(--ui-title); }
 .stage p, .architecture-panel > p { color: var(--ink-secondary); margin-top: var(--space-2); }
+html:has(.architecture-panel[open]) { overflow: hidden; }
+.panel-heading {
+  position: sticky;
+  top: 0;
+  padding-block: var(--space-3);
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+}
+.panel-heading .run-label { margin-top: var(--space-2); }
 .architecture-panel {
   margin: 0 0 0 auto;
   width: min(var(--measure-text), 100%);
@@ -280,7 +289,8 @@ footer {
   max-height: none;
   max-width: none;
   border: none;
-  padding: var(--space-5);
+  padding: 0 var(--space-5) var(--space-5);
+  overscroll-behavior: contain;
   color: var(--ink);
   background: var(--surface);
 }

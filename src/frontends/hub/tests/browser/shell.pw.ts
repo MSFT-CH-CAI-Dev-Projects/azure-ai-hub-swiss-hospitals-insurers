@@ -180,9 +180,18 @@ for (const width of [1440, 390]) {
     await chooseLanguage(page, "de");
     await expect(page.getByText(/Je me réfère/)).toBeVisible();
     await nav.getByRole("button").nth(1).click();
+    await page.setViewportSize({ width, height: 384 });
     await page.locator(".architecture").click();
+    const scroll = await page.evaluate(() => scrollY);
     await expect(page.getByRole("dialog")).toContainText(de.guide.replay);
+    await expect(page.getByRole("dialog")).toContainText("Der Dienst las");
+    await page.keyboard.press("End");
+    await expect(page.getByRole("dialog").locator(".run-label")).toBeInViewport();
     await page.keyboard.press("Escape");
+    await expect(page.locator(".architecture")).toBeFocused();
+    await expect(page.locator(".architecture")).toBeInViewport();
+    expect(await page.evaluate(() => scrollY)).toBe(scroll);
+    await page.setViewportSize({ width, height: 900 });
     await expect(nav.getByRole("button").nth(1)).toHaveAttribute("aria-current", "step");
     await expect(page.getByRole("heading", { level: 2 })).toHaveText(de.run.rule);
     await page.getByRole("button", { name: de.run.live }).click();
