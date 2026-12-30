@@ -5,7 +5,7 @@ import {
   type Study, type Update, type View,
 } from "./api";
 
-type Action = { review: Decision } | { group: string[] } | { attach: true; file?: File } | { confirm: true };
+type Action = { review: Decision } | { group: string[] } | { attach: true; file?: File } | { confirm: boolean };
 type Job = "analysing" | "presenting" | "checking" | "study";
 
 export function useCase(caseId: string, { language, perspective }: DemoProps) {
@@ -14,6 +14,7 @@ export function useCase(caseId: string, { language, perspective }: DemoProps) {
   const [started, setStarted] = useState<Date>();
   const [error, setError] = useState<RequestError>();
   const [stale, markStale] = useState(false);
+  const [stopped, stop] = useState(false);
   const [failedView, setFailedView] = useState<string>();
   const current = useRef<{ job: Job; controller: AbortController } | null>(null);
   const selectedStudy = useRef<Attachment | undefined>(undefined);
@@ -43,7 +44,10 @@ export function useCase(caseId: string, { language, perspective }: DemoProps) {
       if (!controller.signal.aborted) {
         setState(next);
         setFailedView(undefined);
-        if (job === "analysing") markStale(false);
+        if (job === "analysing") {
+          markStale(false);
+          stop(false);
+        }
       }
     } catch (e) {
       if (!controller.signal.aborted) {
@@ -81,7 +85,7 @@ export function useCase(caseId: string, { language, perspective }: DemoProps) {
       }
       const reviews = state?.reviews.filter(({ decision }) => !changed.has(decision.findingId)) ?? [];
       const attachment = selectedStudy.current ?? state?.attachment;
-      return { snapshot, individualOnly, reviews: attachment === state?.attachment ? reviews :
+      return { snapshot, individualOnly, examinerReviewed: false, reviews: attachment === state?.attachment ? reviews :
         reviews.filter((r) => r.decision.findingId !== "B:publication"), attachment, confirmed: false };
     });
   }
@@ -110,9 +114,8 @@ export function useCase(caseId: string, { language, perspective }: DemoProps) {
 
   function change(action: Action) {
     if (!state || !view || pending || stale || perspective !== "hospital") return;
-    if (state.confirmed) setState({ ...state, confirmed: false });
     void run("attach" in action ? "study" : "checking", async (signal) => {
-      const next = { ...state, confirmed: "confirm" in action };
+      const next = { ...state, confirmed: "confirm" in action && action.confirm, examinerReviewed: false };
       if ("group" in action) {
         const eligible = eligibleRows(state, view);
         if (!eligible.length || action.group.length !== eligible.length ||
@@ -137,6 +140,7 @@ export function useCase(caseId: string, { language, perspective }: DemoProps) {
         selectedStudy.current = next.attachment;
         next.reviews = state.reviews.filter((r) => r.decision.findingId !== "B:publication");
       }
+
       const { updates } = await request<{ updates: Update[] }>(
         `${path}/review`, signal, payload(next, { language, perspective }),
       );
@@ -156,7 +160,13 @@ export function useCase(caseId: string, { language, perspective }: DemoProps) {
       return { ...next, view: { ...view, findings } };
     });
   }
+  function markReviewed(checked: boolean) {
+    if (state?.confirmed && !pending && !stale && view?.sheet?.preview === false) {
+      setState({ ...state, examinerReviewed: checked });
+    }
+  }
+
   return { state, view: stale ? undefined : view, pending, started,
     error: view && failedView && error?.code === "failed" && !stale ? undefined : error,
-    change, explain, analyse, stale, retry: () => setFailedView(undefined) };
+    change, explain, markReviewed, analyse, stale, stopped, stop, retry: () => setFailedView(undefined) };
 }

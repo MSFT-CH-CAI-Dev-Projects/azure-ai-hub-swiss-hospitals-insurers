@@ -219,7 +219,10 @@ export function Hub({ registry }: { registry: readonly Registration[] }) {
           </>}
           {state.status === "ready" && state.demos.filter(item => started.includes(item.id)).map(item => (
             <Activity key={item.id} mode={demo === item && mode === "live" ? "visible" : "hidden"}>
-              <item.view language={language} perspective={roles[item.id] ?? item.perspectives[0]} onDenied={onDenied} />
+              <item.view language={language} perspective={roles[item.id] ?? item.perspectives[0]} onDenied={onDenied}
+                switchTo={role => {
+                  if (item.perspectives.includes(role)) setRoles({ ...roles, [item.id]: role });
+                }} />
             </Activity>
           ))}
         </div>

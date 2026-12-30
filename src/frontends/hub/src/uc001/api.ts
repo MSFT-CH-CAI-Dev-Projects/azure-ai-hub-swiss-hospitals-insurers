@@ -39,6 +39,7 @@ export type LiveCase = {
   };
   reviews: Review[];
   individualOnly: Set<string>;
+  examinerReviewed: boolean;
   attachment?: Attachment;
   confirmed: boolean;
   view?: View;
