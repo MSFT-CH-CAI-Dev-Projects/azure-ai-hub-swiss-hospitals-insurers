@@ -184,6 +184,66 @@ def test_redundant_description_does_not_duplicate_or_erase_the_scored_passage():
     assert evaluate("A", [*facts, wrong]).findings[5].status == "unclear"
 
 
+@pytest.mark.parametrize("case", ["A", "D"])
+def test_repeated_institution_uses_the_physician_and_date_row(case, monkeypatch):
+    package = Package(FIXTURES, case)
+    docs = load_samples(package)
+    _, sources = model_input(docs, "fr", "insurer")
+    (signature,) = [
+        (i, text)
+        for i, (key, _, text) in sources.items()
+        if key == "request_form.pdf" and text.startswith("Dr. med.")
+    ]
+    source, quote = signature
+    doctor, institution, _, date = quote.split(", ")
+    headers = [
+        i
+        for i, (key, _, text) in sources.items()
+        if key == "course_sheet.pdf" and institution in text
+    ]
+    assert headers
+    fields = {key: [] for key in ExtractionV1.model_fields}
+    fields.update(
+        physician=[{"source": source, "value": doctor}],
+        hospital=[{"source": i, "value": institution} for i in headers],
+        requestDate=[{"source": source, "value": date}],
+    )
+
+    def run():
+        monkeypatch.setattr(
+            "hub_api.uc001.extraction.structured",
+            AsyncMock(return_value=ExtractionV1.model_validate(fields)),
+        )
+        facts = asyncio.run(extract(Mock(), docs, language="fr", perspective="insurer"))
+        return package.evaluate(docs, facts).findings[10]
+
+    row = run()
+    assert row.status == "present"
+    (hospital,) = [f for f in row.evidence if f.field == "hospital"]
+    assert (hospital.document, hospital.page, hospital.quote, hospital.value) == (
+        "request_form.pdf",
+        1,
+        quote,
+        institution,
+    )
+    fields["hospital"][0]["value"] = "Anderes Demo Spital"
+    assert run().status == "unclear"
+    fields["hospital"][0]["value"] = institution
+    fields["hospital"][0]["source"] = source
+    assert run().status == "present"
+    fields["hospital"][0]["source"] = headers[0]
+    fields["hospital"].append({"source": source, "value": None})
+    assert run().status == "unclear"
+    fields["hospital"].pop()
+    fields["physician"].append({"source": source, "value": doctor})
+    assert run().status == "present"
+    fields["physician"][-1]["value"] = doctor.rsplit(" ", 1)[0]
+    assert run().status == "unclear"
+    fields["physician"].pop()
+    fields["requestDate"] = []
+    assert run().status == "unclear"
+
+
 def test_attachment_heading_cannot_supply_the_requesting_institution():
     _, facts = proposed("D")
     heading = candidate(
