@@ -11,7 +11,7 @@ type Answer = {
   reasonCode?: string; values: Record<string, unknown>;
 };
 
-export async function openWorkspace(page: Page, options: { changeDiagnosisOnRerun?: boolean } = {}) {
+export async function openWorkspace(page: Page, options: { changeDiagnosisOnRerun?: boolean; unreadable?: boolean } = {}) {
   const calls: string[] = [];
   await page.route("**/api/demos", (route) => route.fulfill({
     json: [{ id: "uc-001", perspectives: ["hospital", "insurer"] }],
@@ -26,6 +26,10 @@ export async function openWorkspace(page: Page, options: { changeDiagnosisOnReru
       contentType: "application/pdf",
     });
     const data = JSON.parse(readFileSync(`${root}/expected/${id}.json`, "utf8"));
+    if (options.unreadable && id === "D") {
+      data.findings.therapy_history.status = "unclear";
+      data.findings.therapy_history.reasonCode = "course_unreadable";
+    }
     if (options.changeDiagnosisOnRerun && calls.filter(p => p === "A/analyse").length > 1) {
       data.findings.diagnosis.evidence.pop();
     }
@@ -63,7 +67,8 @@ export async function openWorkspace(page: Page, options: { changeDiagnosisOnReru
       const resolved = humanValue !== null || (item === "publication" && body.study);
       return {
         findingId, item, evidence, humanValue, selectedSource: edit?.source ?? null,
-        status: resolved ? "present" : answer.status, reasonCode: answer.reasonCode ?? "verified",
+        status: resolved ? "present" : answer.status,
+        reasonCode: item === "publication" && body.study ? "citation_matched" : answer.reasonCode ?? "verified",
         formValue: evidence[0]?.quote ?? null, otherValue: evidence[1]?.quote ?? null,
         checkedPages,
         reviewState: !edit ? "open" : edit.action === "correct" ? "corrected" :

@@ -3,6 +3,7 @@ import { expect, test } from "@playwright/test";
 import { messages } from "../../src/messages";
 import { copy } from "../../src/uc001/copy";
 import { stages } from "../../src/uc001/stages";
+import { outcomes } from "../../src/uc001/outcomes";
 import { analyse, openWorkspace, root } from "./cases";
 
 const t = copy.de;
@@ -154,7 +155,7 @@ test("A: open a second page with the keyboard, check every item and explicitly c
   await page.getByRole("checkbox").press("Space");
   await ready.press("Enter");
   await expect(page.getByText(t.done)).toBeVisible();
-  await expect(page.locator(".stage:visible")).toContainText(stages.de.ready);
+  await expect(page.locator(".outcome:visible")).toContainText(outcomes.de.ready);
 });
 
 test("B: correction and both study paths keep the letter separate and reopen publication", async ({ page }) => {
@@ -219,12 +220,44 @@ for (const width of [390, 1366, 1440, 1920]) {
   });
 }
 
+test("the open outcome survives language and role changes without hiding a conflict", async ({ page }) => {
+  await openWorkspace(page);
+  await analyse(page, "C");
+  await page.getByRole("button", { name: labels.reject }).click();
+  await page.getByRole("textbox").fill("Private reason");
+  await page.getByRole("button", { name: outcomes.de.finish }).click();
+  await expect(page.locator(".outcome:visible")).toContainText(`${t.conflict} · ${t.dismissed}`);
+  await page.getByRole("button", { name: /^EN ·/ }).click();
+  await expect(page.locator(".outcome:visible")).toContainText(copy.en.conflict);
+  await page.getByRole("button", { name: messages.en.insurer }).click();
+  await expect(page.locator(".sheet-rows:visible")).toContainText(copy.en.conflict);
+  await expect(page.locator(".insurer:visible")).not.toContainText(copy.en.dismissed);
+  await page.getByRole("button", { name: outcomes.en.back }).click();
+  await page.getByRole("button", { name: outcomes.en.resume }).click();
+  await expect(page.getByRole("textbox")).toHaveValue("Private reason");
+});
+
+test("an unreadable page is not a successful negative finding", async ({ page }) => {
+  await openWorkspace(page, { unreadable: true });
+  await analyse(page, "D");
+  await page.getByRole("button", { name: outcomes.de.finish }).click();
+  const summary = page.locator(".outcome:visible");
+  await expect(summary).toContainText(t.unreadable);
+  await expect(summary).not.toContainText(outcomes.de.history);
+  await expect(summary).not.toContainText(outcomes.de.read);
+});
+
 test("D: no invented history, process loss requires a fresh explicit analysis", async ({ page }) => {
   const calls = await openWorkspace(page);
   await analyse(page, "D");
   await expect(page.getByText(t.notFound)).toBeVisible();
   await expect(page.getByRole("button", { name: labels.accept, exact: true })).toHaveCount(0);
   await expect(page.getByRole("button", { name: `${t.previewGroup} (10)` })).toBeVisible();
+  await page.getByRole("button", { name: outcomes.de.finish }).click();
+  await expect(page.locator(".outcome:visible")).toContainText(outcomes.de.history);
+  await expect(page.getByRole("button", { name: outcomes.de.next })).toHaveCount(0);
+  await page.getByRole("button", { name: outcomes.de.resume }).click();
+  await expect(page.getByText(t.notFound)).toBeVisible();
   await page.route("**/D/review", (route) => route.fulfill({ status: 409, json: { detail: "STALE_SNAPSHOT" } }));
   await page.getByRole("button", { name: labels.reject }).click();
   await expect(page.getByRole("alert")).toHaveText(t.stale);

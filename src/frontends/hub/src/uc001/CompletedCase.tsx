@@ -8,6 +8,7 @@ import { Evidence } from "./Evidence";
 import { exampleCopy } from "./exampleCopy";
 import { guide, services } from "./guide";
 import { stages } from "./stages";
+import { outcomes } from "./outcomes";
 import { Values, Workspace } from "./Workspace";
 
 const steps = ["letter", "layout", "facts", "checks", "before", "study", "review", "after"] as const;
@@ -88,6 +89,7 @@ function Detail({ id, step, language, perspective }: DemoProps & { id: string; s
   return (
     <div className="completed-case">
       <p>{e.version} {swissDate(new Date(run.generatedOn))} · {run.modelVersion}</p>
+      {isDraft && <p>{corrected ? outcomes[language].ready : outcomes[language].context}</p>}
       {isDraft && perspective === "insurer" && draft.sheet && (
         <p>{draft.sheet.preview ? t.preview : t.confirmed} · {t.points}: {draft.sheet.openPoints.length}</p>
       )}

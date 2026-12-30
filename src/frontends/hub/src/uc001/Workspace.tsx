@@ -1,5 +1,5 @@
 import { Activity, useEffect, useRef, useState, type ReactNode } from "react";
-import type { DemoProps } from "../catalog";
+import type { LiveProps } from "../catalog";
 import { Stage } from "../Guide";
 import { swissDate, swissTime } from "../format";
 import { messages, type Language } from "../messages";
@@ -7,6 +7,7 @@ import { casesUrl, eligibleRows, pdfUrl, request, RequestError, type Case, type 
 import { copy, type Copy } from "./copy";
 import { Evidence } from "./Evidence";
 import { stages } from "./stages";
+import { outcomes } from "./outcomes";
 import { useCase } from "./useCase";
 import "./workspace.css";
 
@@ -130,13 +131,80 @@ function GroupReview({ rows, checklist, group, language, change }: {
   );
 }
 
-function Hospital({ group, language, live, selection, select }: {
+function Outcome({ rows, group, language, live, resume, switchTo }: {
+  rows: Finding[]; group: Case; language: Language; live: ReturnType<typeof useCase>;
+  resume: (index: number) => void; switchTo: LiveProps["switchTo"];
+}) {
+  const t = copy[language];
+  const text = outcomes[language];
+  const heading = useRef<HTMLHeadingElement>(null);
+  useEffect(() => { heading.current?.focus(); }, []);
+  const { confirmed, attachment } = live.state!;
+  const open = rows.filter(unresolved);
+  const changes = rows.filter(row => row.humanValue !== null || row.reasonCode === "citation_matched");
+  const remaining = rows.filter(row => row.reviewState === "open").length;
+  return (
+    <section className="outcome">
+      <div className="stage">
+        <h2 tabIndex={-1} ref={heading}>{confirmed ? t.done : t.points}</h2>
+        <p>{confirmed ? text.ready : text.stopped}</p>
+      </div>
+      <div className="outcome-summary">
+        <section>
+          <h3>{t.checklist} · {rows.length - remaining} / {rows.length} {t.reviewed}</h3>
+          {!confirmed && <p>{text.remaining}: {remaining}</p>}
+          {open.map(row => (
+            <div key={row.findingId}>
+              <button type="button" className="case-link" onClick={() => resume(rows.indexOf(row))}>
+                {t.items[rows.indexOf(row)]} · {t[row.status]}{row.reviewState === "dismissed" && ` · ${t.dismissed}`}
+              </button>
+              <p>{group.caseId === "D" && row.item === "therapy_history" && row.status === "missing"
+                ? text.history : reason(row, t)}</p>
+            </div>
+          ))}
+          {changes.length > 0 && <h3>{text.changes}</h3>}
+          {changes.map(row => (
+            <details key={row.findingId}>
+              <summary>{t.items[rows.indexOf(row)]} · {row.selectedSource
+                ? `ECOG ${row.humanValue} · ${t.files[row.selectedSource]}`
+                : row.humanValue !== null ? `${row.humanValue} ${t.weeks}` : text.study}</summary>
+              <Evidence {...{ row, group, language, attachment }} />
+            </details>
+          ))}
+        </section>
+        <section>
+          <h3>{messages[language].guide.architecture}</h3>
+          <p>{rows.some(row => row.reasonCode === "course_unreadable") ? t.unreadable : text.read} {text.checks}</p>
+          {attachment && <p>{text.attachment}</p>}
+          <p>{text.shared}</p>
+          <p>{t.limitation}</p>
+        </section>
+      </div>
+      <div className="outcome-actions">
+        {confirmed ? <>
+          <button type="button" className="action" disabled={!!live.pending} onClick={() => switchTo("insurer")}>{text.next}</button>
+          <button type="button" className="case-link" disabled={!!live.pending}
+            onClick={() => live.change({ confirm: false })}>{text.reopen}</button>
+        </> : <button type="button" className="action" onClick={() => resume(rows.indexOf(open[0]!))}>{text.resume}</button>}
+      </div>
+    </section>
+  );
+}
+
+function unresolved(row: Finding) {
+  return row.status !== "present" || row.reviewState === "dismissed";
+}
+
+function Hospital({ group, language, live, selection, select, switchTo }: {
   group: Case; language: Language; live: ReturnType<typeof useCase>;
-  selection?: number; select: (index: number) => void;
+  selection?: number; select: (index: number) => void; switchTo: LiveProps["switchTo"];
 }) {
   const { state, view, change, pending } = live;
   const [checked, check] = useState(false);
+  const { stopped, stop } = live;
   const t = copy[language];
+  const text = outcomes[language];
+  const guide = stages[language];
   const shared = messages[language];
   if (!view || !state) return null;
   const rows = view.findings;
@@ -147,10 +215,19 @@ function Hospital({ group, language, live, selection, select }: {
   const next = rows.findIndex((item) => item.reviewState === "open");
   const complete = rows.every((item) => item.status === "present" &&
     (item.reviewState === "accepted" || item.reviewState === "corrected"));
+  if (state.confirmed || stopped) {
+    return <Outcome {...{ rows, group, language, live, switchTo }} resume={i => { stop(false); select(i); }} />;
+  }
   return (
     <>
-      {!!eligible.length && !pending &&
-        <GroupReview rows={eligible} checklist={rows} group={group} language={language} change={change} />}
+      <Stage title={guide.clarify} action={complete ? t.ready : guide.physician} />
+      {!pending && <div className="outcome-actions">
+        {!!eligible.length &&
+          <GroupReview rows={eligible} checklist={rows} group={group} language={language} change={change} />}
+        {group.caseId === "B" && <button type="button" className="case-link" onClick={() => switchTo("insurer")}>{text.preview}</button>}
+        {rows.some(unresolved) &&
+          <button type="button" className="case-link" onClick={() => stop(true)}>{text.finish}</button>}
+      </div>}
       <div className="case-columns">
         <nav aria-label={t.checklist} className="case-index">
           <h2>{t.checklist}</h2>
@@ -189,26 +266,30 @@ function Hospital({ group, language, live, selection, select }: {
           {next >= 0 && index !== next && (
             <button className="case-link" type="button" onClick={() => select(next)}>{t.next} →</button>
           )}
-          {complete && (state.confirmed ? <p role="status">{t.done}</p> : (
+          {complete && (
             <div className="case-confirm">
               <label><input type="checkbox" checked={checked} onChange={(event) => check(event.target.checked)} /> {t.confirm}</label>
-              <button className="action" type="button" disabled={!checked || !!pending} onClick={() => change({ confirm: true })}>{t.ready}</button>
+              <button className="action" type="button" disabled={!checked || !!pending} onClick={() => {
+                check(false);
+                change({ confirm: true });
+              }}>{t.ready}</button>
             </div>
-          ))}
+          )}
         </section>
       </div>
     </>
   );
 }
 
-function Insurer({ group, language, live, notes, edit }: {
+function Insurer({ group, language, live, notes, edit, switchTo }: {
   group: Case; language: Language; live: ReturnType<typeof useCase>;
-  notes: string; edit: (text: string) => void;
+  notes: string; edit: (text: string) => void; switchTo: LiveProps["switchTo"];
 }) {
   const { state, view } = live;
   const t = copy[language];
   const shared = messages[language];
   const [selected, select] = useState<string>();
+  const text = outcomes[language];
   if (!state || !view?.sheet) return null;
   const { sheet, findings } = view;
   const showing = selected ?? sheet.openPoints[0] ?? findings[0]!.findingId;
@@ -225,13 +306,21 @@ function Insurer({ group, language, live, notes, edit }: {
             document.getElementById(item.findingId)?.focus();
           }}>{t.items[findings.indexOf(item)]}</button>
         ))}
-        <label>{t.notes}
-          <textarea value={notes} rows={5} autoComplete="off" spellCheck={false}
-            onChange={(e) => edit(e.target.value)} />
-        </label>
-        <p>{t.private}</p>
-        <label><input type="checkbox" /> {t.read}</label>
+        {sheet.preview ? <>
+          <p>{text.context}</p>
+          <button type="button" className="case-link" onClick={() => switchTo("hospital")}>{text.back}</button>
+        </> : <>
+          <label>{t.notes}
+            <textarea value={notes} rows={5} autoComplete="off" spellCheck={false}
+              onChange={(e) => edit(e.target.value)} />
+          </label>
+          <p>{t.private}</p>
+          <label><input type="checkbox" checked={state.examinerReviewed}
+            onChange={e => live.markReviewed(e.target.checked)} /> {t.read}</label>
+          {state.examinerReviewed && <p role="status">{text.reviewed}</p>}
+        </>}
         <p>{t.limitation}</p>
+        <p>{text.shared}</p>
       </aside>
       <section className="case-detail">
         <div className="review">
@@ -246,9 +335,10 @@ function Insurer({ group, language, live, notes, edit }: {
                 <button type="button" id={row.findingId} aria-expanded={expanded}
                   onClick={() => select(expanded ? "" : row.findingId)}>
                   <span>{t.items[i]}</span>
-                  <span>{t[row.status]} {expanded ? "−" : "+"}</span>
+                  <span>{row.status === "present" && row.reviewState === "dismissed"
+                    ? text.unresolved : t[row.status]} {expanded ? "−" : "+"}</span>
                 </button>
-                <Values row={row} language={language} review={state.reviews.find((r) => r.decision.findingId === row.findingId)} />
+                <Values row={row} language={language} />
                 {expanded && <Evidence row={row} group={group} language={language} attachment={state.attachment} />}
               </section>
             );
@@ -259,8 +349,8 @@ function Insurer({ group, language, live, notes, edit }: {
   );
 }
 
-function CasePane({ group, language, perspective, denied, picker, index }: DemoProps & {
-  group: Case; denied: () => void; picker: ReactNode; index: number;
+function CasePane({ group, language, perspective, onDenied, picker, index, switchTo }: LiveProps & {
+  group: Case; picker: ReactNode; index: number;
 }) {
   const live = useCase(group.caseId, { language, perspective });
   const { state, view, error, pending } = live;
@@ -269,8 +359,8 @@ function CasePane({ group, language, perspective, denied, picker, index }: DemoP
   const t = copy[language];
   const shared = messages[language];
   useEffect(() => {
-    if (error?.code === "forbidden") denied();
-  }, [error, denied]);
+    if (error?.code === "forbidden") onDenied();
+  }, [error, onDenied]);
   if (error?.code === "forbidden") return null;
   const guide = stages[language];
   const preparing = !state && !pending;
@@ -303,20 +393,18 @@ function CasePane({ group, language, perspective, denied, picker, index }: DemoP
         </button>
       </>}
       {view && !waiting && <>
-        {perspective === "hospital" ? <>
-          {state?.confirmed ? <Stage title={guide.ready} action={guide.examiner} />
-            : <Stage title={guide.clarify} action={guide.physician} />}
-          <Hospital {...{ group, language, live, selection, select }} />
-        </> : <>
+        {perspective === "hospital" ?
+          <Hospital {...{ group, language, live, selection, select, switchTo }} />
+        : <>
           <Stage title={view.sheet?.preview ? guide.check : guide.draft} action={guide.examiner} />
-          <Insurer {...{ group, language, live, notes, edit }} />
+          <Insurer {...{ group, language, live, notes, edit, switchTo }} />
         </>}
       </>}
     </>
   );
 }
 
-export function Workspace({ language, perspective, onDenied }: DemoProps & { onDenied: () => void }) {
+export function Workspace({ language, perspective, onDenied, switchTo }: LiveProps) {
   const [groups, setGroups] = useState<Case[]>();
   const [active, select] = useState(0);
   const [attempt, retry] = useState(0);
@@ -356,7 +444,7 @@ export function Workspace({ language, perspective, onDenied }: DemoProps & { onD
       {groups.map((group, i) => (
         <Activity key={group.caseId} mode={i === active ? "visible" : "hidden"}>
           <CasePane group={group} index={i} language={language} perspective={perspective}
-            picker={i === active ? picker : null} denied={onDenied} />
+            picker={i === active ? picker : null} onDenied={onDenied} switchTo={switchTo} />
         </Activity>
       ))}
     </div>
