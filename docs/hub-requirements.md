@@ -34,6 +34,7 @@ The spec of the hub itself. A [use case spec](../use-cases/README.md) says what 
 | [HUB-018](#hub-018-disclosed-ai-made-content) | Disclosed AI-made content | Data and privacy | Agreed |
 | [HUB-019](#hub-019-container-builds-without-docker-desktop) | Container builds without Docker Desktop | Azure and operations | Implemented |
 | [HUB-020](#hub-020-live-and-completed-runs) | Live and completed runs | User experience | Agreed |
+| [HUB-021](#hub-021-guided-presentations) | Guided presentations | User experience | Agreed |
 
 ## Data and privacy
 
@@ -135,10 +136,10 @@ The spec of the hub itself. A [use case spec](../use-cases/README.md) says what 
 
 ### HUB-010: One hub with a landing page
 
-- **Requirement:** All demos live in one shared hub frontend unless a demo needs a separate app. A landing page lists each available demo with the perspectives it supports.
+- **Requirement:** All demos live in one shared hub frontend unless a demo needs a separate app. A landing page lists each available demo with its supported perspectives and up to three relevant Azure services by name. If there are more, make the remaining names available on demand.
 - **Why:** Presenters move between demos in one session, and the audience should see the whole range at a glance.
-- **How we check:** The landing page lists every Implemented use case with its perspectives and opens it.
-- **Status:** Agreed
+- **How we check:** Open each available demo from the catalog. Compare its service names with the implementation plan. Check a long list with keyboard navigation and confirm that candidate services are not advertised as running.
+- **Status:** Agreed ([catalog work](https://github.com/MSFT-CH-CAI-Dev-Projects/azure-ai-hub-swiss-hospitals-insurers/issues/58))
 - **Enforced in:** `.github/instructions/frontend.instructions.md`, `src/frontends/README.md`
 
 ### HUB-016: Presenting screens
@@ -152,11 +153,21 @@ The spec of the hub itself. A [use case spec](../use-cases/README.md) says what 
 ### HUB-020: Live and completed runs
 
 - **Requirement:** Every demo offers **Run live** and **Explore a completed run**. The first processes the selected synthetic case now. The second opens at least one reviewed, read-only example from an actual completed run without new processing. The presenter can jump to the result, inspect the original inputs and each processing step, and trace findings back to their sources. Show where AI, rules and a person's review contributed. Label the example "Completed run · not live" throughout, including when changing language or perspective. A live failure shows an error in live mode. Only the presenter can choose to switch modes.
+- **Navigation:** Choose a mode on the introduction, not inside an active run. Select a completed example by scenario, date and run identifier before opening its steps, even when there is only one. A live title identifies the current run without saving history. Going back within the hub, including to the catalog, preserves the tab's live work separately for each demo. Distinguish this from resetting a demo and signing out of the hub. Sign-out stays accessible outside the workflow actions.
 - **Why:** A presenter with only a few minutes can show the outcome and explain how it was reached without waiting for processing.
-- **How we check:** Check the example's provenance and review record. Run a synthetic case live. Then block processing calls, verify a live failure stays live and explicitly open the completed example. Inspect its steps in either order and follow source links. Switch among all four languages and every supported perspective without losing the example or step. Check that the example cannot change live work and that reset or sign-out clears session state.
+- **How we check:** Check provenance and review. Run a synthetic case live. Block processing calls, verify a live failure stays live and return to the introduction. Choose a completed example, inspect its steps in either order and follow sources. Switch among all four languages and supported perspectives without losing the run or step. Use in-app and browser Back via the list, introduction and catalog, then resume live work unchanged. Live reset clears all cases of that demo and returns to its introduction. Reload or loss of access clears all demo state. Sign-out also ends the session.
 - **Status:** Agreed ([implementation work](https://github.com/MSFT-CH-CAI-Dev-Projects/azure-ai-hub-swiss-hospitals-insurers/issues/40))
 - **Notes:** The examples are supplied demo material, not saved presenter sessions. No presenter identity, activity history, notes or user uploads are recorded (HUB-017). Presenter access, synthetic-data notices, sources and qualified review still apply. Distinguish scripted review actions from AI output and make live review available separately. See [decision 0011](decisions/0011-completed-runs.md).
 - **Enforced in:** `.github/copilot-instructions.md`, `.github/instructions/frontend.instructions.md`, `.github/instructions/implementation.instructions.md`, `.github/instructions/synthetic-data.instructions.md`, `.github/instructions/use-cases.instructions.md`, `.github/skills/implement-use-case/SKILL.md`, `use-cases/_template.md`, `docs/implementation/_template.md`
+
+### HUB-021: Guided presentations
+
+- **Requirement:** A presenter unfamiliar with the domain can explain the need, people, pain points, goal and proposed workflow from a short introduction and a nontechnical process diagram. A separate, optional architecture view explains inputs, processing, outputs, services and data destinations. It is available from the introduction and both modes without changing the run. Use consistent named stages across modes. Show who acts next, what happened and what remains unresolved, including when the workflow stops early.
+- **Why:** A short customer meeting should not require specialist knowledge or a second slide deck. A business audience needs the process first; a technical audience can inspect how it works.
+- **How we check:** Choose a scenario and find its purpose, terminology and relevant sources before starting. At each step identify the role, the operation and the next action without obsolete controls or invented progress. Verify the final summary distinguishes business outcome, technical work and remaining human decisions, including an unresolved case. Test keyboard access, text alternatives, focus return, and unchanged case and step after using the architecture view. Check one single-role and one dual-role flow.
+- **Notes:** Guide a role switch only when the scenario connects the roles. The presenter decides when to switch. A comparison may show shared evidence and labelled scripted references, never private work, unrelated records or restricted sources. Describe completed processing in the past tense; do not imply live activity.
+- **Status:** Agreed ([shared presentation work](https://github.com/MSFT-CH-CAI-Dev-Projects/azure-ai-hub-swiss-hospitals-insurers/issues/57))
+- **Enforced in:** `.github/copilot-instructions.md`, `.github/instructions/frontend.instructions.md`, `.github/instructions/use-cases.instructions.md`, `.github/skills/frontend-design/SKILL.md`, `.github/skills/implement-use-case/SKILL.md`, `use-cases/_template.md`, `docs/implementation/_template.md`
 
 ## Access and security
 

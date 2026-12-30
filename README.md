@@ -74,6 +74,7 @@ Copilot follows this workflow without being reminded:
 - [.github/copilot-instructions.md](.github/copilot-instructions.md) applies to every request.
 - [.github/instructions/](.github/instructions/) adds folder-specific rules, such as clinical UI and Bicep conventions, only when Copilot works on matching files.
 - [.github/skills/](.github/skills/) guides Copilot through turning workshops into use cases without duplicates, adding a use case, implementing a use case stage by stage, capturing hub requirements, handling change requests, and parking or promoting backlog ideas.
+- [Triage demo feedback](.github/skills/triage-demo-feedback/SKILL.md) separates patterns worth reusing in other industries from healthcare conventions and individual use case changes. Workshop notes capture observations; approved requirements and specs define behaviour; GitHub Issues track delivery.
 - [.github/ISSUE_TEMPLATE/](.github/ISSUE_TEMPLATE/) and the [pull request template](.github/pull_request_template.md) give issues and pull requests the same structure, whether Copilot or a person creates them.
 
 Update these files if the workflow changes.

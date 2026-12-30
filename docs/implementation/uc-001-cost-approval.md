@@ -6,9 +6,9 @@
 
 **Parent issue:** [#9](https://github.com/MSFT-CH-CAI-Dev-Projects/azure-ai-hub-swiss-hospitals-insurers/issues/9)
 
-**Hub requirements:** [HUB-001 to HUB-020](../hub-requirements.md#overview). Build only after the [hub foundation](hub-foundation.md) is verified.
+**Hub requirements:** [HUB-001 to HUB-021](../hub-requirements.md#overview). Build only after the [hub foundation](hub-foundation.md) is verified.
 
-**Decisions:** [0001 infrastructure](../decisions/0001-bicep-and-azd-for-infrastructure.md), [0002 workflow](../decisions/0002-specs-in-repo-work-in-github-issues.md), [0003 stack](../decisions/0003-react-and-fastapi-stack.md), [0004 hosting](../decisions/0004-azure-container-apps-hosting.md), [0005 AI and region](../decisions/0005-switzerland-north-and-ai-services.md), [0006 sign-in](../decisions/0006-sign-in-with-entra-id-and-user-assignment.md), [0007 CI](../decisions/0007-ci-in-github-actions-manual-deployment.md), [0008 presenter provisioning](../decisions/0008-provisioning-presenter-access.md) and [0009 remote builds](../decisions/0009-remote-container-builds.md).
+**Decisions:** [0001 infrastructure](../decisions/0001-bicep-and-azd-for-infrastructure.md), [0002 workflow](../decisions/0002-specs-in-repo-work-in-github-issues.md), [0003 stack](../decisions/0003-react-and-fastapi-stack.md), [0004 hosting](../decisions/0004-azure-container-apps-hosting.md), [0005 AI and region](../decisions/0005-switzerland-north-and-ai-services.md), [0006 sign-in](../decisions/0006-sign-in-with-entra-id-and-user-assignment.md), [0007 CI](../decisions/0007-ci-in-github-actions-manual-deployment.md), [0008 presenter provisioning](../decisions/0008-provisioning-presenter-access.md), [0009 remote builds](../decisions/0009-remote-container-builds.md), [0010 single API process](../decisions/0010-single-api-process.md) and [0011 completed runs](../decisions/0011-completed-runs.md).
 
 ## Summary
 
@@ -18,22 +18,25 @@ Show a physician why a French letter is incomplete or why two documents disagree
 
 ```mermaid
 flowchart TB
-    subgraph Browser["New UC-001 route in the shared React shell"]
-        Mode["Choose a mode"] -->|"Run live"| S
-        Mode -->|"Explore a completed run"| Example["Read-only step viewer"]
-        H["Hospital: checklist and review"] <--> S["Tab memory: case, study, reviews"]
+    subgraph Browser["UC-001 in the shared React shell"]
+        Mode["Business introduction"] -->|"Run live or resume"| S
+        Mode -->|"Explore a completed run"| List["Select a reviewed run"]
+        List --> Example["Read-only step viewer"]
+        H["Hospital: checklist and private reasons"] <--> S["Tab memory: case, study, reviews"]
         I["Insurer: draft sheet and private notes"] <--> S
         V["Source viewer: PDF page and original quote"]
     end
-    subgraph API["New routes behind the foundation's Presenter guard"]
-        Completed["Packaged Case B run and variants"] -->|"No inference"| Example
+    subgraph API["Routes behind the foundation's Presenter guard"]
+        Completed["Packaged Case B run and variants"] -->|"Reviewed metadata"| List
+        Completed -->|"No inference"| Example
         Docs["Case and document lookup"] --> F["Packaged synthetic PDFs and checklist"]
         Check["Analyse the initial package"] --> F
-        Check --> Layout["New: Document Intelligence Layout"]
+        Check --> Layout["Document Intelligence Layout"]
         Study["Read the added study PDF in memory"]
         Layout --> Pages["Page text, lines and selection marks"]
         Pages --> Facts["Candidate facts and references"]
         Facts --> Snapshot["Verify sources and apply checklist"]
+        Review["Recheck physician actions in code"]
         Present["Validate snapshot and apply reviews"] --> Result["Localised findings and optional case sheet"]
     end
     V --> Docs
@@ -43,6 +46,8 @@ flowchart TB
     Study -->|"Study citation and source page"| S
     Facts <-->|"Extract"| Model["Shared regional gpt-5.1"]
     Snapshot -->|"Stable evidence"| S
+    S -->|"Evidence and decisions, never notes"| Review
+    Review -->|"Validated changes"| S
     S -->|"Evidence, reviews, language and perspective"| Present
     Present <-->|"Organise and translate"| Model
     Result --> S
@@ -52,7 +57,28 @@ flowchart TB
 
 The [foundation](hub-foundation.md#architecture) supplies hosting, sign-in, the model deployment and design components. UC-001 adds a route under `src/frontends/hub/`, a router and [document readers](../../src/backends/hub-api/src/hub_api/uc001/) in the backend, and a [Document Intelligence module](../../infra/regional.bicep). No second app, external search, vector index, storage account or database is needed.
 
+### Presenter walkthrough
+
+- **Surface and audience:** A compact business introduction for a presenter unfamiliar with Swiss reimbursement, then a focused workspace for the physician or examiner.
+- **Message:** A missing attachment or two conflicting observations can delay review. People resolve the gaps; the demo neither submits nor decides.
+- **Primary action:** Choose live work or a reviewed example, then follow one named step at a time. Use the [worked examples](../../use-cases/uc-001-cost-approval.md#worked-example) for case cues, not the test keys.
+
+The catalog names Azure AI Document Intelligence and Azure OpenAI in Microsoft Foundry. Use text for branding. The introduction shows the people, documents, likely query and proposed checks as a short business flow. The optional architecture diagram and text alternative explain what runs where. Use only authorised, unmodified service icons next to names in technical diagrams. Preserve the selected case, step, inputs and focus on return.
+
+| Stage in both modes | Live operation | Recorded B step IDs |
+| --- | --- | --- |
+| Prepare request | Inspect protected source pages before analysis. For C, link directly to page 1 of the request and course sheet. A cue is not a finding or a mark on the PDF. | `letter` |
+| Check documents | `/analyse` covers Layout on initial PDFs, candidate extraction from numbered passages and rule checks. Show one wait for that call, not a timer or simulated substeps. `/present` localises verified facts for either role, including an optional preview. | `layout`, `facts`, `checks`, `before` |
+| Clarify findings | Lead with exceptions. `/study` reads the extra PDF in backend memory, not in Layout or the model. `/review` checks choices without inference. Keep recovery, warnings, notices and sources; hide stale results and the case selector. | `study` |
+| Ready, not sent | After explicit confirmation, summarise physician changes and checks against the demo checklist. Offer the switch, never imply submission. | `review` (scripted timing and confirmation) |
+| Review draft | Show the examiner the draft and sources. Review does not decide coverage. | `after` |
+| Open points | From review, choose "Finish with open points" to summarise gaps, outstanding work and how to resume. No confirmation, submission or examiner review mark. | No scripted stop; `before` shows the original gaps. |
+
+Keep all eight replay steps directly reachable under the translated stages. Describe recorded work in the past tense. Label the other role's scripted actions as references, never as actions the presenter can perform in replay.
+
 ## Azure services
+
+**Presenter scope, 2026-12-30:** Rechecked the Layout and structured output descriptions below and [regional processing](https://learn.microsoft.com/azure/foundry/foundry-models/concepts/deployment-types) on Microsoft Learn. The walkthrough reuses the existing services, model, region, identity and SDKs. It needs no new Azure deployment type or inference calls for guidance or replay.
 
 Checked **2026-12-22** against Microsoft Learn and the subscription's Switzerland North SKU and model listings. Confirm access with the deployed identity before presenting; a listing is not a successful inference.
 
@@ -89,7 +115,8 @@ The [routes](../../src/backends/hub-api/src/hub_api/uc001/api.py) below are rela
 | Method and route | Request | Response |
 | --- | --- | --- |
 | `GET /cases` | None | `cases[]` with `caseId`, initial `documents[]` and `availableAttachments[]`. Each document has a key, type, language and page count. No expected findings. |
-| `GET /completed/B` | None | Read-only Case B example for the [shared viewer](#shared-viewer). Return 404 if absent or 409 if incompatible. Never run the live pipeline to fill a gap. |
+| `GET /completed` | None | List reviewed examples for the [shared viewer](#shared-viewer): stable `runId`, `caseId`, `generatedOn` and, when recorded, a timestamp with offset. No presenter or live-session data. |
+| `GET /completed/{runId}` | Allowlisted identifier | Read-only example, keeping `/completed/B` as an alias for the original packaged example. Return 404 if absent or 409 if incompatible. Never run the live pipeline to fill a gap. |
 | `POST /cases/{caseId}/review` | Same signed evidence, reviews, optional citation and confirmation as `/present`, hospital only. | Recheck the package and return only `updates[]` (ID, status, reason, review state, selected source and human value). No model call or new wording for a review or study change. |
 | `GET /cases/{caseId}/documents/{key}` | Case and document key | PDF bytes for the viewer or download, including B's separate study. Unknown pair: 404. |
 | `POST /cases/B/study` | The prepared study key as JSON or a synthetic `application/pdf` streamed into bounded memory. | Return the study's title, authors, year, page and supporting quote, or an explicit unreadable result. Reject excessive size (413), wrong type (415) or malformed PDF (422). No stored file handle. |
@@ -102,7 +129,7 @@ Example: a review entry for B sent alongside the original snapshot to `/present`
 { "findingId": "B:first_assessment", "action": "correct", "weeks": 9 }
 ```
 
-The [presentation service](../../src/backends/hub-api/src/hub_api/uc001/presentation.py) accepts `accept`, `correct` and `dismiss`. To resolve a conflicting ECOG observation include its `source` document key. A review never overwrites evidence. `humanValue` and `selectedSource` identify a correction separately. Omit `study` before selection; send `null` for an unreadable study. Only a matching citation closes item 9. The browser can set `confirmed` after explicit physician review of every item with no open points. This controls the preview label, not a submission or a coverage decision.
+The [presentation service](../../src/backends/hub-api/src/hub_api/uc001/presentation.py) enforces the [action table](../../use-cases/uc-001-cost-approval.md#output) on both `/review` and `/present` after rechecking evidence. Reject invalid actions with 422, including `accept` for missing or unclear evidence and a conflict without an explicit supported choice. For conflicting ECOG values require the `source` document key. A review never overwrites evidence. `humanValue` and `selectedSource` identify a correction separately. Omit `study` before selection; send `null` for an unreadable study. Only a matching citation closes item 9. The browser can set `confirmed` after explicit physician review of every item with no open points. This controls the preview label, not a submission or a coverage decision.
 
 Only verified values requiring translation enter the structured presentation call, grouped by finding and fact ID. The model chooses from [source-specific wording](../../src/backends/hub-api/src/hub_api/uc001/vocabulary.py), with quantities and time units bound in code. Code assembles the sheet, preserves original quotes and rejects unknown references or any text outside those choices. The browser keeps review times, the local study quote and private notes out of this request. The [API tests](../../src/backends/hub-api/tests/test_uc001_api.py) use the same Presenter guard and substitute offline readers and model calls.
 
@@ -110,15 +137,19 @@ The snapshot includes an integrity proof to protect the original OCR uncertainty
 
 **Adding the study:** The presenter can select the fictional study or download it and upload it from disk. Show a synthetic-only notice. Both paths read the selected PDF's text in memory; never substitute a packaged copy for an upload. Compare the extracted title and year with the citation in the French letter, not the filename or file bytes. A different study leaves the reference open. If the reference cannot be read reliably, ask for human review. Show the quote against the actual selected page in the tab.
 
-**Working state:** The signed-in presenter demonstrates both reviewing roles; they are not additional Entra roles. Keep the open case, study selection or `File`, results, physician actions with role and time, readiness and examiner notes in tab memory, separated by case. Notes start empty and are editable only in the insurer view. Never send notes to the backend or presenter identity or timestamps to the model. No submission, browser persistence or server history. Reset all cases together, release file URLs and discard late responses; signing out or reloading also clears state.
+**Working state:** The signed-in presenter demonstrates both reviewing roles; they are not additional Entra roles. Keep the open case, study selection or `File`, results, physician actions with role and time, readiness and examiner notes in tab memory, separated by case. Private disagreement reasons belong to a hospital finding and its review revision; examiner notes belong to the insurer view. Neither goes to the other view, requests, replay or logs. No submission, browser persistence or server history. Reset all cases together, release file URLs and discard late responses; signing out or reloading also clears state.
 
 ## AI design
 
 ### Shared viewer
 
-The hub supplies the mode chooser and step navigation ([#43](https://github.com/MSFT-CH-CAI-Dev-Projects/azure-ai-hub-swiss-hospitals-insurers/issues/43)). Each demo owns its protected example endpoint and renders the step content. The common contract identifies the schema version, case, ordered stable step IDs, result step and language/perspective variants. Each variant covers every step. A step belonging to the other role is labelled as a reference, not an action for the current role.
+The hub supplies the mode chooser and step navigation ([#43](https://github.com/MSFT-CH-CAI-Dev-Projects/azure-ai-hub-swiss-hospitals-insurers/issues/43), [decision 0011](../decisions/0011-completed-runs.md)). Each demo supplies its service names, translated introduction, diagrams, example descriptors and step content. The common contract identifies the schema version, case, ordered stable step IDs, result step and language/perspective variants. Each variant covers every step. A step belonging to the other role is labelled as a reference, not an action for the current role.
 
-**Done when:** A synthetic example exercises keyboard navigation from output to input, source links, all four languages and both single and dual perspectives. Missing steps or incompatible versions show an explicit error. Browser checks block processing, verify no mode change on live failure, and cover reset and sign-out. Do not register an unfinished demo in the catalog.
+Choose the mode only on the introduction. Show the example list even for one run. Keep the reviewed v1 B file unchanged: identify it as `UC-001-B-2026-12-23`, displayed with `23.12.2026` and no invented time. For new UC-001 projections the generator and reader use schema v2 with a stable `runId` and an offset-aware `generatedAt`; derive `generatedOn` in Swiss local time. Disambiguate ID collisions before publication. Validate both formats and normalise for the shared viewer. Derive list metadata from reviewed material, resolve identifiers through an allowlist and check that the selected example matches before showing steps. A live title is temporary and never joins this list.
+
+In-app and browser Back from a completed run return to the list; from the list or live workspace they return to the introduction. Keep live state isolated by demo and case in tab memory across catalog visits, never in history entries or URLs. Resume without rerunning analysis. Cancel pending work on exit and ignore late responses. Changing language or perspective in replay must not trigger hidden live requests. Live reset clears the current demo's cases and returns to its introduction. Reload, sign-out and loss of access discard all demo state; keep sign-out in global controls. Back or Forward cannot resurrect cleared data.
+
+**Done when:** A synthetic example exercises keyboard navigation from output to input, source links, all four languages and both single and dual perspectives. Missing steps or incompatible versions show an explicit error. Browser checks block processing, verify no mode change on live failure, and cover reset and sign-out. Do not deploy an intermediate build that breaks either mode of a published demo.
 
 ### Completed Case B walkthrough
 
@@ -147,11 +178,15 @@ The [extraction contract and prompt](../../src/backends/hub-api/src/hub_api/uc00
 
 The [live workspace](../../src/frontends/hub/src/uc001/Workspace.tsx) keeps each case in its own tab-memory component. [Review transitions](../../src/frontends/hub/src/uc001/useCase.ts) apply only after the rule check succeeds. The [source reader](../../src/frontends/hub/src/uc001/Evidence.tsx) opens a protected PDF or the local study at the cited page. The insurer checks the factual draft against those same pages. Its open points include dismissed findings. Notes belong to the case, not the API request, and the examiner's review applies only to the displayed draft.
 
-1. **Review in the hospital.** Accept, correct or dismiss each finding. Corrections select a cited alternative or supply a typed human value. Show provenance separately from unchanged evidence. Recheck typed edits with rules only. Adding a document creates a new package version; retain choices only where the item and evidence still match, reopen changed findings and clear readiness. Only the physician can confirm review and mark a package ready. Dismissal cannot create a missing fact.
+1. **Review in the hospital.** Accept, correct or dismiss individual findings. Keep the existing first-assessment entry (1–520 whole weeks), B's citation check and C's choice between documented scores. Show the physician's contribution beside unchanged evidence. A dismissal can carry a private explanation, not a replacement fact. Adding a document creates a new package version; retain choices only where the item and evidence still match, reopen changed findings and clear readiness. Only the physician can confirm review and mark a package ready.
 2. **Validate the snapshot on return.** Do not trust client-supplied prose or statuses. Check case, versions, membership and spans against the packaged page index, reconstruct cited text, validate typed values and recompute rule outcomes. For B, send the added study's title and year as separate fields to `/present`. Recheck them against the cited values in code. Keep the study quote and page in the tab; pass only the verified letter citation and reference status to the model. Reject stale snapshots and flag unresolvable spans for review rather than substituting text.
 3. **Localise findings and draft the insurer sheet.** A structured call organises facts for the selected role and language. Limit each row to a permitted block, known fact IDs and a translation of supported values. Construct original quotes, human additions, unresolved items and reviewer labels in code. Check numbers, dates and units against the facts; reject new references, missing required blocks and prohibited conclusions. Manually review translation meaning in evaluation. An unconfirmed package is a preview. Include an examiner review action, never a benefit score, category, price, recommendation, query or rejection draft.
 
 Switching language or perspective calls **only** `/present`, never Layout or fact extraction. Keep the same snapshot, reviews and readiness. Update the reviewer and show loading instead of stale output. Ignore responses for an older case, package, review revision, language or perspective. Bound retries and each request below the [240-second ingress timeout](https://learn.microsoft.com/azure/container-apps/ingress-overview). On timeout, throttling, refusal or invalid response, return a safe error code with a translated retry or handover action. Never replace a failed run with fixture answers.
+
+**Grouped review:** Preview the exact items, count and source links. Require unreviewed, supported rows that are `present` with unchanged evidence both in the original snapshot and now. B's newly matched study needs individual acceptance. No group action for an empty set, stale analysis or pending change. Submit explicit per-item decisions together through `/review`, not a blanket approval flag. Revalidate against the current package, preserving earlier decisions. Apply the whole result only on success for the same review revision. On failure keep the prior choices and require a new preview. The group never sets `confirmed`. Require separate physician confirmation of all 11 resolved items.
+
+**Role boundary:** In a live insurer draft show attributed changes and open points, not per-item acceptance or dismissal history, times or reasons. The preview is inspection only. Bind the examiner's review mark to the confirmed draft revision in tab memory. Withdraw it on loss of readiness, changed evidence or decisions. Never carry it into a different case or replay.
 
 ## Evaluation
 
@@ -170,7 +205,7 @@ Switching language or perspective calls **only** `/present`, never Layout or fac
 
 ## Work packages
 
-Each row becomes one `uc-001` Task and one pull request. Start after the foundation is Implemented. Keep the route out of the published catalog until it works end to end.
+Each package gets one Task or small change request and one pull request. Shared changes belong to `hub`, not to the UC-001 parent. The [presenter packages](#presenter-packages) follow U7 and precede final U8 verification.
 
 The [client registration](../../src/frontends/hub/src/main.tsx) and [protected catalog](../../src/backends/hub-api/src/hub_api/main.py) share the UC-001 ID. The [image recipe](../../infra/Dockerfile) validates the [allowlisted inputs](../../.dockerignore) as the runtime user. Use the [protected rollout](../azure-setup.md#deploy-the-protected-website), not a local container build.
 
@@ -186,9 +221,22 @@ The [client registration](../../src/frontends/hub/src/main.tsx) and [protected c
 | <a name="u7"></a>U7 | Azure integration and catalog | Allowlist only the manifest, page index, checklist, manifest-listed PDFs and reviewed `completed/B.json` outside the web root. Deploy the ACR-built image, verify both services with managed identity, B's two study paths and D's scan. Publish one entry only when both modes and both perspectives work. | [#16](https://github.com/MSFT-CH-CAI-Dev-Projects/azure-ai-hub-swiss-hospitals-insurers/issues/16) |
 | <a name="u8"></a>U8 | Evaluation and presentation | Provide repeatable local live evaluation and signed-in Playwright checks. Run both, check all rows below, and post sanitised evidence in the parent issue for sign-off. | [#17](https://github.com/MSFT-CH-CAI-Dev-Projects/azure-ai-hub-swiss-hospitals-insurers/issues/17) |
 
+### Presenter packages
+
+Deliver in order. P1 and P2 are separate hub changes to the existing catalog and workspace. P3 extends [#40](https://github.com/MSFT-CH-CAI-Dev-Projects/azure-ai-hub-swiss-hospitals-insurers/issues/40) through its UC-001 adapter. P4–P6 belong to #9 and use the shared presentation and navigation from P2–P3. P6 also requires P5. Repeat U8 on the revised release.
+
+| # | Scope and package | Done when | Issue |
+| --- | --- | --- | --- |
+| <a name="p1"></a>P1 | Hub: discovery (HUB-010) | The catalog identifies actual services without crowding out titles or perspectives. Test a longer list with keyboard access and no unlicensed branding. | [#58](https://github.com/MSFT-CH-CAI-Dev-Projects/azure-ai-hub-swiss-hospitals-insurers/issues/58) |
+| <a name="p2"></a>P2 | Hub: guided presentation (HUB-021) | Introduction, optional technical view, current step, next action and outcome work with a single-role test demo and UC-001. Keep business rules out of the shell. Test all four languages including diagram labels and text equivalents, focus, Escape and preserved state. | [#57](https://github.com/MSFT-CH-CAI-Dev-Projects/azure-ai-hub-swiss-hospitals-insurers/issues/57) |
+| <a name="p3"></a>P3 | Hub: mode navigation (HUB-020) | Deliver the [shared viewer](#shared-viewer), multi-example registration and UC-001 list, detail, `/B` alias, generator and reader. Test one and multiple entries, legacy dates, colliding times, unknown IDs, incompatible examples, access and session boundaries. | [#59](https://github.com/MSFT-CH-CAI-Dev-Projects/azure-ai-hub-swiss-hospitals-insurers/issues/59) |
+| <a name="p4"></a>P4 | UC-001: case guide and live steps | A–D have translated cues and direct page links. Map both modes to the [named stages](#presenter-walkthrough). Follow actual requests including failure, retry and stale analysis. Changing cases and returning preserves valid work. | [#60](https://github.com/MSFT-CH-CAI-Dev-Projects/azure-ai-hub-swiss-hospitals-insurers/issues/60) |
+| <a name="p5"></a>P5 | UC-001: physician review | Test the action table in the UI and API and [grouped review](#present-the-same-evidence-in-either-view) on mixed, stale, changed and failed requests. Both private fields warn against real data, disable spellcheck and autocomplete, stay local and clear on reset. Reasons cannot resolve items. | [#61](https://github.com/MSFT-CH-CAI-Dev-Projects/azure-ai-hub-swiss-hospitals-insurers/issues/61) |
+| <a name="p6"></a>P6 | UC-001: outcome and role guidance | Demonstrate A's confirmation, B's inspection-only preview and confirmed draft, C's attributed choice and D's explicit stop and return. Invalidate the examiner mark with the draft. Compare scripted B stages without revealing private work. Nothing is sent or decided. | [#62](https://github.com/MSFT-CH-CAI-Dev-Projects/azure-ai-hub-swiss-hospitals-insurers/issues/62) |
+
 ## Verification
 
-Walk through the [scenario and nine acceptance criteria](../../use-cases/uc-001-cost-approval.md#demo-scope) in German and French, from both perspectives. Test the full UI in all four languages at 1366 × 768 and 1920 × 1080. Record the model version, findings, source checks and sanitised screenshots in the parent issue, not browser traces or user identifiers.
+Walk through the [scenario and acceptance criteria](../../use-cases/uc-001-cost-approval.md#demo-scope) in German and French, from both perspectives. Test the full UI in all four languages at 1366 × 768 and 1920 × 1080. Record the model version, findings, source checks and sanitised screenshots in the parent issue, not browser traces or user identifiers.
 
 | Acceptance criterion | How we check |
 | --- | --- |
@@ -200,9 +248,12 @@ Walk through the [scenario and nine acceptance criteria](../../use-cases/uc-001-
 | 6. Session | Make changes on multiple cases, including notes and an upload. Reset during an in-flight run. Reopen each case and confirm the initial documents, blank notes and no choices, including after reload. Simulate a process restart in both views. Check no processing resumes until the presenter requests it and changed findings need fresh review. |
 | 7. Notices and review | Capture every screen, including upload, viewer, empty and error states. Verify synthetic, non-clinical, AI-made and unreviewed notices, visible perspective, AI labels, reviewer and explicit action. |
 | 8. Language | Switch B through DE, FR, IT and EN in both views. Check the prompt parameters, generated text, labels, Swiss formatting and unchanged French quotes. |
-| 9. Modes | Block processing and confirm a failed live run stays live. Explicitly open the labelled example, follow the draft back to the original sources, compare scripted changes, and switch languages and roles at each step. Assert no processing calls or live-state changes. Check reset, sign-out and presenter-only direct access. |
+| 9. Modes | Block processing and confirm a failed live run stays live. Return to the introduction and select B by date and ID. Follow both drafts to the sources and switch languages and roles at each step. Assert zero processing requests, including `/review`. Use in-app and browser Back, the catalog and another test demo, then resume unchanged. Check reset, sign-out, Forward after clearing and presenter-only access to list, detail and PDFs. |
+| 10. Walkthrough | Have a newcomer explain the business problem and architecture separately. Follow cues to the original pages and match all eight B steps to the live stages. Open and close the diagram during wait, review and replay. Check focus, warnings, error recovery and no extra calls. |
+| 11. Review | From clean state expect 11 eligible rows in A, 9 in B and 10 each in C and D. Exclude earlier decisions, B's matched study and unclear evidence. Check invalid actions fail on both routes, failure changes nothing, B's gaps are independent, both C quotes survive and D cannot be confirmed. |
+| 12. Outcome | Finish D with open points and resume; repeat with an unclear item. Check A's separate confirmation. B's preview cannot be marked reviewed; confirm it, mark the draft reviewed, then change the evidence and check both marks clear. Neither private note crosses roles, requests or examples. No examiner edits to findings or coverage decision. |
 
-Repeat the [foundation checks](hub-foundation.md#verification) for the catalog, access to PDFs and APIs, keyboard navigation, WCAG 2.2 AA, screen fit, logs, region, cost and identity. Include the fixture README, notices, real source links, review actions and both modes in the evidence for HUB-001 to HUB-006, HUB-010, HUB-018 and HUB-020. Mark those Implemented only after verification and sign-off.
+Repeat the [foundation checks](hub-foundation.md#verification) for the catalog, access to PDFs and APIs, keyboard navigation, WCAG 2.2 AA, screen fit, logs, region, cost and identity. Include the fixture README, notices, real source links, review actions, both modes and guided presentation in the evidence for HUB-001 to HUB-006, HUB-010, HUB-018, HUB-020 and HUB-021. Verify the revised release with a signed-in presenter. Mark requirements Implemented only after verification and sign-off.
 
 ## Risks
 
