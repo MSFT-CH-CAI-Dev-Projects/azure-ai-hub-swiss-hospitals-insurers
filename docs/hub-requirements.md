@@ -139,7 +139,7 @@ The spec of the hub itself. A [use case spec](../use-cases/README.md) says what 
 - **Requirement:** All demos live in one shared hub frontend unless a demo needs a separate app. A landing page lists each available demo with its supported perspectives and up to three relevant Azure services by name. If there are more, make the remaining names available on demand.
 - **Why:** Presenters move between demos in one session, and the audience should see the whole range at a glance.
 - **How we check:** Open each available demo from the catalog. Compare its service names with the implementation plan. Check a long list with keyboard navigation and confirm that candidate services are not advertised as running.
-- **Status:** Agreed
+- **Status:** Agreed ([catalog work](https://github.com/MSFT-CH-CAI-Dev-Projects/azure-ai-hub-swiss-hospitals-insurers/issues/58))
 - **Enforced in:** `.github/instructions/frontend.instructions.md`, `src/frontends/README.md`
 
 ### HUB-016: Presenting screens
@@ -166,7 +166,7 @@ The spec of the hub itself. A [use case spec](../use-cases/README.md) says what 
 - **Why:** A short customer meeting should not require specialist knowledge or a second slide deck. A business audience needs the process first; a technical audience can inspect how it works.
 - **How we check:** Choose a scenario and find its purpose, terminology and relevant sources before starting. At each step identify the role, the operation and the next action without obsolete controls or invented progress. Verify the final summary distinguishes business outcome, technical work and remaining human decisions, including an unresolved case. Test keyboard access, text alternatives, focus return, and unchanged case and step after using the architecture view. Check one single-role and one dual-role flow.
 - **Notes:** Guide a role switch only when the scenario connects the roles. The presenter decides when to switch. A comparison may show shared evidence and labelled scripted references, never private work, unrelated records or restricted sources. Describe completed processing in the past tense; do not imply live activity.
-- **Status:** Agreed
+- **Status:** Agreed ([shared presentation work](https://github.com/MSFT-CH-CAI-Dev-Projects/azure-ai-hub-swiss-hospitals-insurers/issues/57))
 - **Enforced in:** `.github/copilot-instructions.md`, `.github/instructions/frontend.instructions.md`, `.github/instructions/use-cases.instructions.md`, `.github/skills/frontend-design/SKILL.md`, `.github/skills/implement-use-case/SKILL.md`, `use-cases/_template.md`, `docs/implementation/_template.md`
 
 ## Access and security

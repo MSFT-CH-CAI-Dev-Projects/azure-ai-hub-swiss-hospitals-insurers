@@ -1,6 +1,6 @@
 # Implementation plan: UC-001 Individual-medicine cost approval
 
-**Status:** Draft
+**Status:** Approved
 
 **Spec:** [UC-001: Individual-medicine cost approval](../../use-cases/uc-001-cost-approval.md) (Scoped)
 
@@ -205,7 +205,7 @@ Switching language or perspective calls **only** `/present`, never Layout or fac
 
 ## Work packages
 
-Each package gets one Task and pull request. Shared changes belong to `hub`, not to the UC-001 parent. The [presenter packages](#presenter-packages) follow U7 and precede final U8 verification.
+Each package gets one Task or small change request and one pull request. Shared changes belong to `hub`, not to the UC-001 parent. The [presenter packages](#presenter-packages) follow U7 and precede final U8 verification.
 
 The [client registration](../../src/frontends/hub/src/main.tsx) and [protected catalog](../../src/backends/hub-api/src/hub_api/main.py) share the UC-001 ID. The [image recipe](../../infra/Dockerfile) validates the [allowlisted inputs](../../.dockerignore) as the runtime user. Use the [protected rollout](../azure-setup.md#deploy-the-protected-website), not a local container build.
 
@@ -227,12 +227,12 @@ Deliver in order. P1 and P2 are separate hub changes to the existing catalog and
 
 | # | Scope and package | Done when | Issue |
 | --- | --- | --- | --- |
-| <a name="p1"></a>P1 | Hub: discovery (HUB-010) | The catalog identifies actual services without crowding out titles or perspectives. Test a longer list with keyboard access and no unlicensed branding. | — |
-| <a name="p2"></a>P2 | Hub: guided presentation (HUB-021) | Introduction, optional technical view, current step, next action and outcome work with a single-role test demo and UC-001. Keep business rules out of the shell. Test all four languages including diagram labels and text equivalents, focus, Escape and preserved state. | — |
-| <a name="p3"></a>P3 | Hub: mode navigation (HUB-020) | Deliver the [shared viewer](#shared-viewer), multi-example registration and UC-001 list, detail, `/B` alias, generator and reader. Test one and multiple entries, legacy dates, colliding times, unknown IDs, incompatible examples, access and session boundaries. | — |
-| <a name="p4"></a>P4 | UC-001: case guide and live steps | A–D have translated cues and direct page links. Map both modes to the [named stages](#presenter-walkthrough). Follow actual requests including failure, retry and stale analysis. Changing cases and returning preserves valid work. | — |
-| <a name="p5"></a>P5 | UC-001: physician review | Test the action table in the UI and API and [grouped review](#present-the-same-evidence-in-either-view) on mixed, stale, changed and failed requests. Both private fields warn against real data, disable spellcheck and autocomplete, stay local and clear on reset. Reasons cannot resolve items. | — |
-| <a name="p6"></a>P6 | UC-001: outcome and role guidance | Demonstrate A's confirmation, B's inspection-only preview and confirmed draft, C's attributed choice and D's explicit stop and return. Invalidate the examiner mark with the draft. Compare scripted B stages without revealing private work. Nothing is sent or decided. | — |
+| <a name="p1"></a>P1 | Hub: discovery (HUB-010) | The catalog identifies actual services without crowding out titles or perspectives. Test a longer list with keyboard access and no unlicensed branding. | [#58](https://github.com/MSFT-CH-CAI-Dev-Projects/azure-ai-hub-swiss-hospitals-insurers/issues/58) |
+| <a name="p2"></a>P2 | Hub: guided presentation (HUB-021) | Introduction, optional technical view, current step, next action and outcome work with a single-role test demo and UC-001. Keep business rules out of the shell. Test all four languages including diagram labels and text equivalents, focus, Escape and preserved state. | [#57](https://github.com/MSFT-CH-CAI-Dev-Projects/azure-ai-hub-swiss-hospitals-insurers/issues/57) |
+| <a name="p3"></a>P3 | Hub: mode navigation (HUB-020) | Deliver the [shared viewer](#shared-viewer), multi-example registration and UC-001 list, detail, `/B` alias, generator and reader. Test one and multiple entries, legacy dates, colliding times, unknown IDs, incompatible examples, access and session boundaries. | [#59](https://github.com/MSFT-CH-CAI-Dev-Projects/azure-ai-hub-swiss-hospitals-insurers/issues/59) |
+| <a name="p4"></a>P4 | UC-001: case guide and live steps | A–D have translated cues and direct page links. Map both modes to the [named stages](#presenter-walkthrough). Follow actual requests including failure, retry and stale analysis. Changing cases and returning preserves valid work. | [#60](https://github.com/MSFT-CH-CAI-Dev-Projects/azure-ai-hub-swiss-hospitals-insurers/issues/60) |
+| <a name="p5"></a>P5 | UC-001: physician review | Test the action table in the UI and API and [grouped review](#present-the-same-evidence-in-either-view) on mixed, stale, changed and failed requests. Both private fields warn against real data, disable spellcheck and autocomplete, stay local and clear on reset. Reasons cannot resolve items. | [#61](https://github.com/MSFT-CH-CAI-Dev-Projects/azure-ai-hub-swiss-hospitals-insurers/issues/61) |
+| <a name="p6"></a>P6 | UC-001: outcome and role guidance | Demonstrate A's confirmation, B's inspection-only preview and confirmed draft, C's attributed choice and D's explicit stop and return. Invalidate the examiner mark with the draft. Compare scripted B stages without revealing private work. Nothing is sent or decided. | [#62](https://github.com/MSFT-CH-CAI-Dev-Projects/azure-ai-hub-swiss-hospitals-insurers/issues/62) |
 
 ## Verification
 

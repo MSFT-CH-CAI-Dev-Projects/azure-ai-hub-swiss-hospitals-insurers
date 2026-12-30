@@ -17,7 +17,7 @@ The [Scoped spec](../../use-cases/uc-001-cost-approval.md#demo-scope) defines th
 
 ## Direction and delivery
 
-| Topics | Agreed direction | Draft plan |
+| Topics | Agreed direction | Approved plan |
 | --- | --- | --- |
 | 15–16 | Start with short case cues and direct page links, not altered PDFs. Explain real operations and keep loading and review focused. | [P4](../../docs/implementation/uc-001-cost-approval.md#p4) |
 | 17–18 | Preview only eligible findings. Keep the three existing correction paths. Allow private disagreement reasons, never arbitrary medical edits or automatic confirmation. | [P5](../../docs/implementation/uc-001-cost-approval.md#p5) |

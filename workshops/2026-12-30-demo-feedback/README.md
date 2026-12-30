@@ -4,7 +4,7 @@ Testing [UC-001](../../use-cases/uc-001-cost-approval.md) showed where presenter
 
 ## Direction and delivery
 
-The owner agreed to the direction below. The [revised implementation plan](../../docs/implementation/uc-001-cost-approval.md#presenter-packages) is for review. The original questions and suggestions follow the classification tables.
+The owner approved the [revised implementation plan](../../docs/implementation/uc-001-cost-approval.md#presenter-packages) on 30 December. The original questions and suggestions follow the classification tables.
 
 | Topics | Direction | Where it belongs |
 | --- | --- | --- |
@@ -17,7 +17,7 @@ The owner agreed to the direction below. The [revised implementation plan](../..
 
 ### UC-001 scope review
 
-These checks concern the proposed scope, not whether the deployed demo passes it.
+These checks concern the approved scope, not whether the deployed demo passes it.
 
 | Readiness check | Result |
 | --- | --- |
