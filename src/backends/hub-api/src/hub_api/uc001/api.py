@@ -10,7 +10,7 @@ from pydantic import ValidationError
 from starlette.concurrency import run_in_threadpool
 
 from .checklist import Package
-from .completed import load_example
+from .completed import LEGACY_ID, PUBLISHED, load_example
 from .extraction import Contract, ExtractionError, extract, model_client
 from .layout import LayoutError, layout_client, read_layout
 from .presentation import (
@@ -93,14 +93,36 @@ def router(root: Path) -> APIRouter:
     async def list_cases():
         return {"cases": cases}
 
-    @api.get("/completed/B")
-    def completed():
+    def reviewed(run_id: str):
+        if run_id not in PUBLISHED:
+            raise HTTPException(404, "EXAMPLE_UNAVAILABLE")
         try:
-            return load_example(root, packages["B"])
+            run = load_example(root, packages["B"], PUBLISHED[run_id])
+            if run.descriptor()["runId"] != run_id:
+                raise ValueError("MISMATCHED_RUN")
+            return run
         except FileNotFoundError:
             raise HTTPException(404, "EXAMPLE_UNAVAILABLE") from None
         except (OSError, ValueError):
             raise HTTPException(409, "INCOMPATIBLE_EXAMPLE") from None
+
+    @api.get("/completed")
+    def completed_list():
+        runs = []
+        for run_id in PUBLISHED:
+            try:
+                runs.append(reviewed(run_id).descriptor())
+            except HTTPException as exc:
+                if exc.status_code not in (404, 409):
+                    raise
+        return {"runs": runs, "unavailable": len(runs) != len(PUBLISHED)}
+
+    @api.get("/completed/{run_id}")
+    def completed(run_id: str):
+        if run_id == "B":
+            return reviewed(LEGACY_ID).model_dump(exclude_unset=True)
+        run = reviewed(run_id)
+        return {**run.model_dump(exclude_unset=True), "runId": run_id}
 
     @api.get("/cases/{case_id}/documents/{key}")
     async def document(case_id: str, key: str):

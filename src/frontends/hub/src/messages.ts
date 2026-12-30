@@ -40,6 +40,8 @@ const de = {
   edit: "Bearbeiten",
   reject: "Ablehnen",
   run: {
+    partial: "Einige Beispiele sind nicht verfügbar.",
+    back: "Zur Einführung", list: "Zur Auswahl", resume: "Live fortsetzen", current: "Live · nur in diesem Tab",
     mode: "Demo-Modus", live: "Live starten", explore: "Abgeschlossenen Durchlauf ansehen", signOut: "Abmelden",
     label: "Abgeschlossener Durchlauf · nicht live", reset: "Demo zurücksetzen",
     steps: "Schritte", case: "Fall", input: "Eingabe", rule: "Regelprüfung",
@@ -84,6 +86,8 @@ export const messages: Record<Language, typeof de> = {
     edit: "Modifier",
     reject: "Rejeter",
     run: {
+      partial: "Certains exemples sont indisponibles.",
+      back: "Retour à la présentation", list: "Retour à la sélection", resume: "Reprendre en direct", current: "En direct · dans cet onglet uniquement",
       mode: "Mode de démonstration", live: "Lancer en direct", explore: "Explorer un cas déjà traité", signOut: "Se déconnecter",
       label: "Cas déjà traité · pas en direct", reset: "Réinitialiser la démo",
       steps: "Étapes", case: "Cas", input: "Données initiales", rule: "Contrôle des règles",
@@ -125,6 +129,8 @@ export const messages: Record<Language, typeof de> = {
     edit: "Modifica",
     reject: "Rifiuta",
     run: {
+      partial: "Alcuni esempi non sono disponibili.",
+      back: "Torna all’introduzione", list: "Torna alla selezione", resume: "Riprendi in diretta", current: "In diretta · solo in questa scheda",
       mode: "Modalità demo", live: "Avvia in diretta", explore: "Esplora un caso già elaborato", signOut: "Esci",
       label: "Caso già elaborato · non in diretta", reset: "Reimposta demo",
       steps: "Passaggi", case: "Caso", input: "Dati iniziali", rule: "Controllo delle regole",
@@ -166,6 +172,8 @@ export const messages: Record<Language, typeof de> = {
     edit: "Edit",
     reject: "Reject",
     run: {
+      partial: "Some examples are unavailable.",
+      back: "Back to introduction", list: "Back to selection", resume: "Resume live", current: "Live · this tab only",
       mode: "Demo mode", live: "Run live", explore: "Explore a completed run", signOut: "Sign out",
       label: "Completed run · not live", reset: "Reset demo",
       steps: "Steps", case: "Case", input: "Input", rule: "Rule check",

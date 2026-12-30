@@ -70,7 +70,8 @@ function Fixture({ language, perspective }: DemoProps) {
 }
 
 const completed = {
-  caseId: "B", steps: ["letter", "check", "draft"], resultStep: "draft",
+  scenarios: { B: { de: "Arztbrief", fr: "Lettre", it: "Lettera", en: "Letter" } },
+  steps: ["letter", "check", "draft"], resultStep: "draft",
 } as const;
 
 const registry: Registration[] = [

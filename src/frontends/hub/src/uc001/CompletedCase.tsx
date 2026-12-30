@@ -55,13 +55,14 @@ function view(run: Run, language: Language, role: Perspective) {
 
 function project(value: unknown) {
   const run = value as Run;
-  if (run.pipelineVersion !== 1 || run.snapshot.caseId !== "B" || run.snapshot.findings.length !== 11) {
+  if (![1, 2].includes(run.schemaVersion) || run.pipelineVersion !== 1 ||
+      run.snapshot.caseId !== "B" || run.snapshot.findings.length !== 11) {
     throw new Error("Incompatible Case B example");
   }
   const variants = Object.fromEntries((Object.keys(languages) as Language[]).map((language) => [
     language, { hospital: view(run, language, "hospital"), insurer: view(run, language, "insurer") },
   ]));
-  return { schemaVersion: run.schemaVersion, caseId: run.snapshot.caseId, variants };
+  return { schemaVersion: 1, caseId: run.snapshot.caseId, variants };
 }
 
 function Detail({ id, step, language, perspective }: DemoProps & { id: string; step: CompletedStep }) {
@@ -108,5 +109,8 @@ function Detail({ id, step, language, perspective }: DemoProps & { id: string; s
 export const costApproval: Registration = {
   id: "uc-001", copy, unreviewedDocuments: true, view: Workspace,
   services, guide,
-  completed: { caseId: "B", steps, resultStep: "before", project, Detail },
+  completed: {
+    scenarios: { B: { de: copy.de.cases[1]!, fr: copy.fr.cases[1]!, it: copy.it.cases[1]!, en: copy.en.cases[1]! } },
+    steps, resultStep: "before", project, Detail,
+  },
 };

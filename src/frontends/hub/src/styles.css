@@ -208,6 +208,22 @@ h1, h2, .entry-title {
 }
 .entry-services summary { cursor: pointer; color: var(--azure-text); min-height: var(--space-6); }
 .entry-services summary:hover { text-decoration: underline; }
+.sign-out { color: var(--azure-text); min-height: var(--space-6); }
+.sign-out:hover { text-decoration: underline; }
+.run-list button {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  text-align: left;
+  padding: var(--space-4);
+  border-block-start: 1px solid var(--line);
+}
+.run-list button:hover { background: var(--azure-tint); }
+.run-list .icon { color: var(--azure-text); }
+.run-name { display: grid; gap: var(--space-1); color: var(--ink-secondary); overflow-wrap: anywhere; }
+.run-name strong { color: var(--ink); font-weight: var(--weight-semibold); }
+.walkthrough .run-name { margin: 0 var(--space-4) var(--space-4); }
 .entry > .icon, .back, .sources button { color: var(--azure-text); }
 footer {
   padding-block: var(--space-5);

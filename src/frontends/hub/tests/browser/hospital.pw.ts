@@ -7,6 +7,19 @@ import { analyse, openWorkspace, root } from "./cases";
 const t = copy.de;
 const labels = messages.de;
 
+test("resuming a case keeps the reviewed package even when metadata is unavailable", async ({ page }) => {
+  const calls = await openWorkspace(page);
+  await analyse(page, "B");
+  await page.getByRole("spinbutton").fill("9");
+  await page.getByRole("button", { name: labels.edit }).click();
+  await expect(page.locator(".review-log:visible")).toContainText(t.corrected);
+  await page.getByRole("button", { name: labels.run.back }).click();
+  await page.route("**/api/uc-001/cases", route => route.fulfill({ status: 503 }));
+  await page.getByRole("button", { name: labels.run.resume }).click();
+  await expect(page.locator(".review-log:visible")).toContainText(t.corrected);
+  expect(calls.filter(p => p.endsWith("/analyse"))).toEqual(["B/analyse"]);
+});
+
 test("A: open a second page with the keyboard, check every item and explicitly confirm", async ({ page }) => {
   await openWorkspace(page);
   await analyse(page, "A");

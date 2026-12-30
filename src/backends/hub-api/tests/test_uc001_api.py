@@ -112,8 +112,9 @@ def test_all_endpoints_protected(tmp_path, role, status):
             )
             assert r.status_code == status and not r.content
             assert r.headers["cache-control"] == "no-store"
-        completed = c.get("/api/uc-001/completed/B")
-        assert completed.status_code == status and not completed.content
+        for suffix in ("", "/B", "/UC-001-B-2026-12-23"):
+            completed = c.get("/api/uc-001/completed" + suffix)
+            assert completed.status_code == status and not completed.content
 
 
 def test_completed_example_is_read_only_without_model_calls(client, model):
@@ -121,6 +122,16 @@ def test_completed_example_is_read_only_without_model_calls(client, model):
     assert response.status_code == 200
     assert response.headers["cache-control"] == "no-store"
     run = response.json()
+    listing = client.get("/api/uc-001/completed")
+    assert listing.headers["cache-control"] == "no-store"
+    (entry,) = listing.json()["runs"]
+    assert entry == {
+        "caseId": "B",
+        "generatedOn": run["generatedOn"],
+        "runId": f"UC-001-B-{run['generatedOn']}",
+    }
+    detail = client.get("/api/uc-001/completed/" + entry["runId"])
+    assert detail.json() == {**run, "runId": entry["runId"]}
     assert "proof" not in run["snapshot"]
     assert run["review"]["role"] == "technical-review"
     assert set(run["variants"]) == {"de", "fr", "it", "en"}
@@ -138,6 +149,24 @@ def test_completed_example_is_read_only_without_model_calls(client, model):
     api.read_layout.assert_not_awaited()
     api.extract.assert_not_awaited()
     model.assert_not_awaited()
+
+
+def test_broken_example_does_not_hide_other_runs(client, monkeypatch):
+    monkeypatch.setitem(api.PUBLISHED, "broken", "broken.json")
+    original = api.load_example
+
+    def load(root, package, filename):
+        if filename == "broken.json":
+            raise ValueError("broken")
+        return original(root, package, filename)
+
+    monkeypatch.setattr(api, "load_example", load)
+    listing = client.get("/api/uc-001/completed").json()
+    assert listing["unavailable"]
+    assert [row["runId"] for row in listing["runs"]] == [api.LEGACY_ID]
+    assert client.get("/api/uc-001/completed/broken").status_code == 409
+    assert client.get("/api/uc-001/completed/unknown").status_code == 404
+    assert client.get("/api/uc-001/completed/B").status_code == 200
 
 
 def test_absent_and_incompatible_examples_never_fall_back(client, monkeypatch, model):

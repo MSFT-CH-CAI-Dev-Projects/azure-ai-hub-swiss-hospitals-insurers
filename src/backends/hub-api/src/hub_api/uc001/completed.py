@@ -1,8 +1,12 @@
 """Read the published Case B projection. Never start analysis on this path."""
 
+import re
 from datetime import date
 from pathlib import Path
 from typing import Literal
+from zoneinfo import ZoneInfo
+
+from pydantic import AwareDatetime
 
 from .checklist import (
     Finding,
@@ -17,6 +21,10 @@ from .extraction import Candidate, Contract, ExtractionError, Language, Perspect
 from .layout import API_VERSION
 from .presentation import TRANSLATE
 from .vocabulary import LANGUAGES, choices
+
+SWISS_TIME = ZoneInfo("Europe/Zurich")
+LEGACY_ID = "UC-001-B-2026-12-23"
+PUBLISHED = {LEGACY_ID: "B.json"}
 
 
 class PageSpan(Contract):
@@ -100,7 +108,9 @@ class TechnicalReview(Contract):
 
 
 class Example(Contract):
-    schemaVersion: Literal[1]
+    schemaVersion: Literal[1, 2]
+    runId: str | None = None
+    generatedAt: AwareDatetime | None = None
     pipelineVersion: Literal[1]
     generatedOn: date
     layoutVersion: str
@@ -111,7 +121,37 @@ class Example(Contract):
     variants: dict[Language, dict[Perspective, Comparison]]
     review: TechnicalReview
 
+    def descriptor(self) -> dict:
+        if self.schemaVersion == 1:
+            if {"runId", "generatedAt"} & self.model_fields_set:
+                raise ValueError("INVALID_LEGACY_RUN")
+            run_id = f"UC-001-B-{self.generatedOn}"
+        else:
+            if not self.generatedAt or not self.runId:
+                raise ValueError("MISSING_RUN_METADATA")
+            local = self.generatedAt.astimezone(SWISS_TIME)
+            if (
+                local.date() != self.generatedOn
+                or local.utcoffset() != self.generatedAt.utcoffset()
+                or not re.fullmatch(
+                    rf"UC-001-B-{local:%Y-%m-%d-%H-%M}-[0-9a-f]{{12}}", self.runId
+                )
+            ):
+                raise ValueError("INVALID_RUN_METADATA")
+            run_id = self.runId
+        return {
+            "runId": run_id,
+            "caseId": self.snapshot.caseId,
+            "generatedOn": self.generatedOn.isoformat(),
+            **(
+                {"generatedAt": self.generatedAt.isoformat()}
+                if self.generatedAt
+                else {}
+            ),
+        }
+
     def check(self, package: Package) -> None:
+        self.descriptor()
         original = self.snapshot
         ids = tuple(f"B:{rule.id}" for rule in package.rules.items)
         if (
@@ -198,7 +238,13 @@ class Example(Contract):
                         raise ValueError("INVALID_SHEET")
 
 
-def load_example(root: Path, package: Package) -> Example:
-    example = Example.model_validate_json((root / "completed/B.json").read_bytes())
+def load_example(root: Path, package: Package, filename: str = "B.json") -> Example:
+    if filename not in PUBLISHED.values():
+        raise FileNotFoundError
+    example = Example.model_validate_json((root / "completed" / filename).read_bytes())
     example.check(package)
+    if filename != (
+        "B.json" if example.schemaVersion == 1 else f"{example.runId}.json"
+    ):
+        raise ValueError("INCOMPATIBLE_EXAMPLE")
     return example
