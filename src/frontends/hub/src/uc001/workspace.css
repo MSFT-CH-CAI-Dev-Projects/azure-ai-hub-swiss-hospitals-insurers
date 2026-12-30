@@ -5,6 +5,26 @@
   min-width: 0;
 }
 .cost-approval { overflow-wrap: anywhere; }
+.case-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-3);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--line);
+  color: var(--ink-secondary);
+}
+.case-switch { margin-left: auto; }
+.case-switch[open] { width: 100%; }
+.case-switch summary { cursor: pointer; color: var(--azure-text); min-height: var(--space-6); }
+.processing-hint { color: var(--ink-secondary); margin-block: var(--space-4); max-width: var(--measure-text); }
+.cost-approval .case-wait[role="status"] {
+  padding: var(--space-6);
+  margin-block: var(--space-5);
+  border-color: var(--azure);
+  border-radius: var(--radius-control);
+}
+.case-wait .stage { margin-top: 0; max-width: var(--measure-text); }
 .cost-approval button, .document-dialog button {
   min-height: var(--control-height);
   font-weight: var(--weight-semibold);
