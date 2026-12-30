@@ -5,6 +5,8 @@ import { chromium, expect } from "@playwright/test";
 import { messages } from "../src/messages.ts";
 import { copy } from "../src/uc001/copy.ts";
 import { exampleCopy } from "../src/uc001/exampleCopy.ts";
+import { outcomes } from "../src/uc001/outcomes.ts";
+import { stages } from "../src/uc001/stages.ts";
 
 const local = process.argv.includes("--loopback");
 const live = process.argv.includes("--live");
@@ -27,6 +29,11 @@ let analyses = 0;
 let processing = 0;
 const button = (name) => page.getByRole("button", { name, exact: true });
 const wait = (locator) => locator.waitFor({ timeout: 330_000 });
+async function checkTiming(surface, code) {
+  const nineWeeks = new RegExp(`(?<![\\d.,])9\\s+${copy[code].weeks}$`);
+  await expect(surface.locator(".finding-values p, .outcome-summary summary")
+    .filter({ hasText: nineWeeks })).toBeVisible();
+}
 page.on("request", (request) => {
   if (request.url().startsWith(`${origin}/api/uc-001/`) && request.method() === "POST") {
     processing++;
@@ -37,7 +44,7 @@ page.on("request", (request) => {
 async function language(code) {
   await page.getByRole("button", { name: new RegExp(`^${code.toUpperCase()} ·`) }).click();
   await expect(page.locator("html")).toHaveAttribute("lang", code);
-  await expect(page.getByText(messages[code].synthetic)).toBeVisible();
+  await expect(page.locator("header").getByText(messages[code].synthetic)).toBeVisible();
 }
 
 async function perspective(code, role) {
@@ -50,7 +57,14 @@ async function walkthrough() {
   phase = "completed example";
   const pattern = `${origin}/api/uc-001/**`;
   await page.route(pattern, (route) => route.request().method() === "GET" ? route.continue() : route.abort());
+  await expect(page.getByRole("list", { name: messages.de.guide.flow })).toBeVisible();
+  await button(messages.de.guide.architecture).click();
+  await expect(page.getByRole("dialog")).toContainText("Document Intelligence");
+  await page.keyboard.press("Escape");
   await button(messages.de.run.explore).click();
+  await expect(page.getByRole("navigation")).toHaveCount(0);
+  const selectedRun = page.getByRole("button", { name: /UC-001-B-2026-12-23$/ });
+  await selectedRun.click();
   const nav = page.getByRole("navigation");
   const heading = page.getByRole("heading", { level: 2 });
   await wait(heading);
@@ -60,15 +74,24 @@ async function walkthrough() {
     await language(code);
     for (const role of ["hospital", "insurer"]) {
       await perspective(code, role);
-      await expect(page.getByText(messages[code].run.label)).toBeVisible();
+      await expect(page.locator("header").getByText(messages[code].run.label)).toBeVisible();
+      await expect(nav).toContainText(stages[code].clarify);
       await expect(page.locator(".completed-case details[open]")).toHaveCount(2);
       await nav.getByRole("button").last().click();
       await expect(heading).toHaveText(exampleCopy[code].after);
-      await expect(page.locator(".completed-case")).toContainText(`9 ${copy[code].weeks}`);
+      await checkTiming(page.locator(".completed-case"), code);
       await button(exampleCopy[code].before).click();
     }
   }
-  await nav.getByRole("button").first().click();
+  for (const [index, key] of [[6, "review"], [5, "study"], [3, "checks"], [2, "facts"], [1, "layout"], [0, "letter"]]) {
+    await nav.getByRole("button").nth(index).click();
+    await expect(heading).toHaveText(exampleCopy.en[key]);
+    if (key === "review") await checkTiming(page.locator(".completed-case"), "en");
+    if (key === "study") await expect(page.locator("blockquote")).toContainText("Exempline B");
+    if (key === "checks") await expect(page.locator(".completed-case details[open]")).toHaveCount(2);
+    if (key === "facts") await expect(page.locator(".completed-case")).toContainText("Exempline B");
+    if (key === "layout") await expect(page.locator(".ocr-text")).toContainText("Exempline B");
+  }
   const [pdf] = await Promise.all([
     page.waitForResponse((response) =>
       response.url() === `${origin}/api/uc-001/cases/B/documents/physician_letter.pdf`),
@@ -79,20 +102,32 @@ async function walkthrough() {
   await page.keyboard.press("Escape");
   await language("de");
   await perspective("de", "hospital");
-  await button(messages.de.run.reset).click();
+  await button(messages.de.run.list).click();
+  await expect(selectedRun).toBeVisible();
+  await button(messages.de.run.back).click();
+  await expect(button(messages.de.run.live)).toBeVisible();
   await expect(page.getByRole("navigation")).toHaveCount(0);
   expect(processing).toBe(0);
   if (live) await page.unroute(pattern);
   console.log("Completed example: both perspectives, four languages, source PDF, zero processing calls.");
 }
 
+async function checkCorrection(surface, id, code) {
+  const t = copy[code];
+  if (id === "B") await checkTiming(surface, code);
+  if (id === "C") await expect(surface).toContainText(`ECOG 2 · ${t.files["course_sheet.pdf"]}`);
+}
+
 async function liveCases() {
   const t = copy.de;
   const shared = messages.de;
+  const outcome = outcomes.de;
   await button(shared.run.live).click();
   for (const id of ["B", "C", "D", "A"]) {
     phase = `live ${id}`;
+    if (id !== "B") await page.locator(".case-switch:visible summary").click();
     await page.getByRole("button", { name: new RegExp(`Fall ${id}`) }).click();
+    await expect(page.locator(".stage:visible")).toContainText(stages.de.cues["ABCD".indexOf(id)]);
     const [analysis] = await Promise.all([
       page.waitForResponse(`${origin}/api/uc-001/cases/${id}/analyse`, { timeout: 225_000 }),
       button(t.analyse).click(),
@@ -110,10 +145,11 @@ async function liveCases() {
     if (id === "B") {
       await expect(items.nth(7)).toContainText(t.missing);
       await expect(items.nth(8)).toContainText(t.missing);
-      await perspective("de", "insurer");
+      await button(outcome.preview).click();
       await wait(page.getByRole("heading", { name: `${t.points} · 2` }));
-      await expect(page.getByRole("textbox")).toHaveValue("");
-      await perspective("de", "hospital");
+      await expect(page.getByRole("textbox")).toHaveCount(0);
+      await expect(page.getByRole("checkbox")).toHaveCount(0);
+      await button(outcome.back).click();
       await wait(items.nth(8));
       await items.nth(8).click();
       await button(t.attach).click();
@@ -124,6 +160,8 @@ async function liveCases() {
         name: "study.pdf", mimeType: "application/pdf", buffer: await study.body(),
       });
       await wait(button(t.uploaded));
+      await button(shared.accept).click();
+      await expect(items.nth(8)).toContainText(t.accepted);
       await items.nth(7).click();
       await page.getByRole("spinbutton").fill("9");
       await button(shared.edit).click();
@@ -144,34 +182,59 @@ async function liveCases() {
       await expect(items.nth(4)).toContainText(t.missing);
       await expect(items.filter({ hasText: t.present })).toHaveCount(10);
       await expect(page.getByText(t.notFound)).toBeVisible();
-    } else {
-      for (let i = 0; i < 11; i++) {
-        await items.nth(i).click();
-        await button(shared.accept).click();
-        await expect(items.nth(i)).toContainText(t.accepted);
-      }
-      await page.getByRole("checkbox").check();
-      await button(t.ready).click();
-      await wait(page.getByText(t.done));
+      await button(outcome.finish).click();
+      await expect(page.locator(".outcome:visible")).toContainText(outcome.history);
+      await expect(button(t.ready)).toHaveCount(0);
+      await perspective("de", "insurer");
     }
-    await perspective("de", "insurer");
-    await wait(page.locator(".insurer:visible"));
-    await expect(page.getByRole("textbox")).toHaveValue("");
-    if (id === "A") await expect(page.getByText(t.confirmed)).toBeVisible();
+    if (id !== "D") {
+      const count = { A: 11, B: 9, C: 10 }[id];
+      await button(`${t.previewGroup} (${count})`).click();
+      await expect(page.getByRole("dialog").locator("summary")).toHaveCount(count);
+      const [groupReview] = await Promise.all([
+        page.waitForResponse(`${origin}/api/uc-001/cases/${id}/review`, { timeout: 225_000 }),
+        button(`${t.acceptGroup} (${count})`).click(),
+      ]);
+      expect(groupReview.ok()).toBe(true);
+      await expect(button(t.ready)).toBeDisabled();
+      await page.getByRole("checkbox", { name: t.confirm }).check();
+      await button(t.ready).click();
+      await wait(page.getByRole("heading", { name: t.done }));
+      await button(outcome.next).click();
+    }
+    const sheet = page.locator(".insurer:visible");
+    await wait(sheet);
+    await expect(sheet.locator(".review-log")).toHaveCount(0);
     if (id === "D") {
       await expect(page.getByRole("heading", { name: `${t.points} · 1` })).toBeVisible();
       await expect(button(t.items[4])).toBeVisible();
-    } else await expect(page.getByText(t.none)).toBeVisible();
+      await expect(page.getByRole("checkbox")).toHaveCount(0);
+    } else {
+      await expect(sheet).toContainText(t.confirmed);
+      await expect(sheet).toContainText(t.none);
+      await checkCorrection(sheet, id, "de");
+      await expect(page.getByRole("textbox")).toHaveValue("");
+      await page.getByRole("checkbox", { name: t.read }).check();
+      await expect(sheet).toContainText(outcome.reviewed);
+    }
     await language("fr");
-    await wait(page.getByText(copy.fr.notes, { exact: true }));
+    await wait(sheet);
+    await expect(sheet).toContainText(id === "D" ? copy.fr.preview : outcomes.fr.reviewed);
+    await checkCorrection(sheet, id, "fr");
     await perspective("fr", "hospital");
-    await wait(page.locator(".case-index:visible"));
+    const summary = page.locator(".outcome:visible");
+    await wait(summary);
+    await expect(summary).toContainText(id === "D" ? outcomes.fr.history : outcomes.fr.ready);
+    await checkCorrection(summary, id, "fr");
     await language("de");
-    await wait(page.getByRole("navigation", { name: t.checklist }));
+    await wait(summary);
+    await expect(summary).toContainText(id === "D" ? outcome.history : outcome.ready);
+    await checkCorrection(summary, id, "de");
     console.log(phase, "verified both roles and language switch");
   }
   expect(analyses).toBe(4);
   await button(shared.run.reset).click();
+  await expect(button(shared.run.live)).toBeVisible();
   await expect(page.getByRole("navigation")).toHaveCount(0);
 }
 
