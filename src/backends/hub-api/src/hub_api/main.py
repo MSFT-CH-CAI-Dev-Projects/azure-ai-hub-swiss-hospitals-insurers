@@ -48,15 +48,13 @@ def create_app(
     if fixtures is not None:
         from .uc001.api import router
         from .uc001.checklist import Package
-        from .uc001.completed import load_example
+        from .uc001.completed import available_runs
 
         app.include_router(router(fixtures))
-        try:
-            load_example(fixtures, Package(fixtures, "B"))
-        except (OSError, ValueError):
-            logger.error("UC001_EXAMPLE_UNAVAILABLE")
-        else:
+        if available_runs(fixtures, Package(fixtures, "B")):
             catalog.append(Demo(id="uc-001", perspectives={"hospital", "insurer"}))
+        else:
+            logger.error("UC001_EXAMPLE_UNAVAILABLE")
 
     @app.get("/api/demos")
     async def demos() -> list[Demo]:

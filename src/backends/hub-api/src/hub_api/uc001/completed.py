@@ -248,3 +248,15 @@ def load_example(root: Path, package: Package, filename: str = "B.json") -> Exam
     ):
         raise ValueError("INCOMPATIBLE_EXAMPLE")
     return example
+
+
+def available_runs(root: Path, package: Package) -> list[dict]:
+    runs = []
+    for run_id, filename in PUBLISHED.items():
+        try:
+            entry = load_example(root, package, filename).descriptor()
+        except (OSError, ValueError):
+            continue
+        if entry["runId"] == run_id:
+            runs.append(entry)
+    return runs

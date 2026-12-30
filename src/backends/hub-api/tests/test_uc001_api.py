@@ -1,4 +1,5 @@
 import json
+import shutil
 from contextlib import asynccontextmanager
 from unittest.mock import AsyncMock, Mock
 
@@ -149,6 +150,34 @@ def test_completed_example_is_read_only_without_model_calls(client, model):
     api.read_layout.assert_not_awaited()
     api.extract.assert_not_awaited()
     model.assert_not_awaited()
+
+
+def test_new_reviewed_run_keeps_catalog_available_without_legacy(monkeypatch, tmp_path):
+    run_id = "UC-001-B-2026-12-23-12-05-0123456789ab"
+    monkeypatch.setitem(api.PUBLISHED, run_id, f"{run_id}.json")
+    root = tmp_path / "synthetic"
+    shutil.copytree(FIXTURES, root, ignore=shutil.ignore_patterns(".*", "__pycache__"))
+    legacy = root / "completed/B.json"
+    data = json.loads(legacy.read_bytes())
+    data.update(schemaVersion=2, runId=run_id, generatedAt="2026-12-23T12:05:00+01:00")
+    legacy.write_text("{}")
+    (root / "completed" / f"{run_id}.json").write_text(json.dumps(data))
+    principal = Principal(
+        auth_typ="aad",
+        claims=[Claim(typ="tid", val="demo"), Claim(typ="roles", val="Presenter")],
+    )
+    with TestClient(
+        create_app(
+            tenant="demo",
+            frontend=tmp_path,
+            fixtures=root,
+            principal_for=lambda _: principal,
+        )
+    ) as c:
+        assert c.get("/api/demos").json()[0]["id"] == "uc-001"
+        assert c.get("/api/uc-001/completed").json()["runs"][0]["runId"] == run_id
+        assert c.get(f"/api/uc-001/completed/{run_id}").status_code == 200
+        assert c.get("/api/uc-001/completed/B").status_code == 409
 
 
 def test_broken_example_does_not_hide_other_runs(client, monkeypatch):
