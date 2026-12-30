@@ -397,6 +397,29 @@ def test_hospital_review_checks_the_package_without_translation(client, model):
     model.assert_not_awaited()
 
 
+@pytest.mark.parametrize("route", ["review", "present"])
+@pytest.mark.parametrize(
+    "case,index", [("A", 3), ("B", 7), ("B", 8), ("C", 5), ("D", 4)]
+)
+def test_accept_requires_resolved_evidence(client, model, route, case, index):
+    request = body(case)
+    if case == "A":
+        snap = evaluate("A", [*proposed("A")[1], *proposed("B")[1]])
+        request["snapshot"] = presentation.seal(snap).model_dump(mode="json")
+    rows = request["snapshot"]["findings"]
+    assert rows[index]["status"] in {"missing", "conflict", "unclear"}
+    request.update(
+        perspective="hospital",
+        reviews=[
+            {"findingId": row["findingId"], "action": "accept"}
+            for row in (rows[0], rows[index])
+        ],
+    )
+    response = client.post(f"{CASES}/{case}/{route}", json=request)
+    assert response.status_code == 422
+    model.assert_not_awaited()
+
+
 def test_missing_history_cannot_be_dismissed_into_existence(client):
     request = body("D")
     request.update(

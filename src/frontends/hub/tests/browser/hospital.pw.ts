@@ -8,6 +8,92 @@ import { analyse, openWorkspace, root } from "./cases";
 const t = copy.de;
 const labels = messages.de;
 
+test("changed evidence needs fresh individual review after a stale run", async ({ page }) => {
+  await openWorkspace(page, { changeDiagnosisOnRerun: true });
+  await analyse(page, "A");
+  await page.getByRole("button", { name: /4\. Diagnose/ }).click();
+  await page.getByRole("button", { name: labels.reject }).click();
+  await page.getByRole("textbox").fill("Obsolete disagreement");
+  await page.route("**/A/review", route =>
+    route.fulfill({ status: 409, json: { detail: "STALE_SNAPSHOT" } }), { times: 1 });
+  await page.getByRole("button", { name: labels.accept, exact: true }).click();
+  await page.getByRole("button", { name: t.rerun }).click();
+  await page.getByRole("button", { name: `${t.previewGroup} (10)` }).click();
+  await expect(page.getByRole("dialog").locator("summary").filter({ hasText: /^Diagnose/ })).toHaveCount(0);
+  await page.getByRole("button", { name: `${t.acceptGroup} (10)` }).click();
+  await expect(page.locator(".case-index:visible > p")).toContainText("10 / 11");
+  await expect(page.getByRole("textbox")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: t.ready })).toHaveCount(0);
+  await page.getByRole("button", { name: labels.accept, exact: true }).click();
+  await expect(page.getByRole("button", { name: t.ready })).toBeDisabled();
+});
+
+test("group review shows evidence and never confirms the request", async ({ page }) => {
+  const calls = await openWorkspace(page);
+  await analyse(page, "A");
+  await page.getByRole("button", { name: `${t.previewGroup} (11)` }).click();
+  const dialog = page.getByRole("dialog", { name: t.previewGroup });
+  await expect(dialog.locator("details")).toHaveCount(11);
+  await dialog.locator("summary").first().click();
+  await dialog.locator("blockquote button").first().click();
+  await expect(page.getByRole("dialog").locator("iframe")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await dialog.getByRole("button", { name: `${t.acceptGroup} (11)` }).click();
+  await expect(page.getByRole("button", { name: t.ready })).toBeDisabled();
+  await expect(page.getByRole("checkbox")).not.toBeChecked();
+  expect(calls.filter(path => path.endsWith("/review"))).toEqual(["A/review"]);
+});
+
+test("B keeps both exceptions individual, including the newly matched study", async ({ page }) => {
+  await openWorkspace(page);
+  await analyse(page, "B");
+  await expect(page.getByRole("button", { name: labels.accept, exact: true })).toHaveCount(0);
+  await page.getByRole("button", { name: /9\. Zitierte/ }).click();
+  await page.getByRole("button", { name: t.attach }).click();
+  await expect(page.getByRole("button", { name: /9\. Zitierte/ })).toContainText(t.present);
+  await page.getByRole("button", { name: `${t.previewGroup} (9)` }).click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog.locator("summary")).toHaveCount(9);
+  await expect(dialog).not.toContainText(t.items[8]!);
+  await dialog.getByRole("button", { name: `${t.acceptGroup} (9)` }).click();
+  await expect(page.locator(".case-index:visible > p")).toContainText("9 / 11");
+  await expect(page.getByRole("button", { name: /9\. Zitierte/ })).not.toContainText(t.accepted);
+  await expect(page.getByRole("button", { name: /8\. Erste/ })).toContainText(t.missing);
+  await expect(page.getByRole("button", { name: t.ready })).toHaveCount(0);
+});
+
+test("dismissal remains private and failed group changes are atomic", async ({ page }) => {
+  await openWorkspace(page);
+  const requests: string[] = [];
+  page.on("request", request => requests.push(request.postData() ?? ""));
+  await analyse(page, "C");
+  await expect(page.getByRole("button", { name: `${t.previewGroup} (10)` })).toBeVisible();
+  await page.getByRole("button", { name: t.useReport }).click();
+  await expect(page.locator(".review-log:visible")).toContainText(t.corrected);
+  await page.getByRole("button", { name: /1\. Arzneimittel/ }).click();
+  await page.getByRole("button", { name: labels.reject }).click();
+  const reason = page.getByRole("textbox", { name: t.disagreement });
+  await reason.fill("Synthetic disagreement");
+  await expect(reason).toHaveAttribute("spellcheck", "false");
+  await page.route("**/C/review", route => route.fulfill({ status: 503, json: {} }), { times: 1 });
+  const preview = page.getByRole("button", { name: `${t.previewGroup} (9)` });
+  await preview.click();
+  await page.getByRole("button", { name: `${t.acceptGroup} (9)` }).click();
+  await expect(page.getByRole("alert")).toContainText(t.failed);
+  await expect(preview).toBeVisible();
+  await expect(reason).toHaveValue("Synthetic disagreement");
+  await page.getByRole("button", { name: labels.insurer }).click();
+  await expect(page.locator(".insurer:visible")).toBeVisible();
+  await expect(page.locator("body")).not.toContainText("Synthetic disagreement");
+  await page.getByRole("button", { name: labels.hospital }).click();
+  await expect(reason).toHaveValue("Synthetic disagreement");
+  expect(requests.join("")).not.toContain("Synthetic disagreement");
+  await page.getByRole("button", { name: labels.run.reset }).click();
+  await page.getByRole("button", { name: labels.run.live }).click();
+  await analyse(page, "C");
+  await expect(page.getByRole("textbox")).toHaveCount(0);
+});
+
 test("case cues precede analysis and the real waiting state hides earlier choices", async ({ page }) => {
   await openWorkspace(page);
   for (const lang of ["de", "fr", "it", "en"] as const) {
@@ -114,6 +200,10 @@ for (const width of [390, 1366, 1440, 1920]) {
       await expect(page.getByRole("button", { name: copy[language].keep })).toBeVisible();
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
       await page.screenshot({ path: info.outputPath(`${language}-hospital.png`), fullPage: true });
+      await page.getByRole("button", { name: `${copy[language].previewGroup} (10)` }).click();
+      await expect(page.getByRole("dialog").locator("summary")).toHaveCount(10);
+      await page.screenshot({ path: info.outputPath(`${language}-group.png`) });
+      await page.keyboard.press("Escape");
     }
     await page.getByRole("button", { name: /^DE ·/ }).click();
     await page.getByRole("button", { name: t.keep }).press("Enter");
@@ -133,6 +223,8 @@ test("D: no invented history, process loss requires a fresh explicit analysis", 
   const calls = await openWorkspace(page);
   await analyse(page, "D");
   await expect(page.getByText(t.notFound)).toBeVisible();
+  await expect(page.getByRole("button", { name: labels.accept, exact: true })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: `${t.previewGroup} (10)` })).toBeVisible();
   await page.route("**/D/review", (route) => route.fulfill({ status: 409, json: { detail: "STALE_SNAPSHOT" } }));
   await page.getByRole("button", { name: labels.reject }).click();
   await expect(page.getByRole("alert")).toHaveText(t.stale);

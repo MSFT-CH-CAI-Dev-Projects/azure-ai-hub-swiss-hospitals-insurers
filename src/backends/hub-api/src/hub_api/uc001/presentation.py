@@ -186,6 +186,7 @@ def review_item(item: Finding, review: Review | None) -> dict:
     if review.weeks is not None:
         if (
             result["item"] != "first_assessment"
+            or item.status not in {"missing", "present"}
             or review.action != "correct"
             or review.source is not None
         ):
@@ -215,6 +216,8 @@ def review_item(item: Finding, review: Review | None) -> dict:
         )
     elif review.action == "correct":
         raise InvalidReview("INVALID_CORRECTION")
+    elif review.action == "accept" and (item.status != "present" or not item.evidence):
+        raise InvalidReview("INVALID_REVIEW")
     result["reviewState"] = {
         "accept": "accepted",
         "correct": "corrected",

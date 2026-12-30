@@ -119,7 +119,7 @@
 .insurer aside h2 { margin-block: var(--space-3); }
 .insurer aside :is(button, label) { display: block; text-align: left; }
 .insurer aside label { margin-block: var(--space-5) var(--space-2); font-weight: var(--weight-semibold); }
-.insurer textarea {
+.insurer textarea, .disagreement textarea {
   display: block;
   width: 100%;
   resize: vertical;
@@ -129,6 +129,27 @@
   border: 1px solid var(--ink-secondary);
   color: var(--ink);
   font: var(--weight-regular) var(--text-small)/var(--leading-body) var(--font-sans);
+}
+.disagreement, .group-dialog > p { color: var(--ink-secondary); margin-block: var(--space-4); }
+.disagreement label { display: block; margin-block: var(--space-3); color: var(--ink); }
+.group-review { margin-bottom: var(--space-4); }
+html:has(.group-dialog[open]) { overflow: hidden; }
+.group-dialog {
+  width: min(var(--measure-text), 95vw);
+  padding: 0 var(--space-5) var(--space-5);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  color: var(--ink);
+  overscroll-behavior: contain;
+}
+.group-dialog::backdrop { background: color-mix(in srgb, var(--ink) 35%, transparent); }
+.group-dialog summary { cursor: pointer; padding-block: var(--space-3); border-top: 1px solid var(--line); }
+.group-dialog .action { margin-top: var(--space-4); }
+.group-dialog .panel-heading button { margin-left: auto; flex-shrink: 0; color: var(--azure-text); }
+.cost-approval .review-actions button:only-child {
+  background: var(--surface);
+  color: var(--azure-text);
+  border-color: var(--line);
 }
 .sheet-rows > section { border-bottom: 1px solid var(--line); padding-bottom: var(--space-3); }
 .sheet-rows > section > button {
