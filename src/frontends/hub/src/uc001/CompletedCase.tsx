@@ -6,6 +6,7 @@ import type { Case, Finding, Study, View } from "./api";
 import { copy } from "./copy";
 import { Evidence } from "./Evidence";
 import { exampleCopy } from "./exampleCopy";
+import { guide, services } from "./guide";
 import { Values, Workspace } from "./Workspace";
 
 const steps = ["letter", "layout", "facts", "checks", "before", "study", "review", "after"] as const;
@@ -106,6 +107,6 @@ function Detail({ id, step, language, perspective }: DemoProps & { id: string; s
 
 export const costApproval: Registration = {
   id: "uc-001", copy, unreviewedDocuments: true, view: Workspace,
-  services: ["Azure AI Document Intelligence", "Azure OpenAI in Microsoft Foundry"],
+  services, guide,
   completed: { caseId: "B", steps, resultStep: "before", project, Detail },
 };

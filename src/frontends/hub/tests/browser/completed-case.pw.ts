@@ -46,7 +46,7 @@ for (const width of [390, 1366, 1440, 1920]) {
           .nth(role === "hospital" ? 0 : 1).click();
         await expect(heading).toHaveText(e.after);
         await expect(page.locator(".step-kind")).toContainText(role === "hospital" ? t.physician : t.examiner);
-        await expect(page.getByText(messages[lang].run.label)).toBeVisible();
+        await expect(page.locator("header").getByText(messages[lang].run.label)).toBeVisible();
         await expect(page.locator(".completed-case")).toContainText(`9 ${t.weeks}`);
         await expect(page.getByText(`${e.original}: ${t.missing} → ${e.after}: ${t.present}`)).toHaveCount(2);
         await expect(page.getByRole("textbox")).toHaveCount(0);

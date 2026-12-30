@@ -115,7 +115,7 @@ test("keyboard navigation, review actions, history and single perspective", asyn
   await page.keyboard.press("Tab");
   await expect(page.getByRole("button", { name: messages.de.run.live })).toBeFocused();
   await page.keyboard.press("Enter");
-  for (let i = 0; i < 4; i++) await page.keyboard.press("Tab");
+  for (let i = 0; i < 5; i++) await page.keyboard.press("Tab");
   await expect(page.getByRole("combobox")).toBeFocused();
   await page.keyboard.press("Tab");
   await page.keyboard.press("Enter");
@@ -127,7 +127,11 @@ test("keyboard navigation, review actions, history and single perspective", asyn
   }
   await page.goBack();
   await items.last().locator(".entry").click();
-  await expect(page.getByText(messages.de.hospital)).toBeVisible();
+  await expect(page.locator(".indicator")).toContainText(messages.de.hospital);
+  await expect(page.locator(".mode-intro")).not.toContainText(messages.de.short.insurer);
+  await page.getByRole("button", { name: messages.de.guide.architecture }).click();
+  await expect(page.getByRole("dialog")).toContainText("Azure AI Search");
+  await page.keyboard.press("Escape");
   await expect(page.getByRole("group", { name: messages.de.perspective })).toHaveCount(0);
   await page.getByRole("button", { name: messages.de.home }).click();
   await expect(items).toHaveCount(2);
@@ -176,6 +180,19 @@ for (const width of [1440, 390]) {
     await chooseLanguage(page, "de");
     await expect(page.getByText(/Je me réfère/)).toBeVisible();
     await nav.getByRole("button").nth(1).click();
+    await page.setViewportSize({ width, height: 384 });
+    await page.locator(".architecture").click();
+    const scroll = await page.evaluate(() => scrollY);
+    await expect(page.getByRole("dialog")).toContainText(de.guide.replay);
+    await expect(page.getByRole("dialog")).toContainText("Der Dienst las");
+    await page.keyboard.press("End");
+    await expect(page.getByRole("dialog").locator(".run-label")).toBeInViewport();
+    await page.keyboard.press("Escape");
+    await expect(page.locator(".architecture")).toBeFocused();
+    await expect(page.locator(".architecture")).toBeInViewport();
+    expect(await page.evaluate(() => scrollY)).toBe(scroll);
+    await page.setViewportSize({ width, height: 900 });
+    await expect(nav.getByRole("button").nth(1)).toHaveAttribute("aria-current", "step");
     await expect(page.getByRole("heading", { level: 2 })).toHaveText(de.run.rule);
     await page.getByRole("button", { name: de.run.live }).click();
     await expect(page.getByRole("combobox")).toHaveValue("B");
@@ -185,6 +202,41 @@ for (const width of [1440, 390]) {
     await expect(page.getByRole("combobox")).toHaveValue("A");
     await expect(page.locator("output")).toHaveCount(0);
     expect(requests).toEqual(["/api/demos", "/api/uc-001/completed/B"]);
+  });
+}
+
+for (const width of [390, 1366, 1440, 1920]) {
+  test(`guide at ${width}: role, language and live selection survive the technical panel`, async ({ page }, info) => {
+    await page.setViewportSize({ width, height: width === 1366 ? 768 : 900 });
+    await page.route("**/api/demos", route => route.fulfill({ json: entries }));
+    await page.goto("/tests/browser/index.html");
+    await page.locator(".entry").first().click();
+    for (const lang of ["de", "fr", "it", "en"] as const) {
+      await chooseLanguage(page, lang);
+      const t = messages[lang];
+      await expect(page.getByRole("list", { name: t.guide.flow }).getByRole("listitem")).toHaveCount(3);
+      await expect(page.locator(".mode-intro")).not.toContainText("Azure");
+      for (const role of ["hospital", "insurer"] as const) {
+        await page.locator(".perspectives button").nth(role === "hospital" ? 0 : 1).click();
+        const opener = page.getByRole("button", { name: t.guide.architecture });
+        await opener.press("Enter");
+        const panel = page.getByRole("dialog", { name: t.guide.architecture });
+        await expect(panel).toContainText(t[role]);
+        await expect(panel).toContainText("Document Intelligence");
+        await expect.poll(() => panel.locator("img").first().evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
+        if (lang === "de" || lang === "fr") {
+          await checkScreen(page, info, `${lang}-${role}-architecture`);
+        }
+        await page.keyboard.press("Escape");
+        await expect(opener).toBeFocused();
+        if (lang === "de" || lang === "fr") await checkScreen(page, info, `${lang}-${role}-intro`);
+      }
+    }
+    await page.getByRole("button", { name: messages.en.run.live }).click();
+    await page.getByRole("combobox").selectOption("B");
+    await page.locator(".architecture").click();
+    await page.getByRole("button", { name: messages.en.guide.close }).click();
+    await expect(page.getByRole("combobox")).toHaveValue("B");
   });
 }
 
