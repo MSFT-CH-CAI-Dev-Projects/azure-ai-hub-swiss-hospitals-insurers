@@ -5,12 +5,13 @@ import asyncio
 import json
 import os
 from dataclasses import asdict
-from datetime import date
+from datetime import datetime
 from pathlib import Path
+from uuid import uuid4
 
 from check_layout import FIXTURES
 from hub_api.uc001.checklist import Package, verify
-from hub_api.uc001.completed import Example
+from hub_api.uc001.completed import SWISS_TIME, Example
 from hub_api.uc001.extraction import ExtractionError, extract, model_client
 from hub_api.uc001.layout import API_VERSION, LayoutError, layout_client, read_layout
 from hub_api.uc001.presentation import (
@@ -22,6 +23,16 @@ from hub_api.uc001.presentation import (
 )
 from hub_api.uc001.study import read_study
 from hub_api.uc001.vocabulary import LANGUAGES
+
+
+def run_metadata() -> dict:
+    now = datetime.now(SWISS_TIME)
+    return {
+        "schemaVersion": 2,
+        "runId": f"UC-001-B-{now:%Y-%m-%d-%H-%M}-{uuid4().hex[:12]}",
+        "generatedAt": now.isoformat(),
+        "generatedOn": now.date().isoformat(),
+    }
 
 
 async def capture() -> dict:
@@ -61,8 +72,6 @@ async def capture() -> dict:
     if not study:
         raise ExtractionError("CHECK_STUDY")
     run = {
-        "schemaVersion": 1,
-        "generatedOn": date.today().isoformat(),
         "layoutVersion": API_VERSION,
         "modelVersion": "gpt-5.1 2025-11-13",
         "pipelineVersion": 1,
@@ -129,19 +138,21 @@ async def capture() -> dict:
                 }
                 print(language, perspective, phase, "captured", flush=True)
             run["variants"][language][perspective] = pair
-    return run
+    return {**run, **run_metadata()}
 
 
 def publish_reviewed(source: Path) -> None:
     run = json.loads(source.read_bytes())
     run["review"] = {
         "role": "technical-review",
-        "reviewedOn": date.today().isoformat(),
+        "reviewedOn": datetime.now(SWISS_TIME).date().isoformat(),
         "generator": "prepare_completed.py",
     }
     example = Example.model_validate_json(json.dumps(run))
     example.check(Package(FIXTURES, "B"))
-    destination = FIXTURES / "completed/B.json"
+    if example.schemaVersion != 2:
+        raise ValueError("NEW_RUN_REQUIRES_TIMESTAMP")
+    destination = FIXTURES / "completed" / f"{example.runId}.json"
     destination.parent.mkdir(exist_ok=True)
     with destination.open("x", encoding="utf-8") as output:
         output.write(example.model_dump_json(indent=2) + "\n")

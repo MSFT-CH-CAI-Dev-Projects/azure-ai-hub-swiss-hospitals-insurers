@@ -6,10 +6,17 @@ import type { Case, Finding, Study, View } from "./api";
 import { copy } from "./copy";
 import { Evidence } from "./Evidence";
 import { exampleCopy } from "./exampleCopy";
+import { guide, services } from "./guide";
+import { stages } from "./stages";
+import { outcomes } from "./outcomes";
 import { Values, Workspace } from "./Workspace";
 
 const steps = ["letter", "layout", "facts", "checks", "before", "study", "review", "after"] as const;
 type StepId = typeof steps[number];
+const stageFor = {
+  letter: "prepare", layout: "check", facts: "check", checks: "check", before: "check",
+  study: "clarify", review: "ready", after: "draft",
+} as const;
 type Draft = { rows: Finding[]; sheet: View["sheet"] };
 type Pair = { before: Draft; after: Draft };
 type Run = {
@@ -37,7 +44,7 @@ function view(run: Run, language: Language, role: Perspective) {
   const summary = hospital ? t.checklist : t.sheet;
   const data = { run, before, after };
   function step(id: StepId, kind: CompletedStep["kind"], text: string, links: StepId[]): CompletedStep {
-    return { title: e[id], kind, text, data, reviewer,
+    return { title: e[id], stage: stages[language][stageFor[id]], kind, text, data, reviewer,
       sources: links.map((key) => ({ step: key, label: e[key] })) };
   }
   return {
@@ -54,13 +61,14 @@ function view(run: Run, language: Language, role: Perspective) {
 
 function project(value: unknown) {
   const run = value as Run;
-  if (run.pipelineVersion !== 1 || run.snapshot.caseId !== "B" || run.snapshot.findings.length !== 11) {
+  if (![1, 2].includes(run.schemaVersion) || run.pipelineVersion !== 1 ||
+      run.snapshot.caseId !== "B" || run.snapshot.findings.length !== 11) {
     throw new Error("Incompatible Case B example");
   }
   const variants = Object.fromEntries((Object.keys(languages) as Language[]).map((language) => [
     language, { hospital: view(run, language, "hospital"), insurer: view(run, language, "insurer") },
   ]));
-  return { schemaVersion: run.schemaVersion, caseId: run.snapshot.caseId, variants };
+  return { schemaVersion: 1, caseId: run.snapshot.caseId, variants };
 }
 
 function Detail({ id, step, language, perspective }: DemoProps & { id: string; step: CompletedStep }) {
@@ -81,6 +89,7 @@ function Detail({ id, step, language, perspective }: DemoProps & { id: string; s
   return (
     <div className="completed-case">
       <p>{e.version} {swissDate(new Date(run.generatedOn))} · {run.modelVersion}</p>
+      {isDraft && <p>{corrected ? outcomes[language].ready : outcomes[language].context}</p>}
       {isDraft && perspective === "insurer" && draft.sheet && (
         <p>{draft.sheet.preview ? t.preview : t.confirmed} · {t.points}: {draft.sheet.openPoints.length}</p>
       )}
@@ -106,5 +115,9 @@ function Detail({ id, step, language, perspective }: DemoProps & { id: string; s
 
 export const costApproval: Registration = {
   id: "uc-001", copy, unreviewedDocuments: true, view: Workspace,
-  completed: { caseId: "B", steps, resultStep: "before", project, Detail },
+  services, guide,
+  completed: {
+    scenarios: { B: { de: copy.de.cases[1]!, fr: copy.fr.cases[1]!, it: copy.it.cases[1]!, en: copy.en.cases[1]! } },
+    steps, resultStep: "before", project, Detail,
+  },
 };

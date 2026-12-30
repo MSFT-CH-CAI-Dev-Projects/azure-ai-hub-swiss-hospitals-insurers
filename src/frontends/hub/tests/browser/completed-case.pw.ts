@@ -4,7 +4,9 @@ import { readFileSync } from "node:fs";
 import { messages } from "../../src/messages";
 import { copy } from "../../src/uc001/copy";
 import { exampleCopy } from "../../src/uc001/exampleCopy";
+import { stages } from "../../src/uc001/stages";
 import { root } from "./cases";
+import { descriptor } from "./example";
 
 for (const width of [390, 1366, 1440, 1920]) {
   test(`reviewed Case B at ${width} needs no live processing`, async ({ page }, info) => {
@@ -16,8 +18,9 @@ for (const width of [390, 1366, 1440, 1920]) {
       if (url.pathname === "/api/demos") return route.fulfill({
         json: [{ id: "uc-001", perspectives: ["hospital", "insurer"] }],
       });
-      if (url.pathname === "/api/uc-001/completed/B") return route.fulfill({
-        contentType: "application/json", body: readFileSync(`${root}/completed/B.json`),
+      if (url.pathname === "/api/uc-001/completed") return route.fulfill({ json: { runs: [descriptor] } });
+      if (url.pathname === `/api/uc-001/completed/${descriptor.runId}`) return route.fulfill({
+        json: { ...JSON.parse(readFileSync(`${root}/completed/B.json`, "utf8")), runId: descriptor.runId },
       });
       if (url.pathname.endsWith("/documents/physician_letter.pdf")) {
         return route.fulfill({ path: `${root}/B/physician_letter.pdf`, contentType: "application/pdf" });
@@ -31,6 +34,7 @@ for (const width of [390, 1366, 1440, 1920]) {
     await page.getByRole("listitem").getByRole("button").click();
     await expect(page).toHaveURL(/\/demos\/uc-001$/);
     await page.getByRole("button", { name: messages.de.run.explore }).press("Enter");
+    await page.getByRole("button", { name: /UC-001-B-2026-12-23/ }).press("Enter");
     const nav = page.getByRole("navigation");
     const heading = page.getByRole("heading", { level: 2 });
     await expect(nav.getByRole("button")).toHaveCount(8);
@@ -41,12 +45,15 @@ for (const width of [390, 1366, 1440, 1920]) {
       await page.getByRole("button", { name: new RegExp(`^${lang.toUpperCase()} ·`) }).click();
       const e = exampleCopy[lang];
       const t = copy[lang];
+      const s = stages[lang];
+      await expect(nav.locator("strong").filter({ hasNotText: descriptor.caseId + " ·" }))
+        .toHaveText([s.prepare, s.check, s.clarify, s.ready, s.draft]);
       for (const role of ["hospital", "insurer"] as const) {
         await page.getByRole("group", { name: messages[lang].perspective }).getByRole("button")
           .nth(role === "hospital" ? 0 : 1).click();
         await expect(heading).toHaveText(e.after);
         await expect(page.locator(".step-kind")).toContainText(role === "hospital" ? t.physician : t.examiner);
-        await expect(page.getByText(messages[lang].run.label)).toBeVisible();
+        await expect(page.locator("header").getByText(messages[lang].run.label)).toBeVisible();
         await expect(page.locator(".completed-case")).toContainText(`9 ${t.weeks}`);
         await expect(page.getByText(`${e.original}: ${t.missing} → ${e.after}: ${t.present}`)).toHaveCount(2);
         await expect(page.getByRole("textbox")).toHaveCount(0);
@@ -78,7 +85,7 @@ for (const width of [390, 1366, 1440, 1920]) {
     const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze();
     expect(violations.map(({ id }) => id)).toEqual([]);
     expect(requests.filter((r) => !r.includes("/documents/"))).toEqual([
-      "GET /api/demos", "GET /api/uc-001/completed/B",
+      "GET /api/demos", "GET /api/uc-001/completed", `GET /api/uc-001/completed/${descriptor.runId}`,
     ]);
   });
 }

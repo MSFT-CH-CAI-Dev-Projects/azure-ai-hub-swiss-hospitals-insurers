@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { Activity, useCallback, useEffect, useRef, useState } from "react";
 import hero from "../../../../docs/assets/readme-hero.jpg";
 import { loadCatalog, type CatalogState, type Demo, type Perspective, type Registration } from "./catalog";
 import { Icon, LanguageSwitch, PerspectiveControl } from "./components";
@@ -31,7 +31,7 @@ function Catalog({ demos, language, open }: {
   const t = messages[language];
   return (
     <ul className="catalog-list">
-      {demos.map(({ id, copy, perspectives }) => (
+      {demos.map(({ id, copy, perspectives, services }) => (
         <li key={id}>
           <button type="button" className="entry" onClick={() => open(`/demos/${id}`)}>
             <span className="entry-copy">
@@ -45,6 +45,17 @@ function Catalog({ demos, language, open }: {
             </span>
             <Icon name="arrow" />
           </button>
+          {services.length > 0 && (
+            <div className="entry-services">
+              <span>{services.slice(0, 3).join(" · ")}</span>
+              {services.length > 3 && (
+                <details>
+                  <summary>+{services.length - 3} {t.moreServices}</summary>
+                  <p>{services.slice(3).join(" · ")}</p>
+                </details>
+              )}
+            </div>
+          )}
         </li>
       ))}
     </ul>
@@ -90,19 +101,29 @@ function Landing({ state, language, refresh, open }: {
 
 export function Hub({ registry }: { registry: readonly Registration[] }) {
   const [language, setLanguage] = useState<Language>("de");
-  const [selected, setSelected] = useState<Perspective>("hospital");
+  const [roles, setRoles] = useState<Record<string, Perspective>>({});
   const [mode, setMode] = useState<Mode>("choose");
+  const [started, setStarted] = useState<string[]>([]);
+  const [denied, setDenied] = useState(false);
+  const onDenied = useCallback(() => {
+    setStarted([]);
+    setRoles({});
+    setDenied(true);
+    setMode("choose");
+  }, []);
   const [path, setPath] = useState(window.location.pathname);
-  const previousPath = useRef(path);
   const main = useRef<HTMLElement>(null);
+  const initial = useRef(true);
   const { state, refresh } = useCatalog(registry);
   const t = messages[language];
-  const demo = state.status === "ready"
+  const demo = !denied && state.status === "ready"
     ? state.demos.find(({ id }) => path === `/demos/${id}`)
     : undefined;
-  const perspective = demo?.perspectives.includes(selected) ? selected : demo?.perspectives[0];
+  const perspective = demo && (roles[demo.id] ?? demo.perspectives[0]);
   const home = path === "/" || path === "/index.html";
   const title = demo?.copy[language].title;
+  const replay = mode === "list" || typeof mode === "object";
+  const hasLive = !!demo && started.includes(demo.id);
 
   useEffect(() => {
     document.documentElement.lang = language;
@@ -110,25 +131,46 @@ export function Hub({ registry }: { registry: readonly Registration[] }) {
   }, [language, title, t]);
 
   useEffect(() => {
-    const onBack = () => {
-      setMode("choose");
+    const onBack = (event: PopStateEvent) => {
+      const next = event.state?.mode ?? "choose";
+      if (next === "live" && !started.some(id => window.location.pathname === `/demos/${id}`)) {
+        window.history.replaceState(null, "");
+        setMode("choose");
+      } else {
+        setMode(next);
+      }
       setPath(window.location.pathname);
     };
+    const onRestore = (event: PageTransitionEvent) => {
+      if (event.persisted) window.location.reload();
+    };
     window.addEventListener("popstate", onBack);
-    return () => window.removeEventListener("popstate", onBack);
-  }, []);
+    window.addEventListener("pageshow", onRestore);
+    return () => {
+      window.removeEventListener("popstate", onBack);
+      window.removeEventListener("pageshow", onRestore);
+    };
+  }, [started]);
 
   useEffect(() => {
-    if (previousPath.current === path) return;
-    previousPath.current = path;
+    if (initial.current) {
+      initial.current = false;
+      window.history.replaceState(null, "");
+      return;
+    }
     main.current?.focus({ preventScroll: true });
     window.scrollTo(0, 0);
-  }, [path]);
+  }, [path, mode]);
+
+  function choose(next: Mode) {
+    if (next === "live" && demo && !hasLive) setStarted([...started, demo.id]);
+    window.history.pushState({ mode: next }, "", path);
+    setMode(next);
+  }
 
   function navigate(next: string) {
     window.history.pushState(null, "", next);
     setMode("choose");
-    setSelected("hospital");
     setPath(next);
   }
 
@@ -138,19 +180,22 @@ export function Hub({ registry }: { registry: readonly Registration[] }) {
         <div className="frame toolbar">
           <div className="brand"><span className="cross" aria-hidden="true" />{t.brand}</div>
           <span className="synthetic"><Icon name="info" />{t.synthetic}</span>
-          {demo && mode === "completed" && <span className="run-label">{t.run.label}</span>}
+          {demo && replay && <span className="run-label">{t.run.label}</span>}
           {demo && perspective && (
             <PerspectiveControl language={language} perspective={perspective}
-              options={demo.perspectives} onChange={setSelected} />
+              options={demo.perspectives} onChange={role => setRoles({ ...roles, [demo.id]: role })} />
           )}
           <LanguageSwitch language={language} onChange={setLanguage} />
+          <button type="button" className="sign-out" onClick={() => {
+            onDenied();
+            window.location.replace("/.auth/logout");
+          }}>{t.run.signOut}</button>
         </div>
       </header>
       <main ref={main} className="frame" tabIndex={-1}>
-        {home ? (
-          <Landing state={state} language={language} refresh={refresh} open={navigate} />
-        ) : (
-          <div className="workspace">
+        {home && !denied && <Landing state={state} language={language} refresh={refresh} open={navigate} />}
+        <div className="workspace" hidden={home && !denied}>
+          {denied ? <p role="alert">{t.forbidden}</p> : !home && <>
             <button className="back" type="button" onClick={() => navigate("/")}>
               <Icon name="arrow" />{t.home}
             </button>
@@ -159,7 +204,11 @@ export function Hub({ registry }: { registry: readonly Registration[] }) {
                 <h1>{title}</h1>
                 {demo.unreviewedDocuments && <p className="disclosure">{t.unreviewed}</p>}
                 <RunModes key={demo.id} demo={demo} language={language} perspective={perspective}
-                  mode={mode} choose={setMode} />
+                  mode={mode === "live" && !hasLive ? "choose" : mode} choose={choose} started={hasLive}
+                  onDenied={onDenied} reset={() => {
+                    setStarted(started.filter(id => id !== demo.id));
+                    window.history.back();
+                  }} />
               </>
             ) : (
               <div role="status">
@@ -167,8 +216,16 @@ export function Hub({ registry }: { registry: readonly Registration[] }) {
                 {state.status === "error" && <button className="action" type="button" onClick={refresh}>{t.retry}</button>}
               </div>
             )}
-          </div>
-        )}
+          </>}
+          {state.status === "ready" && state.demos.filter(item => started.includes(item.id)).map(item => (
+            <Activity key={item.id} mode={demo === item && mode === "live" ? "visible" : "hidden"}>
+              <item.view language={language} perspective={roles[item.id] ?? item.perspectives[0]} onDenied={onDenied}
+                switchTo={role => {
+                  if (item.perspectives.includes(role)) setRoles({ ...roles, [item.id]: role });
+                }} />
+            </Activity>
+          ))}
+        </div>
       </main>
       <footer className="frame">{t.disclaimer}</footer>
     </>

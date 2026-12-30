@@ -33,6 +33,7 @@ applyTo: "use-cases/**"
 - Write from the user's point of view first: audience, current workflow, and value. Keep implementation details in technical docs and link to them from the Implementation links section.
 - Acceptance criteria must be observable in the demo using synthetic inputs, and always cover source links, the visible perspective, and the selected language.
 - Name the case for "Explore a completed run" in Synthetic data to prepare (HUB-020). Show how to inspect the inputs, intermediate steps, sources, scripted review and result, and distinguish this from "Run live" in the scenario and acceptance criteria.
+- For HUB-021, write a presenter cue per scenario: explain unfamiliar terms, which source to inspect, who can act and what happens next. Distinguish shared evidence from private working data and name the actual stopping point. Do not assume every workflow involves a transfer or allows grouped review.
 - List the synthetic cases the demo needs, so fixtures can be built before the code. Fixtures themselves go in `data/synthetic/uc-NNN/`.
 
 ## Sources and claims

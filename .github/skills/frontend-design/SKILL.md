@@ -79,7 +79,15 @@ Compose showcase pages from these patterns instead of inventing a new layout eac
 - **Full-bleed moment.** One edge-to-edge image or dark section with text placed in the image's empty area. Use at most one per page.
 - **Steps.** A numbered three-step flow (input, AI draft, human review) with short labels. It makes "a qualified person reviews" visible as part of the story.
 
-A typical use case intro page is: hero statement, statement paragraph, steps, a tile rail or stats row, a full-bleed moment, and a final call to open the demo.
+For a demo introduction, prefer a compact business brief, a process diagram and the two mode choices over a long showcase. Keep technology in a separate, optional architecture view.
+
+## Design a presenter walkthrough
+
+1. Write the short version first: who has the problem, what gets in the way, what changes and what a person still decides. Draw the business steps with role labels. Do not put infrastructure in the business diagram.
+2. Derive the catalog service names and technical diagram from the actual implementation plan. Show up to three named services and reveal any others on demand. Label diagram connections with the data exchanged. Distinguish local work from service calls and what is replayed from what runs now.
+3. Sketch the introduction, case or example choice, wait, review, handoff and outcome. For each, remove controls from previous steps and keep a meaningful way back. Explain unfamiliar terms at the point of use. Do not imply a transfer, approval or successful result that did not happen.
+4. Design the architecture panel to open and close without losing the current task. On narrow screens use a dismissible overlay instead of squeezing evidence. Provide a text equivalent, keyboard access, Escape and focus return.
+5. Walk the short and long routes with someone unfamiliar with the scenario. Check the waiting, failure and unresolved states as carefully as the successful ending. Use one role when appropriate; never invent a handoff.
 
 ## Workspace screen recipe
 
@@ -94,7 +102,7 @@ A typical use case intro page is: hero statement, statement paragraph, steps, a 
 - **Perspective.** Every screen shows the current perspective in the header with one control from [reference.md](./reference.md#component-specs). Use the perspective indicator when the use case has a single perspective. When it supports both, use the perspective switch instead: its selected segment is styled as the indicator. Never show both controls.
   - Switching keeps the layout, open case, and language. It changes only the content, the reviewer role, and the accent.
   - When a case has both sides (for example, the hospital's cost approval request and the insurer's review of it), show the side that isn't selected only as a clearly labelled reference, never mixed into the current view.
-- **AI output.** Always use the AI-output panel from [reference.md](./reference.md#component-specs): tinted surface, label, sources, and Accept, Edit, and Reject actions. It must look reviewable and provisional, never final.
+- **AI output.** Use the AI-output panel from [reference.md](./reference.md#component-specs): tinted surface, label, reviewer, sources and the actions allowed by the scenario. Live review is provisional. In a completed example, show scripted actions as read-only and retain the original evidence.
 - **Keyboard and focus.** A visible 2 px `--azure` focus ring with a 2 px offset, a logical tab order, and Esc to close panels.
 
 ## Avoid the generic AI look
@@ -145,7 +153,8 @@ Most of the effort goes into the foundation once. Each new screen should then co
 - [ ] Showcase pages are composed from the recipes, and workspace screens follow the workspace recipe.
 - [ ] Nothing from the "Avoid the generic AI look" list is present.
 - [ ] The layout works at 390 px and 1440 px, display type scales down to about 55–60 % on mobile, and German labels fit.
-- [ ] AI output uses the AI-output panel with review actions and names the reviewing role, and the synthetic-data notice is visible.
+- [ ] AI output names the reviewer and links to evidence. Live actions and read-only examples are distinct. The synthetic-data notice is visible.
+- [ ] A first-time presenter can identify the problem, current step, owner, next action and outcome. Opening the architecture view does not restart processing.
 - [ ] Every demo screen shows the current perspective (label, icon, and accent) at 390 px and 1440 px, using the indicator for one perspective or the switch for two, never both. Where both perspectives exist, the switch works and the selected segment, content, and reviewer role change together.
 - [ ] Contrast meets WCAG 2.2 AA, focus states are visible, and motion respects `prefers-reduced-motion`.
-- [ ] Imagery is original or generated for this hub, with no real patients, staff, hospitals, insurers, or third-party brand assets.
+- [ ] Imagery is original or generated for this hub, with no real patients, staff, hospitals or insurers. In technical diagrams only, use authorised, unmodified [Azure architecture icons](https://learn.microsoft.com/azure/architecture/icons/) next to product names. Do not repurpose them as hub branding or source unofficial logos.

@@ -9,7 +9,7 @@ export type Case = {
   availableAttachments: { key: DocumentKey }[];
 };
 export type Decision = { findingId: string; action: "accept" | "correct" | "dismiss"; weeks?: number; source?: DocumentKey };
-export type Review = { decision: Decision; time: Date };
+export type Review = { decision: Decision; time: Date; reason?: string };
 export type Study = { title: string; year: number; page: number; quote: string };
 export type Attachment = { study: Study | null; file?: File };
 export type Update = {
@@ -35,13 +35,26 @@ export type View = DemoProps & {
 export type LiveCase = {
   snapshot: {
     caseId: string; deletionWarning: boolean; fixtureVersion: number; checklistVersion: number;
-    findings: { findingId: string }[];
+    findings: Pick<Finding, "findingId" | "status" | "evidence">[];
   };
   reviews: Review[];
+  individualOnly: Set<string>;
+  examinerReviewed: boolean;
   attachment?: Attachment;
   confirmed: boolean;
   view?: View;
 };
+
+export function eligibleRows(state: LiveCase, view: View) {
+  return view.findings.filter((row, i) => {
+    const original = state.snapshot.findings[i];
+    return original?.findingId === row.findingId && original.status === "present" &&
+      !state.individualOnly.has(row.findingId) &&
+      row.status === "present" && row.reviewState === "open" && row.humanValue === null &&
+      !state.reviews.some(r => r.decision.findingId === row.findingId) &&
+      row.evidence.length > 0 && JSON.stringify(original.evidence) === JSON.stringify(row.evidence);
+  });
+}
 
 export const casesUrl = "/api/uc-001/cases";
 export const pdfUrl = (id: string, key: DocumentKey) =>

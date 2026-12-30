@@ -13,6 +13,33 @@ from hub_api.uc001.checklist import Package
 from hub_api.uc001.completed import Example, load_example
 from hub_api.uc001.extraction import Extraction
 from hub_api.uc001.study import read_study
+from prepare_completed import run_metadata
+
+
+def test_new_runs_disambiguate_same_minute_and_validate_swiss_timestamp():
+    data = json.loads((FIXTURES / "completed/B.json").read_bytes())
+    package = Package(FIXTURES, "B")
+    identifiers = set()
+    for suffix in ("0123456789ab", "0123456789ac"):
+        data.update(
+            schemaVersion=2,
+            runId=f"UC-001-B-2026-12-23-12-05-{suffix}",
+            generatedAt="2026-12-23T12:05:00+01:00",
+        )
+        run = Example.model_validate_json(json.dumps(data))
+        run.check(package)
+        identifiers.add(run.descriptor()["runId"])
+    assert len(identifiers) == 2
+    assert run_metadata()["runId"] != run_metadata()["runId"]
+    for bad in (
+        "2026-12-23T12:05:00",
+        "2026-12-23T12:05:00+02:00",
+        "2026-12-22T12:05:00+01:00",
+    ):
+        with pytest.raises(ValueError):
+            Example.model_validate_json(json.dumps({**data, "generatedAt": bad})).check(
+                package
+            )
 
 
 def test_staging_requires_the_actual_scan_and_verified_corrections(monkeypatch):

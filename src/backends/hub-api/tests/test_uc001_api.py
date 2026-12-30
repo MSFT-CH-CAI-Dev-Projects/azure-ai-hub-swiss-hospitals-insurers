@@ -1,4 +1,5 @@
 import json
+import shutil
 from contextlib import asynccontextmanager
 from unittest.mock import AsyncMock, Mock
 
@@ -112,8 +113,9 @@ def test_all_endpoints_protected(tmp_path, role, status):
             )
             assert r.status_code == status and not r.content
             assert r.headers["cache-control"] == "no-store"
-        completed = c.get("/api/uc-001/completed/B")
-        assert completed.status_code == status and not completed.content
+        for suffix in ("", "/B", "/UC-001-B-2026-12-23"):
+            completed = c.get("/api/uc-001/completed" + suffix)
+            assert completed.status_code == status and not completed.content
 
 
 def test_completed_example_is_read_only_without_model_calls(client, model):
@@ -121,6 +123,16 @@ def test_completed_example_is_read_only_without_model_calls(client, model):
     assert response.status_code == 200
     assert response.headers["cache-control"] == "no-store"
     run = response.json()
+    listing = client.get("/api/uc-001/completed")
+    assert listing.headers["cache-control"] == "no-store"
+    (entry,) = listing.json()["runs"]
+    assert entry == {
+        "caseId": "B",
+        "generatedOn": run["generatedOn"],
+        "runId": f"UC-001-B-{run['generatedOn']}",
+    }
+    detail = client.get("/api/uc-001/completed/" + entry["runId"])
+    assert detail.json() == {**run, "runId": entry["runId"]}
     assert "proof" not in run["snapshot"]
     assert run["review"]["role"] == "technical-review"
     assert set(run["variants"]) == {"de", "fr", "it", "en"}
@@ -138,6 +150,52 @@ def test_completed_example_is_read_only_without_model_calls(client, model):
     api.read_layout.assert_not_awaited()
     api.extract.assert_not_awaited()
     model.assert_not_awaited()
+
+
+def test_new_reviewed_run_keeps_catalog_available_without_legacy(monkeypatch, tmp_path):
+    run_id = "UC-001-B-2026-12-23-12-05-0123456789ab"
+    monkeypatch.setitem(api.PUBLISHED, run_id, f"{run_id}.json")
+    root = tmp_path / "synthetic"
+    shutil.copytree(FIXTURES, root, ignore=shutil.ignore_patterns(".*", "__pycache__"))
+    legacy = root / "completed/B.json"
+    data = json.loads(legacy.read_bytes())
+    data.update(schemaVersion=2, runId=run_id, generatedAt="2026-12-23T12:05:00+01:00")
+    legacy.write_text("{}")
+    (root / "completed" / f"{run_id}.json").write_text(json.dumps(data))
+    principal = Principal(
+        auth_typ="aad",
+        claims=[Claim(typ="tid", val="demo"), Claim(typ="roles", val="Presenter")],
+    )
+    with TestClient(
+        create_app(
+            tenant="demo",
+            frontend=tmp_path,
+            fixtures=root,
+            principal_for=lambda _: principal,
+        )
+    ) as c:
+        assert c.get("/api/demos").json()[0]["id"] == "uc-001"
+        assert c.get("/api/uc-001/completed").json()["runs"][0]["runId"] == run_id
+        assert c.get(f"/api/uc-001/completed/{run_id}").status_code == 200
+        assert c.get("/api/uc-001/completed/B").status_code == 409
+
+
+def test_broken_example_does_not_hide_other_runs(client, monkeypatch):
+    monkeypatch.setitem(api.PUBLISHED, "broken", "broken.json")
+    original = api.load_example
+
+    def load(root, package, filename):
+        if filename == "broken.json":
+            raise ValueError("broken")
+        return original(root, package, filename)
+
+    monkeypatch.setattr(api, "load_example", load)
+    listing = client.get("/api/uc-001/completed").json()
+    assert listing["unavailable"]
+    assert [row["runId"] for row in listing["runs"]] == [api.LEGACY_ID]
+    assert client.get("/api/uc-001/completed/broken").status_code == 409
+    assert client.get("/api/uc-001/completed/unknown").status_code == 404
+    assert client.get("/api/uc-001/completed/B").status_code == 200
 
 
 def test_absent_and_incompatible_examples_never_fall_back(client, monkeypatch, model):
@@ -336,6 +394,29 @@ def test_hospital_review_checks_the_package_without_translation(client, model):
     assert client.post(endpoint, json={**request, "confirmed": True}).status_code == 422
     request["snapshot"]["findings"][8]["status"] = "present"
     assert client.post(endpoint, json=request).status_code == 409
+    model.assert_not_awaited()
+
+
+@pytest.mark.parametrize("route", ["review", "present"])
+@pytest.mark.parametrize(
+    "case,index", [("A", 3), ("B", 7), ("B", 8), ("C", 5), ("D", 4)]
+)
+def test_accept_requires_resolved_evidence(client, model, route, case, index):
+    request = body(case)
+    if case == "A":
+        snap = evaluate("A", [*proposed("A")[1], *proposed("B")[1]])
+        request["snapshot"] = presentation.seal(snap).model_dump(mode="json")
+    rows = request["snapshot"]["findings"]
+    assert rows[index]["status"] in {"missing", "conflict", "unclear"}
+    request.update(
+        perspective="hospital",
+        reviews=[
+            {"findingId": row["findingId"], "action": "accept"}
+            for row in (rows[0], rows[index])
+        ],
+    )
+    response = client.post(f"{CASES}/{case}/{route}", json=request)
+    assert response.status_code == 422
     model.assert_not_awaited()
 
 

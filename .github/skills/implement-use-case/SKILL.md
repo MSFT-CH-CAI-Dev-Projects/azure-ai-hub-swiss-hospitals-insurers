@@ -61,6 +61,7 @@ Check the spec against this list and show the user a table with one row per chec
 | Open questions | Each is answered in the spec, or the user accepts a stated assumption for the demo. None of them could change what the demo shows. |
 | Acceptance criteria | Each can be observed with synthetic inputs. Include source links, visible perspective, synthetic data notice, selected language, "Run live" and "Explore a completed run" (HUB-020). |
 | Synthetic cases | "Synthetic data to prepare" lists every case, including a handover or no finding, and names a completed example with inputs, processing steps, sources and results. |
+| Presenter walkthrough | The demo explains the business problem without service jargon, identifies the people and their visible data, and gives a next action or clear stopping point for each case. The technical explanation matches the real processing path (HUB-021). |
 | Azure | A quick Microsoft Learn check finds no blocker for the candidate building blocks, or the user accepts the gap. The detailed check happens in stage 2. |
 | Hub dependencies | The hub requirements the demo depends on are Agreed or Implemented, and the decisions are Accepted, for example sign-in and region. |
 | Critique | No point makes the demo misleading. Each point is handled in the spec or noted as a risk for the plan. |
@@ -72,7 +73,7 @@ Fix the gaps in the spec directly, together with the user. Once the user agrees,
 1. Copy `docs/implementation/_template.md` to `docs/implementation/uc-NNN-short-name.md`, using the spec's file name. Link the spec instead of repeating it.
 2. Fill in each section. Check every Azure service, model, SDK, and Bicep resource against current Microsoft Learn documentation, using the Microsoft Learn MCP server or the Azure skills, and record what you checked and when. Confirm that each service is available in the hub's region.
 3. Write a decision record for any choice that affects more than this use case. Keep choices that only affect this demo in the plan.
-4. Cut the work into packages that each fit in one pull request, usually in this order: fixtures, AI pipeline and backend, frontend, infrastructure and deployment, verification. Each package has a "Done when" that someone can check.
+4. Cut the work into packages that each fit in one pull request, usually in this order: fixtures, AI pipeline and backend, frontend, infrastructure and deployment, verification. Each package has a "Done when" that someone can check. Separate shared presentation patterns from the services, steps, review rules and outputs supplied by the demo. Include a short completed-run walkthrough, a live walkthrough and an exception path.
 5. Ask a rubber-duck agent to review the plan against the spec, the hub requirements, and the decisions. Apply its valid feedback.
 6. Show the plan to the user. Once they approve it, set the plan to Approved, add it to the table in `docs/implementation/README.md`, and link it from the spec's Implementation links.
 
@@ -103,6 +104,7 @@ While building:
 
 - **The spec turns out to be wrong or incomplete.** Stop and discuss it with the user. With their agreement, edit the spec directly. It is still Scoped, so no change request is needed. Never quietly build something different from the spec.
 - **The spec changes after the readiness check**, during the build or for any other reason, such as a workshop extension. Repeat the readiness checks the change affects, update the affected plan sections, and ask the user to approve them again. Then add, change, or close the affected Task issues. Do this in the same pull request as the spec change where possible.
+- **A presenter provides feedback during verification.** Use `triage-demo-feedback`. Keep final verification open, identify affected evidence and repeat those checks on the revised build. Do not treat agreement on feedback as acceptance of the product.
 - **A new need applies to the whole hub.** Add it with the `hub-requirement` skill.
 - **Something should wait.** Note it in the parent issue, or in `backlog/` if it's for much later.
 
@@ -119,7 +121,7 @@ If the product owner has delegated routine merges for the current work, continue
 
 1. Run the demo in the agreed environment, using the commands in the Stack line, or deploy it with `azd`.
 2. Walk through the spec's scenario. Check each acceptance criterion and the hub requirements that apply, in German and one other language and from each perspective the spec supports. Before publication, verify both modes (HUB-020): navigate the completed example in all four languages with processing calls blocked, and confirm a live failure never substitutes the example.
-3. Post a verification comment in the parent issue: a table of criterion, result, and evidence (screenshots or test output).
+3. Check the presenter can explain who acts next, which service or rule ran, what remains unresolved and what was not submitted. Check architecture, example selection, session boundaries and perspective-specific visibility. Post a verification comment in the parent issue: a table of criterion, result and evidence (screenshots or test output). Distinguish offline, live and signed-in results.
 4. If a criterion fails, open a Task or Bug issue and fix it first. Don't weaken a criterion without the user's agreement.
 5. Ask the user to sign off. Then, in one pull request:
    - Set the spec's status to Implemented and link the frontend, backend, infrastructure, fixtures, plan, and parent issue in its Implementation links.

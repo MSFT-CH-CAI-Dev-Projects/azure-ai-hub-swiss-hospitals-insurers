@@ -2,10 +2,138 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import { messages } from "../../src/messages";
 import { copy } from "../../src/uc001/copy";
+import { stages } from "../../src/uc001/stages";
+import { outcomes } from "../../src/uc001/outcomes";
 import { analyse, openWorkspace, root } from "./cases";
 
 const t = copy.de;
 const labels = messages.de;
+
+test("changed evidence needs fresh individual review after a stale run", async ({ page }) => {
+  await openWorkspace(page, { changeDiagnosisOnRerun: true });
+  await analyse(page, "A");
+  await page.getByRole("button", { name: /4\. Diagnose/ }).click();
+  await page.getByRole("button", { name: labels.reject }).click();
+  await page.getByRole("textbox").fill("Obsolete disagreement");
+  await page.route("**/A/review", route =>
+    route.fulfill({ status: 409, json: { detail: "STALE_SNAPSHOT" } }), { times: 1 });
+  await page.getByRole("button", { name: labels.accept, exact: true }).click();
+  await page.getByRole("button", { name: t.rerun }).click();
+  await page.getByRole("button", { name: `${t.previewGroup} (10)` }).click();
+  await expect(page.getByRole("dialog").locator("summary").filter({ hasText: /^Diagnose/ })).toHaveCount(0);
+  await page.getByRole("button", { name: `${t.acceptGroup} (10)` }).click();
+  await expect(page.locator(".case-index:visible > p")).toContainText("10 / 11");
+  await expect(page.getByRole("textbox")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: t.ready })).toHaveCount(0);
+  await page.getByRole("button", { name: labels.accept, exact: true }).click();
+  await expect(page.getByRole("button", { name: t.ready })).toBeDisabled();
+});
+
+test("group review shows evidence and never confirms the request", async ({ page }) => {
+  const calls = await openWorkspace(page);
+  await analyse(page, "A");
+  await page.getByRole("button", { name: `${t.previewGroup} (11)` }).click();
+  const dialog = page.getByRole("dialog", { name: t.previewGroup });
+  await expect(dialog.locator("details")).toHaveCount(11);
+  await dialog.locator("summary").first().click();
+  await dialog.locator("blockquote button").first().click();
+  await expect(page.getByRole("dialog").locator("iframe")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await dialog.getByRole("button", { name: `${t.acceptGroup} (11)` }).click();
+  await expect(page.getByRole("button", { name: t.ready })).toBeDisabled();
+  await expect(page.getByRole("checkbox")).not.toBeChecked();
+  expect(calls.filter(path => path.endsWith("/review"))).toEqual(["A/review"]);
+});
+
+test("B keeps both exceptions individual, including the newly matched study", async ({ page }) => {
+  await openWorkspace(page);
+  await analyse(page, "B");
+  await expect(page.getByRole("button", { name: labels.accept, exact: true })).toHaveCount(0);
+  await page.getByRole("button", { name: /9\. Zitierte/ }).click();
+  await page.getByRole("button", { name: t.attach }).click();
+  await expect(page.getByRole("button", { name: /9\. Zitierte/ })).toContainText(t.present);
+  await page.getByRole("button", { name: `${t.previewGroup} (9)` }).click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog.locator("summary")).toHaveCount(9);
+  await expect(dialog).not.toContainText(t.items[8]!);
+  await dialog.getByRole("button", { name: `${t.acceptGroup} (9)` }).click();
+  await expect(page.locator(".case-index:visible > p")).toContainText("9 / 11");
+  await expect(page.getByRole("button", { name: /9\. Zitierte/ })).not.toContainText(t.accepted);
+  await expect(page.getByRole("button", { name: /8\. Erste/ })).toContainText(t.missing);
+  await expect(page.getByRole("button", { name: t.ready })).toHaveCount(0);
+});
+
+test("dismissal remains private and failed group changes are atomic", async ({ page }) => {
+  await openWorkspace(page);
+  const requests: string[] = [];
+  page.on("request", request => requests.push(request.postData() ?? ""));
+  await analyse(page, "C");
+  await expect(page.getByRole("button", { name: `${t.previewGroup} (10)` })).toBeVisible();
+  await page.getByRole("button", { name: t.useReport }).click();
+  await expect(page.locator(".review-log:visible")).toContainText(t.corrected);
+  await page.getByRole("button", { name: /1\. Arzneimittel/ }).click();
+  await page.getByRole("button", { name: labels.reject }).click();
+  const reason = page.getByRole("textbox", { name: t.disagreement });
+  await reason.fill("Synthetic disagreement");
+  await expect(reason).toHaveAttribute("spellcheck", "false");
+  await page.route("**/C/review", route => route.fulfill({ status: 503, json: {} }), { times: 1 });
+  const preview = page.getByRole("button", { name: `${t.previewGroup} (9)` });
+  await preview.click();
+  await page.getByRole("button", { name: `${t.acceptGroup} (9)` }).click();
+  await expect(page.getByRole("alert")).toContainText(t.failed);
+  await expect(preview).toBeVisible();
+  await expect(reason).toHaveValue("Synthetic disagreement");
+  await page.getByRole("button", { name: labels.insurer }).click();
+  await expect(page.locator(".insurer:visible")).toBeVisible();
+  await expect(page.locator("body")).not.toContainText("Synthetic disagreement");
+  await page.getByRole("button", { name: labels.hospital }).click();
+  await expect(reason).toHaveValue("Synthetic disagreement");
+  expect(requests.join("")).not.toContain("Synthetic disagreement");
+  await page.getByRole("button", { name: labels.run.reset }).click();
+  await page.getByRole("button", { name: labels.run.live }).click();
+  await analyse(page, "C");
+  await expect(page.getByRole("textbox")).toHaveCount(0);
+});
+
+test("case cues precede analysis and the real waiting state hides earlier choices", async ({ page }) => {
+  await openWorkspace(page);
+  for (const lang of ["de", "fr", "it", "en"] as const) {
+    await page.getByRole("button", { name: new RegExp(`^${lang.toUpperCase()} ·`) }).click();
+    for (let i = 0; i < 4; i++) {
+      await page.locator(".case-rail:visible button").nth(i).click();
+      await expect(page.locator(".stage:visible")).toContainText(stages[lang].cues[i]!);
+    }
+  }
+  await page.locator(".case-rail:visible button").nth(2).click();
+  for (const key of ["request_form.pdf", "course_sheet.pdf"] as const) {
+    await page.getByRole("button", { name: `${copy.en.files[key]} · Page 1` }).press("Enter");
+    await expect(page.locator("dialog iframe")).toHaveAttribute("src", `/api/uc-001/cases/C/documents/${key}#page=1`);
+    await page.keyboard.press("Escape");
+  }
+  let finish!: () => void;
+  const pause = new Promise<void>(resolve => { finish = resolve; });
+  await page.route("**/C/analyse", async route => { await pause; await route.fallback(); });
+  await page.getByRole("button", { name: copy.en.analyse }).click();
+  await expect(page.getByRole("status")).toContainText(stages.en.analyse);
+  await expect(page.locator(".case-rail:visible, .evidence:visible")).toHaveCount(0);
+  finish();
+  await expect(page.locator(".case-detail:visible")).toBeVisible();
+  await expect(page.locator(".case-rail:visible")).toHaveCount(0);
+  await expect(page.locator(".stage:visible")).toContainText(stages.en.clarify);
+});
+
+test("resuming a case keeps the reviewed package even when metadata is unavailable", async ({ page }) => {
+  const calls = await openWorkspace(page);
+  await analyse(page, "B");
+  await page.getByRole("spinbutton").fill("9");
+  await page.getByRole("button", { name: labels.edit }).click();
+  await expect(page.locator(".review-log:visible")).toContainText(t.corrected);
+  await page.getByRole("button", { name: labels.run.back }).click();
+  await page.route("**/api/uc-001/cases", route => route.fulfill({ status: 503 }));
+  await page.getByRole("button", { name: labels.run.resume }).click();
+  await expect(page.locator(".review-log:visible")).toContainText(t.corrected);
+  expect(calls.filter(p => p.endsWith("/analyse"))).toEqual(["B/analyse"]);
+});
 
 test("A: open a second page with the keyboard, check every item and explicitly confirm", async ({ page }) => {
   await openWorkspace(page);
@@ -27,6 +155,7 @@ test("A: open a second page with the keyboard, check every item and explicitly c
   await page.getByRole("checkbox").press("Space");
   await ready.press("Enter");
   await expect(page.getByText(t.done)).toBeVisible();
+  await expect(page.locator(".outcome:visible")).toContainText(outcomes.de.ready);
 });
 
 test("B: correction and both study paths keep the letter separate and reopen publication", async ({ page }) => {
@@ -72,6 +201,10 @@ for (const width of [390, 1366, 1440, 1920]) {
       await expect(page.getByRole("button", { name: copy[language].keep })).toBeVisible();
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
       await page.screenshot({ path: info.outputPath(`${language}-hospital.png`), fullPage: true });
+      await page.getByRole("button", { name: `${copy[language].previewGroup} (10)` }).click();
+      await expect(page.getByRole("dialog").locator("summary")).toHaveCount(10);
+      await page.screenshot({ path: info.outputPath(`${language}-group.png`) });
+      await page.keyboard.press("Escape");
     }
     await page.getByRole("button", { name: /^DE ·/ }).click();
     await page.getByRole("button", { name: t.keep }).press("Enter");
@@ -87,9 +220,43 @@ for (const width of [390, 1366, 1440, 1920]) {
   });
 }
 
+test("the open outcome survives language and role changes without hiding a conflict", async ({ page }) => {
+  await openWorkspace(page);
+  await analyse(page, "C");
+  await page.getByRole("button", { name: labels.reject }).click();
+  await page.getByRole("textbox").fill("Private reason");
+  await page.getByRole("button", { name: outcomes.de.finish }).click();
+  await expect(page.locator(".outcome:visible")).toContainText(`${t.conflict} · ${t.dismissed}`);
+  await page.getByRole("button", { name: /^EN ·/ }).click();
+  await expect(page.locator(".outcome:visible")).toContainText(copy.en.conflict);
+  await page.getByRole("button", { name: messages.en.insurer }).click();
+  await expect(page.locator(".sheet-rows:visible")).toContainText(copy.en.conflict);
+  await expect(page.locator(".insurer:visible")).not.toContainText(copy.en.dismissed);
+  await page.getByRole("button", { name: outcomes.en.back }).click();
+  await page.getByRole("button", { name: outcomes.en.resume }).click();
+  await expect(page.getByRole("textbox")).toHaveValue("Private reason");
+});
+
+test("an unreadable page is not a successful negative finding", async ({ page }) => {
+  await openWorkspace(page, { unreadable: true });
+  await analyse(page, "D");
+  await page.getByRole("button", { name: outcomes.de.finish }).click();
+  const summary = page.locator(".outcome:visible");
+  await expect(summary).toContainText(t.unreadable);
+  await expect(summary).not.toContainText(outcomes.de.history);
+  await expect(summary).not.toContainText(outcomes.de.read);
+});
+
 test("D: no invented history, process loss requires a fresh explicit analysis", async ({ page }) => {
   const calls = await openWorkspace(page);
   await analyse(page, "D");
+  await expect(page.getByText(t.notFound)).toBeVisible();
+  await expect(page.getByRole("button", { name: labels.accept, exact: true })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: `${t.previewGroup} (10)` })).toBeVisible();
+  await page.getByRole("button", { name: outcomes.de.finish }).click();
+  await expect(page.locator(".outcome:visible")).toContainText(outcomes.de.history);
+  await expect(page.getByRole("button", { name: outcomes.de.next })).toHaveCount(0);
+  await page.getByRole("button", { name: outcomes.de.resume }).click();
   await expect(page.getByText(t.notFound)).toBeVisible();
   await page.route("**/D/review", (route) => route.fulfill({ status: 409, json: { detail: "STALE_SNAPSHOT" } }));
   await page.getByRole("button", { name: labels.reject }).click();

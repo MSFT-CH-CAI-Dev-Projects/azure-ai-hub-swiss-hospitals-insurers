@@ -4,6 +4,8 @@ import { Hub } from "../../src/Hub";
 import type { DemoProps, Registration } from "../../src/catalog";
 import { ReviewPanel, type ReviewAction } from "../../src/components";
 import { messages } from "../../src/messages";
+import { Stage } from "../../src/Guide";
+import { guide, services } from "../../src/uc001/guide";
 
 const copy = {
   de: {
@@ -44,6 +46,7 @@ function Fixture({ language, perspective }: DemoProps) {
   const t = copy[language];
   return (
     <>
+      <Stage title={t[perspective]} action={review ? messages[language][review] : t.source} />
       <label>{t.case} <select value={caseId} onChange={(event) => setCaseId(event.target.value)}>
         <option>A</option><option>B</option>
       </select></label>
@@ -67,13 +70,20 @@ function Fixture({ language, perspective }: DemoProps) {
 }
 
 const completed = {
-  caseId: "B", steps: ["letter", "check", "draft"], resultStep: "draft",
+  scenarios: { B: { de: "Arztbrief", fr: "Lettre", it: "Lettera", en: "Letter" } },
+  steps: ["letter", "check", "draft"], resultStep: "draft",
 } as const;
 
 const registry: Registration[] = [
-  { id: "uc-001", view: Fixture, copy, completed, unreviewedDocuments: true },
+  { id: "uc-001", view: Fixture, copy, completed, unreviewedDocuments: true,
+    guide, services },
   {
     id: "uc-002", view: Fixture, completed, unreviewedDocuments: false,
+    services: ["Azure AI Search", "Azure OpenAI", "Azure Container Apps", "Azure Storage", "Azure Monitor"],
+    guide: {
+      de: single("Krankenakte", "Kodierung prüfen"), fr: single("Dossier", "Vérifier le codage"),
+      it: single("Cartella", "Verificare i codici"), en: single("Record", "Review coding"),
+    },
     copy: {
       de: { title: "Kodierrevision", summary: "Diagnosen und Prozeduren mit der Akte vergleichen." },
       fr: { title: "Audit du codage", summary: "Comparer diagnostics et procédures au dossier." },
@@ -82,6 +92,11 @@ const registry: Registration[] = [
     },
   },
 ];
+
+function single(input: string, task: string) {
+  return { need: task, process: [{ label: input, text: task }],
+    architecture: [{ label: "Azure AI Search", text: input }], recorded: [input], boundary: task };
+}
 
 window.history.replaceState(null, "", "/");
 const root = document.getElementById("root");
