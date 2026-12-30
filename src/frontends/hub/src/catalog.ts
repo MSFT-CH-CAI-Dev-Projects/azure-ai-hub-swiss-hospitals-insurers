@@ -10,7 +10,7 @@ export type Registration = {
   services: readonly string[];
   guide: Record<Language, Guide>;
   copy: Record<Language, { title: string; summary: string }>;
-  view: ComponentType<DemoProps>;
+  view: ComponentType<DemoProps & { onDenied: () => void }>;
   completed: CompletedExample;
   unreviewedDocuments: boolean;
 };

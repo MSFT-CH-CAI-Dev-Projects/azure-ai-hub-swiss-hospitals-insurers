@@ -1,54 +1,86 @@
-import { Activity, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Demo, DemoProps } from "./catalog";
-import { readExample } from "./completed";
+import { readExample, readRuns, type Run } from "./completed";
 import { Icon } from "./components";
+import { swissDate, swissTime } from "./format";
 import { Architecture, Introduction } from "./Guide";
 import { messages } from "./messages";
 
-export type Mode = "choose" | "live" | "completed" | "forbidden" | "expired";
-type Props = DemoProps & { demo: Demo; choose: (mode: Mode) => void };
+export type Mode = "choose" | "live" | "list" | Run;
+type Props = DemoProps & { demo: Demo; choose: (mode: Mode) => void; onDenied: () => void };
 
-function CompletedRun({ demo, language, perspective, choose }: Props) {
-  const { caseId, steps, resultStep, Detail } = demo.completed;
-  const [id, select] = useState(resultStep);
+function RunLabel({ run, demo, language }: Props & { run: Run }) {
+  return (
+    <span className="run-name">
+      <strong>{messages[language].run.case} {run.caseId} · {demo.completed.scenarios[run.caseId]![language]}</strong>
+      <span>{swissDate(new Date(run.generatedOn))}{run.generatedAt && ` · ${swissTime(new Date(run.generatedAt))}`}</span>
+      <span>{run.runId}</span>
+    </span>
+  );
+}
+
+function Explorer({ run, ...props }: Props & { run?: Run }) {
+  const { demo, language, choose, onDenied } = props;
   const [attempt, setAttempt] = useState(0);
-  const [example, setExample] = useState<ReturnType<typeof readExample> | "error">();
+  const [unavailable, setUnavailable] = useState(false);
+  const [result, setResult] = useState<Run[] | ReturnType<typeof readExample> | "error">();
   const t = messages[language];
-  const heading = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => {
     const controller = new AbortController();
     const { signal } = controller;
     async function load() {
-      const response = await fetch(`/api/${demo.id}/completed/${encodeURIComponent(caseId)}`, {
+      const suffix = run ? `/${encodeURIComponent(run.runId)}` : "";
+      const response = await fetch(`/api/${demo.id}/completed${suffix}`, {
         signal, cache: "no-store", redirect: "manual",
       });
       if (signal.aborted) return;
       if (response.type === "opaqueredirect" || response.status === 401) {
-        choose("expired");
+        onDenied();
         window.location.replace("/.auth/login/aad?post_login_redirect_uri=/");
         return;
       }
-      if (response.status === 403) return choose("forbidden");
+      if (response.status === 403) return onDenied();
       if (!response.ok) throw new Error("Example unavailable");
-      const parsed = readExample(await response.json(), demo);
-      if (!signal.aborted) setExample(() => parsed);
+      const data = await response.json();
+      const parsed = run ? readExample(data, demo, run) : readRuns(data, demo);
+      if (!signal.aborted) {
+        setUnavailable(data.unavailable === true);
+        setResult(() => parsed);
+      }
     }
-    load().catch(() => { if (!signal.aborted) setExample("error"); });
+    load().catch(() => { if (!signal.aborted) setResult("error"); });
     return () => controller.abort();
-  }, [demo, caseId, attempt, choose]);
+  }, [demo, run, attempt, onDenied]);
 
-  if (!example) return <p role="status">{t.run.loading}</p>;
-  if (example === "error") return (
+  if (!result) return <p role="status">{t.run.loading}</p>;
+  if (result === "error") return (
     <div role="alert" className="notice">
       <p>{t.run.error}</p>
       <button className="action" type="button" onClick={() => {
-        setExample(undefined);
+        setResult(undefined);
         setAttempt(attempt + 1);
       }}>{t.retry}</button>
     </div>
   );
 
+  if (Array.isArray(result)) return (
+    <div className="run-list">
+      {unavailable && <p role="alert">{t.run.partial}</p>}
+      {result.map(item => <button key={item.runId} type="button" onClick={() => choose(item)}>
+        <RunLabel {...props} run={item} /><Icon name="arrow" />
+      </button>)}
+    </div>
+  );
+  return <CompletedRun {...props} run={run!} example={result} />;
+}
+
+function CompletedRun({ run, example, ...props }: Props & { run: Run; example: ReturnType<typeof readExample> }) {
+  const { demo, language, perspective } = props;
+  const { steps, resultStep, Detail } = demo.completed;
+  const [id, select] = useState(resultStep);
+  const heading = useRef<HTMLHeadingElement>(null);
+  const t = messages[language];
   const view = example(language, perspective);
   const step = view.get(id)!;
   function jump(target: string) {
@@ -58,7 +90,7 @@ function CompletedRun({ demo, language, perspective, choose }: Props) {
   return (
     <div className="walkthrough">
       <nav aria-label={t.run.steps}>
-        <p>{t.run.case} {caseId}</p>
+        <RunLabel {...props} run={run} />
         {steps.map((key, index) => (
           <button key={key} type="button" aria-current={id === key ? "step" : undefined}
             onClick={() => jump(key)}>
@@ -85,45 +117,32 @@ function CompletedRun({ demo, language, perspective, choose }: Props) {
   );
 }
 
-export function RunModes({ mode, ...props }: Props & { mode: Mode }) {
-  const { demo, language, perspective, choose } = props;
-  const [started, setStarted] = useState(false);
-  const start = useRef<HTMLButtonElement>(null);
+export function RunModes({ mode, started, reset, ...props }: Props & { mode: Mode; started: boolean; reset: () => void }) {
+  const { language, choose } = props;
   const t = messages[language];
-  if (mode === "expired") return null;
-  if (mode === "forbidden") return <p role="alert">{t.forbidden}</p>;
+  const replay = mode === "list" || typeof mode === "object";
   return (
     <>
       {mode === "choose" && <Introduction {...props} />}
       <div className="mode-actions" role="group" aria-label={t.run.mode}>
-        <button type="button" ref={start} aria-pressed={mode === "live"}
-          onClick={() => { setStarted(true); choose("live"); }}>
-          <Icon name="arrow" />{t.run.live}
-        </button>
-        <button type="button" aria-pressed={mode === "completed"} onClick={() => choose("completed")}>
-          <Icon name="stack" />{t.run.explore}
-        </button>
-        {mode !== "choose" && (
-          <button type="button" className="reset" onClick={() => {
-            setStarted(false);
-            choose("choose");
-            start.current?.focus();
-          }}>
-            <Icon name="refresh" />{t.run.reset}
+        {mode === "choose" ? <>
+          <button type="button" onClick={() => choose("live")}>
+            <Icon name="arrow" />{started ? t.run.resume : t.run.live}
           </button>
-        )}
-        <Architecture {...props} replay={mode === "completed"} />
-        <button type="button" onClick={() => {
-          choose("expired");
-          window.location.replace("/.auth/logout");
-        }}>{t.run.signOut}</button>
+          <button type="button" onClick={() => choose("list")}>
+            <Icon name="stack" />{t.run.explore}
+          </button>
+        </> : <button type="button" onClick={() => window.history.back()}>
+          {typeof mode === "object" ? t.run.list : t.run.back}
+        </button>}
+        {mode === "live" && <>
+          <span className="run-label">{t.run.current}</span>
+          <button type="button" className="reset" onClick={reset}><Icon name="refresh" />{t.run.reset}</button>
+        </>}
+        <Architecture {...props} replay={replay} />
       </div>
-      {started && (
-        <Activity mode={mode === "live" ? "visible" : "hidden"}>
-          <demo.view language={language} perspective={perspective} />
-        </Activity>
-      )}
-      {mode === "completed" && <CompletedRun {...props} />}
+      {mode === "list" && <Explorer {...props} />}
+      {typeof mode === "object" && <Explorer key={mode.runId} {...props} run={mode} />}
     </>
   );
 }

@@ -24,8 +24,9 @@ function views(lang: Language, source: string, finding: string, checklist: strin
 }
 
 // Test-only navigation sample, not a generated or publishable Case B run.
+export const descriptor = { caseId: "B", runId: "UC-001-B-2026-12-23", generatedOn: "2026-12-23" };
 export const example = {
-  schemaVersion: 1, caseId: "B",
+  schemaVersion: 1, ...descriptor,
   variants: {
     de: views("de", "Arztbrief, Seite 1", "Die im Brief erwähnte Studie fehlt.",
       "Checkliste", "Fallübersicht", "Behandelnde Ärztin", "Vertrauensarzt"),

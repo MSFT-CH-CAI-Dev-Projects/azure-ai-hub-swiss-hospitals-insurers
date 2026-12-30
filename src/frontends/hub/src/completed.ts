@@ -12,12 +12,14 @@ export type CompletedStep = {
 };
 
 export type CompletedExample = {
-  caseId: string;
+  scenarios: Record<string, Record<Language, string>>;
   steps: readonly [string, ...string[]];
   resultStep: string;
   project?: (value: unknown) => unknown;
   Detail?: ComponentType<DemoProps & { id: string; step: CompletedStep }>;
 };
+
+export type Run = { caseId: string; runId: string; generatedOn: string; generatedAt?: string };
 
 function record(value: unknown): value is Record<string, unknown> {
   return !!value && typeof value === "object" && !Array.isArray(value);
@@ -37,10 +39,29 @@ function validStep(value: unknown, prior: ReadonlyMap<string, CompletedStep>): v
       record(source) && text(source.label) && text(source.step) && prior.has(source.step));
 }
 
-export function readExample(value: unknown, demo: Demo) {
-  const { steps, caseId, resultStep } = demo.completed;
+export function readRuns(value: unknown, demo: Demo): Run[] {
+  if (!record(value) || !Array.isArray(value.runs) || !value.runs.length) throw new Error("Missing runs");
+  const seen = new Set<string>();
+  return value.runs.map((run) => {
+    if (!record(run) || !text(run.caseId) || !Object.hasOwn(demo.completed.scenarios, run.caseId) ||
+        !text(run.runId) || !/^[A-Za-z0-9_-]+$/.test(run.runId) || seen.has(run.runId) ||
+        !text(run.generatedOn) || !/^\d{4}-\d{2}-\d{2}$/.test(run.generatedOn) ||
+        new Date(run.generatedOn).toISOString().slice(0, 10) !== run.generatedOn ||
+        (run.generatedAt !== undefined && (!text(run.generatedAt) || !run.generatedAt.startsWith(`${run.generatedOn}T`) ||
+          !/[+-]\d\d:\d\d$/.test(run.generatedAt) || !Number.isFinite(Date.parse(run.generatedAt))))) {
+      throw new Error("Invalid run");
+    }
+    seen.add(run.runId);
+    return { caseId: run.caseId, runId: run.runId, generatedOn: run.generatedOn, generatedAt: run.generatedAt };
+  });
+}
+
+export function readExample(value: unknown, demo: Demo, run: Run) {
+  const { steps, resultStep } = demo.completed;
+  if (!record(value) || value.runId !== run.runId || value.generatedOn !== run.generatedOn ||
+      value.generatedAt !== run.generatedAt) throw new Error("Unexpected run");
   if (demo.completed.project) value = demo.completed.project(value);
-  if (!record(value) || value.schemaVersion !== 1 || value.caseId !== caseId ||
+  if (!record(value) || value.schemaVersion !== 1 || value.caseId !== run.caseId ||
       !steps.includes(resultStep) || new Set(steps).size !== steps.length ||
       !record(value.variants)) throw new Error("Incompatible example");
 

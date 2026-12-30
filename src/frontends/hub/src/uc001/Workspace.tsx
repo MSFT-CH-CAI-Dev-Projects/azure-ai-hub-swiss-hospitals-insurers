@@ -225,7 +225,7 @@ function CasePane({ group, language, perspective, denied }: DemoProps & { group:
   );
 }
 
-export function Workspace({ language, perspective }: DemoProps) {
+export function Workspace({ language, perspective, onDenied }: DemoProps & { onDenied: () => void }) {
   const [groups, setGroups] = useState<Case[]>();
   const [active, select] = useState(0);
   const [attempt, retry] = useState(0);
@@ -233,17 +233,20 @@ export function Workspace({ language, perspective }: DemoProps) {
   const t = copy[language];
   const shared = messages[language];
   useEffect(() => {
+    if (groups) return;
     const controller = new AbortController();
     const { signal } = controller;
     request<{ cases: Case[] }>(casesUrl, signal).then(({ cases }) => {
       if (cases.map((group) => group.caseId).join("") !== "ABCD") throw new RequestError("failed");
       if (!signal.aborted) setGroups(cases);
     }).catch((e) => {
-      if (!signal.aborted) fail(e instanceof RequestError && e.code === "forbidden" ? "forbidden" : "failed");
+      if (!signal.aborted) {
+        if (e instanceof RequestError && e.code === "forbidden") onDenied();
+        else fail("failed");
+      }
     });
     return () => controller.abort();
-  }, [attempt]);
-  if (error === "forbidden") return <p role="alert">{shared.forbidden}</p>;
+  }, [attempt, groups, onDenied]);
   if (error) return <div role="alert" className="notice">{t.failed}
     <button className="action" type="button" onClick={() => { fail(undefined); retry(attempt + 1); }}>{shared.retry}</button>
   </div>;
@@ -259,7 +262,7 @@ export function Workspace({ language, perspective }: DemoProps) {
       </div>
       {groups.map((group, i) => (
         <Activity key={group.caseId} mode={i === active ? "visible" : "hidden"}>
-          <CasePane group={group} language={language} perspective={perspective} denied={() => fail("forbidden")} />
+          <CasePane group={group} language={language} perspective={perspective} denied={onDenied} />
         </Activity>
       ))}
     </div>
