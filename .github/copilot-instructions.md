@@ -17,6 +17,7 @@ Place new files according to this layout. If something doesn't fit, ask rather t
 
 - **The use case spec is the source of truth** for what a demo should do. Read the relevant spec before changing its implementation, and don't implement behavior that contradicts it.
 - **Files record what is true, GitHub Issues track the work** ([decision 0002](../docs/decisions/0002-specs-in-repo-work-in-github-issues.md)). Specs, hub requirements, decisions, and implementation plans live in the repository. Implementation work, change requests, and bugs are issues with a scope label (`uc-NNN` or `hub`). Link between them rather than copying content.
+- **Presenter feedback:** Use `triage-demo-feedback` for notes on existing demos. Separate reusable template candidates, industry conventions and individual scenarios. Keep workshop observations distinct from approved behaviour and from sign-off.
 - **Clarifications** (wording, typos, details that don't change behavior) can be edited directly in the spec.
 - **Changes before a use case is Implemented** go directly into the spec, including new behavior or scope, and including while it is being built, as long as the user agrees. Once a spec is Scoped, a change also means revisiting the readiness check, the implementation plan, and the affected issues, as described in the `implement-use-case` skill. Don't create a change request.
 - **Changes after a use case is Implemented** need a change request issue. Use the `change-request` skill to draft it, confirm the scope with the user, then implement. If a demo doesn't do what its spec says, open a Bug issue instead.
@@ -38,6 +39,7 @@ Place new files according to this layout. If something doesn't fit, ask rather t
 - **UI design:** Frontends must look deliberately designed, not generic. Use the `frontend-design` skill for any UI work.
 - **Languages:** Demos support German, French, Italian, and English. AI prompts and outputs must follow the language the user selects.
 - **Demo modes:** Each demo must support "Run live" and "Explore a completed run" before publication (HUB-020). Supply a reviewed example from the real pipeline, not a saved presenter session or test answer key. Never substitute an example for failed live processing.
+- **Presenter guidance:** Explain the business problem separately from the architecture. Show the current step, responsible role and next action, including when work cannot proceed (HUB-021). Keep shared components independent of individual cases.
 - **Perspectives:** Every use case shows the hospital perspective, the insurer perspective, or both, and its spec says which. Every demo screen must make the current perspective visible, and AI prompts and outputs must follow the selected perspective. Frontend rules are in `.github/instructions/frontend.instructions.md`.
 - **Current APIs:** Azure AI and Foundry SDKs change quickly. Before writing or changing Azure SDK, Foundry, or Bicep code, check current usage with the Microsoft Learn MCP server or the Azure skills when they're available, rather than relying on memory.
 

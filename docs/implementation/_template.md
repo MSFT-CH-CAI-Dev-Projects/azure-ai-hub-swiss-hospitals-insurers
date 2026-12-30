@@ -18,6 +18,8 @@ Two or three sentences on what we build and how, for example "A page in the hub 
 
 A Mermaid `flowchart` of the parts of this demo and the hub parts they use: frontend screens, backend endpoints, Azure services, and fixtures. Mark which parts are new and which already exist.
 
+For HUB-021 identify the catalog services and the business and technical explanations. Map each named step to the actual input, destination, work performed and output. Distinguish the calls visible during processing from those inside a single operation. Identify what can be shown across perspectives and what must stay private.
+
 ## Azure services
 
 Check each service against current Microsoft Learn documentation before the plan is approved, and record the date.
@@ -70,7 +72,8 @@ How each demo acceptance criterion in the spec is checked before the use case is
 | Acceptance criterion | How we check |
 | --- | --- |
 | AI findings link to their source. | Open each finding of case A in the demo. |
-| Live and completed runs | Verify live processing and explicit failure. With processing blocked, navigate the labelled completed run from output to input, switch languages and perspectives, and check that no live state is read or changed. |
+| Live and completed runs | Verify live processing and explicit failure. With processing blocked, select a reviewed example, navigate from output to input, switch languages and perspectives, and check that no live state is read or changed. Test back, reset and sign-out separately. |
+| Guided presentation | Explain the scenario and its sources, open and close architecture without losing the step, follow any handoff and verify successful and unresolved endings. |
 
 ## Risks
 
