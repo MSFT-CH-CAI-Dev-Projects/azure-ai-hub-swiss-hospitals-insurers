@@ -196,6 +196,8 @@ for (const width of [1440, 390]) {
     await page.locator(".architecture").click();
     const scroll = await page.evaluate(() => scrollY);
     await expect(page.getByRole("dialog")).toContainText(de.guide.replay);
+    await expect(page.locator(".components .service")).toHaveCount(0);
+    await expect(page.locator(".components")).toContainText(de.guide.package);
     await expect(page.getByRole("dialog")).toContainText("Der Dienst las");
     await page.keyboard.press("End");
     await expect(page.getByRole("dialog").locator(".run-label")).toBeInViewport();
@@ -236,6 +238,8 @@ for (const width of [390, 1366, 1440, 1920]) {
       await chooseLanguage(page, lang);
       const t = messages[lang];
       await expect(page.getByRole("list", { name: t.guide.flow }).getByRole("listitem")).toHaveCount(3);
+      await expect(page.locator(".comparison")).toContainText(t.guide.today);
+      await expect(page.locator(".comparison")).toContainText(t.guide.proposed);
       await expect(page.locator(".mode-intro")).not.toContainText("Azure");
       for (const role of ["hospital", "insurer"] as const) {
         await page.locator(".perspectives button").nth(role === "hospital" ? 0 : 1).click();
@@ -244,6 +248,13 @@ for (const width of [390, 1366, 1440, 1920]) {
         const panel = page.getByRole("dialog", { name: t.guide.architecture });
         await expect(panel).toContainText(t[role]);
         await expect(panel).toContainText("Document Intelligence");
+        await expect(panel.locator(".components .node")).toHaveCount(5);
+        await expect(panel.locator(".components .exchange")).toHaveCount(4);
+        await expect(panel.locator(".components")).toContainText(t.guide.client);
+        await expect(panel.locator(".exchange").first()).toHaveAccessibleName(`Microsoft Entra ID ${t.guide.to} Azure Container Apps: ${t.guide.role}`);
+        await panel.getByRole("button", { name: t.guide.enlarge }).click();
+        await expect(panel).toHaveAttribute("data-large", "true");
+        await panel.getByRole("button", { name: t.guide.shrink }).click();
         await expect.poll(() => panel.locator("img").first().evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
         if (lang === "de" || lang === "fr") {
           await checkScreen(page, info, `${lang}-${role}-architecture`);

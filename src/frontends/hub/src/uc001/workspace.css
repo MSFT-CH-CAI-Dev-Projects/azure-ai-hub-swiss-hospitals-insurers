@@ -17,7 +17,7 @@
 .case-switch { margin-left: auto; }
 .case-switch[open] { width: 100%; }
 .case-switch summary { cursor: pointer; color: var(--azure-text); min-height: var(--space-6); }
-.processing-hint { color: var(--ink-secondary); margin-block: var(--space-4); max-width: var(--measure-text); }
+.case-wait .flow { background: var(--surface); margin-bottom: 0; }
 .cost-approval .case-wait[role="status"] {
   padding: var(--space-6);
   margin-block: var(--space-5);
@@ -45,7 +45,7 @@
   border-bottom: 3px solid transparent;
 }
 .case-rail button:focus-visible { outline-offset: -3px; }
-.case-rail span, .finding-values span {
+.case-rail span, .finding-values p span {
   display: block;
   color: var(--ink-secondary);
   margin-bottom: var(--space-1);
@@ -183,7 +183,7 @@ html:has(.group-dialog[open]) { overflow: hidden; }
   text-align: left;
   color: var(--azure-text);
 }
-.sheet-rows .finding-values span { display: inline; margin-right: var(--space-2); }
+.sheet-rows .finding-values p span { display: inline; margin-right: var(--space-2); }
 .sheet-rows .evidence { margin-top: var(--space-3); }
 .ocr-text { margin-top: var(--space-4); white-space: pre-wrap; }
 .completed-case { margin-top: var(--space-5); }

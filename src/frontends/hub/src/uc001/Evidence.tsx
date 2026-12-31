@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { messages, type Language } from "../messages";
+import { Origin } from "../Origin";
 import { pdfUrl, type Attachment, type Case, type Finding, type Page } from "./api";
 import { copy } from "./copy";
 
@@ -54,6 +55,7 @@ export function Evidence({ row, group, language, attachment }: {
       {quotes.map((fact) => (
         <blockquote key={`${label(fact)}:${fact.quote}`}>
           <button type="button" onClick={() => open(fact)}>{label(fact)}</button>
+          <Origin kind="source" language={language} />
           <p lang={group.documents.find((doc) => doc.key === fact.document)?.language ?? "fr"}>«{fact.quote}»</p>
         </blockquote>
       ))}

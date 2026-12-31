@@ -114,12 +114,16 @@ test("case cues precede analysis and the real waiting state hides earlier choice
   const pause = new Promise<void>(resolve => { finish = resolve; });
   await page.route("**/C/analyse", async route => { await pause; await route.fallback(); });
   await page.getByRole("button", { name: copy.en.analyse }).click();
-  await expect(page.getByRole("status")).toContainText(stages.en.analyse);
+  await expect(page.getByRole("status")).toContainText("Document Intelligence");
+  await expect(page.getByRole("status").locator("img")).toHaveCount(3);
   await expect(page.locator(".case-rail:visible, .evidence:visible")).toHaveCount(0);
   finish();
   await expect(page.locator(".case-detail:visible")).toBeVisible();
   await expect(page.locator(".case-rail:visible")).toHaveCount(0);
   await expect(page.locator(".stage:visible")).toContainText(stages.en.clarify);
+  await expect(page.locator(".finding-values:visible .origin.rule")).toBeVisible();
+  await page.locator(".finding-values:visible .origin-detail summary").first().press("Enter");
+  await expect(page.locator(".finding-values:visible .origin-detail[open]")).toContainText("numbered passages");
 });
 
 test("resuming a case keeps the reviewed package even when metadata is unavailable", async ({ page }) => {

@@ -31,7 +31,7 @@ function Catalog({ demos, language, open }: {
   const t = messages[language];
   return (
     <ul className="catalog-list">
-      {demos.map(({ id, copy, perspectives, services }) => (
+      {demos.map(({ id, copy, perspectives, services, guide }) => (
         <li key={id}>
           <button type="button" className="entry" onClick={() => open(`/demos/${id}`)}>
             <span className="entry-copy">
@@ -47,7 +47,15 @@ function Catalog({ demos, language, open }: {
           </button>
           {services.length > 0 && (
             <div className="entry-services">
-              <span>{services.slice(0, 3).join(" · ")}</span>
+              <figure className="service-line" aria-label={t.guide.services}>
+                {services.slice(0, 3).map((name, i) => {
+                  const icon = guide[language].architecture.find(node => node.label === name)?.icon;
+                  return <span key={name}>
+                    {i > 0 && <span aria-hidden="true">↔</span>}
+                    {icon && <img src={icon} alt="" />}{name}
+                  </span>;
+                })}
+              </figure>
               {services.length > 3 && (
                 <details>
                   <summary>+{services.length - 3} {t.moreServices}</summary>

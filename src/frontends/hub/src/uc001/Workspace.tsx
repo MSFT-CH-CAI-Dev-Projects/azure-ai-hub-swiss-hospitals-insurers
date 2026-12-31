@@ -1,6 +1,8 @@
 import { Activity, useEffect, useRef, useState, type ReactNode } from "react";
 import type { LiveProps } from "../catalog";
-import { Stage } from "../Guide";
+import { Flow, Stage } from "../Guide";
+import { Origin } from "../Origin";
+import { guide as guides } from "./guide";
 import { swissDate, swissTime } from "../format";
 import { messages, type Language } from "../messages";
 import { casesUrl, eligibleRows, pdfUrl, request, RequestError, type Case, type Finding, type Review } from "./api";
@@ -20,19 +22,39 @@ function reason(row: Finding, t: Copy) {
   if (row.status === "missing") return row.item === "publication" ? t.absent : t.notFound;
 }
 
-export function Values({ row, language, review }: { row: Finding; language: Language; review?: Review }) {
+export function Values({ row, language, review, recorded = false }: {
+  row: Finding; language: Language; review?: Review; recorded?: boolean;
+}) {
   const t = copy[language];
   const explanation = reason(row, t);
   const weeks = row.evidence.find((fact) => fact.field === "weeks");
   const formValue = weeks && row.formValue === String(weeks.value) ? `${row.formValue} ${t.weeks}` : row.formValue;
+  const g = guides[language];
+  const steps = recorded ? g.recorded : g.architecture.map(node => node.text);
+  const trace = steps.join(" ");
+  function extracted(value: string, label: string) {
+    return <div className="value-line">
+      <p><span>{label}</span>{value}</p>
+      <Origin kind="ai" language={language} explanation={trace} />
+    </div>;
+  }
   return (
     <div className="finding-values">
-      {formValue && <p><span>{t.original}</span>{formValue}</p>}
-      {row.otherValue && <p><span>{t.attached}</span>{row.otherValue}</p>}
-      {explanation && <p>{explanation}</p>}
+      {formValue && extracted(formValue, t.original)}
+      {row.otherValue && extracted(row.otherValue, t.attached)}
+      {explanation && <div className="value-line"><p>{explanation}</p><Origin kind="rule" language={language} /></div>}
+      {row.status === "conflict" && !explanation && <div className="value-line">
+        <p>{t.conflict}</p><Origin kind="rule" language={language} explanation={steps[2]} />
+      </div>}
+      {row.reasonCode === "citation_matched" && <div className="value-line">
+        <p>{outcomes[language].study}</p><Origin kind="rule" language={language} />
+      </div>}
       {row.humanValue !== null && (
-        <p><span>{t.added}</span>{row.selectedSource
-          ? `ECOG ${row.humanValue} · ${t.files[row.selectedSource]}` : `${row.humanValue} ${t.weeks}`}</p>
+        <div className="value-line">
+          <p>{row.selectedSource
+            ? `ECOG ${row.humanValue} · ${t.files[row.selectedSource]}` : `${row.humanValue} ${t.weeks}`}</p>
+          <Origin kind={recorded ? "script" : "human"} language={language} />
+        </div>
       )}
       {review && <p className="review-log">{t[row.reviewState]} · {t.physician} · {swissDate(review.time)} · {swissTime(review.time)}</p>}
     </div>
@@ -118,7 +140,7 @@ function GroupReview({ rows, checklist, group, language, change }: {
         <p>{t.groupHint}</p>
         {open && rows.map(row => (
           <details key={row.findingId}>
-            <summary>{t.items[checklist.indexOf(row)]} · {row.formValue || row.otherValue || t.present}</summary>
+            <summary>{t.items[checklist.indexOf(row)]} · {row.formValue || row.otherValue || t.present} <Origin kind="ai" language={language} /></summary>
             <Evidence row={row} language={language} group={group} />
           </details>
         ))}
@@ -375,8 +397,9 @@ function CasePane({ group, language, perspective, onDenied, picker, index, switc
       </div>}
       {preparing && <Stage title={guide.prepare} action={guide.cues[index]!} />}
       {waiting && <div role="status" className="case-wait">
-        <Stage title={guide.check} action={pending === "analysing" ? guide.analyse : guide.present} />
-        <p>{t[pending]}</p>
+        <Stage title={guide.check} action={t[pending]} />
+        <Flow nodes={pending === "analysing" ? guides[language].architecture.slice(0, 3)
+          : guides[language].architecture.slice(3)} label={shared.guide.services} />
       </div>}
       {checking && <p role="status">{pending === "study" ? guide.study : t.checking}</p>}
       {checking && !view && <>
@@ -387,10 +410,10 @@ function CasePane({ group, language, perspective, onDenied, picker, index, switc
       {error && <p role="alert">{t[error.code]}</p>}
       {!view && !pending && <>
         <Evidence group={group} language={language} attachment={state?.attachment} />
-        {preparing && <p className="processing-hint">{guide.analyse}</p>}
         <button type="button" className="action" onClick={state && !live.stale ? live.retry : live.analyse}>
           {live.stale ? t.rerun : error ? shared.retry : t.analyse}
         </button>
+        {preparing && <Flow nodes={guides[language].architecture.slice(0, 3)} label={shared.guide.services} />}
       </>}
       {view && !waiting && <>
         {perspective === "hospital" ?
