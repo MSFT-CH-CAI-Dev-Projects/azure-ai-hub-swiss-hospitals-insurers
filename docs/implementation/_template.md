@@ -18,7 +18,7 @@ Two or three sentences on what we build and how, for example "A page in the hub 
 
 A Mermaid `flowchart` of the parts of this demo and the hub parts they use: frontend screens, backend endpoints, Azure services, and fixtures. Mark which parts are new and which already exist.
 
-For HUB-021 identify the catalog services and the business and technical explanations. Map each named step to the actual input, destination, work performed and output. Distinguish the calls visible during processing from those inside a single operation. Identify what can be shown across perspectives and what must stay private.
+For HUB-021 identify the catalog services, business process comparison, technical diagram and final recap. Map each named step to the actual input, destination, work performed and output. Distinguish observable progress from work inside a single operation. Identify what can be shown across perspectives and what must stay private.
 
 ## Azure services
 

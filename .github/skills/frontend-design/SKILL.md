@@ -79,15 +79,15 @@ Compose showcase pages from these patterns instead of inventing a new layout eac
 - **Full-bleed moment.** One edge-to-edge image or dark section with text placed in the image's empty area. Use at most one per page.
 - **Steps.** A numbered three-step flow (input, AI draft, human review) with short labels. It makes "a qualified person reviews" visible as part of the story.
 
-For a demo introduction, prefer a compact business brief, a process diagram and the two mode choices over a long showcase. Keep technology in a separate, optional architecture view.
+Design introductions like customer presentation material: give the audience a concrete problem and show how the workflow changes. A short opening should lead into a substantive business explanation, not replace it. Keep technology in a separate, optional architecture view.
 
 ## Design a presenter walkthrough
 
 1. Write the short version first: who has the problem, what gets in the way, what changes and what a person still decides. Draw the business steps with role labels. Do not put infrastructure in the business diagram.
-2. Derive the catalog service names and technical diagram from the actual implementation plan. Show up to three named services and reveal any others on demand. Label diagram connections with the data exchanged. Distinguish local work from service calls and what is replayed from what runs now.
+2. Draw the actual components and their connections, not a list of services. Label exchanges and distinguish browser state, processing, storage and replay. Use compact versions of the service diagram in the catalog, waiting state and final recap. Show up to three catalog services and reveal the rest on demand.
 3. Sketch the introduction, case or example choice, wait, review, handoff and outcome. For each, remove controls from previous steps and keep a meaningful way back. Explain unfamiliar terms at the point of use. Do not imply a transfer, approval or successful result that did not happen.
 4. Design the architecture panel to open and close without losing the current task. On narrow screens use a dismissible overlay instead of squeezing evidence. Provide a text equivalent, keyboard access, Escape and focus return.
-5. Walk the short and long routes with someone unfamiliar with the scenario. Check the waiting, failure and unresolved states as carefully as the successful ending. Use one role when appropriate; never invent a handoff.
+5. Show a visual walkthrough before building a new pattern. Ask someone unfamiliar with the scenario to identify the origin of one value, the next action and the exact moment the demo ends. Design a final screen with both recaps and clear exits. Compare it with an unresolved stop. Use one role when appropriate; never invent a handoff.
 
 ## Workspace screen recipe
 

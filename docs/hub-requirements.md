@@ -76,17 +76,17 @@ The spec of the hub itself. A [use case spec](../use-cases/README.md) says what 
 
 ### HUB-003: AI output is decision support
 
-- **Requirement:** The hub presents AI output as decision support that a qualified person reviews. Generated content is labelled as AI-generated, names the reviewing role for the current perspective (for example "Review by the medical examiner"), and offers an explicit step to review, edit, accept, or reject it. AI output is never presented as a final clinical, coding, or coverage decision.
+- **Requirement:** The hub presents AI output as decision support that a qualified person reviews. Identify each AI-assisted value where it appears, including extracted text, predictions and generated summaries. Distinguish AI from source material, fixed rules and human entries without relying on colour or hover. Name the reviewing role for the current perspective and offer an explicit review step. AI output is never presented as a final clinical, coding, or coverage decision.
 - **Why:** The demos must be credible and safe for Swiss healthcare audiences, and each use case spec names what the AI must never decide.
-- **How we check:** Every AI result on every screen has the label, the reviewer role, and the review step.
+- **How we check:** In live and completed views, point to any displayed value and identify its origin and the responsible reviewer. Confirming an AI proposal must not erase its origin. Check mixed rows, translated views, summaries and keyboard access to the explanation.
 - **Status:** Agreed
 - **Enforced in:** `.github/copilot-instructions.md` (Non-negotiable rules), `.github/instructions/frontend.instructions.md`
 
 ### HUB-004: Source-linked AI findings
 
-- **Requirement:** Every AI finding links to the place in the input it is based on, such as a page, a field, or a passage. Missing information is shown as missing and never filled in by guessing.
+- **Requirement:** Every AI finding links to the place in the input it is based on, such as a page, a field, or a passage. Explain which operation produced the value. Where a reviewer corrects it, distinguish the working value from the original suggestion and the unchanged source. Never represent a human addition as a quote. Missing information is shown as missing and never filled in by guessing.
 - **Why:** Reviewers can only trust and check a finding they can trace. Every use case's acceptance criteria require this.
-- **How we check:** In each demo, open the source of every finding for the synthetic cases, including the case where the AI must find nothing.
+- **How we check:** Open the source of each synthetic finding. For any editable value, follow the correction into the draft, inspect the original and confirm that review of the previous version does not carry over. For absent evidence, show what was checked and what is still needed.
 - **Status:** Agreed
 - **Enforced in:** `.github/instructions/use-cases.instructions.md`, `.github/instructions/frontend.instructions.md`, `use-cases/_template.md` (Demo acceptance criteria)
 
@@ -136,9 +136,9 @@ The spec of the hub itself. A [use case spec](../use-cases/README.md) says what 
 
 ### HUB-010: One hub with a landing page
 
-- **Requirement:** All demos live in one shared hub frontend unless a demo needs a separate app. A landing page lists each available demo with its supported perspectives and up to three relevant Azure services by name. If there are more, make the remaining names available on demand.
+- **Requirement:** All demos live in one shared hub frontend unless a demo needs a separate app. The catalog shows the supported perspectives and a compact diagram of the services each demo actually uses. Pair official Azure architecture icons with service names where permitted. Show up to three services at first and reveal any others on demand.
 - **Why:** Presenters move between demos in one session, and the audience should see the whole range at a glance.
-- **How we check:** Open each available demo from the catalog. Compare its service names with the implementation plan. Check a long list with keyboard navigation and confirm that candidate services are not advertised as running.
+- **How we check:** Open each available demo from the catalog. Compare the named services, icons and connections with the implementation plan. Check a long list with keyboard navigation and confirm that candidate services are not advertised as running.
 - **Status:** Agreed ([catalog work](https://github.com/MSFT-CH-CAI-Dev-Projects/azure-ai-hub-swiss-hospitals-insurers/issues/58))
 - **Enforced in:** `.github/instructions/frontend.instructions.md`, `src/frontends/README.md`
 
@@ -162,9 +162,10 @@ The spec of the hub itself. A [use case spec](../use-cases/README.md) says what 
 
 ### HUB-021: Guided presentations
 
-- **Requirement:** A presenter unfamiliar with the domain can explain the need, people, pain points, goal and proposed workflow from a short introduction and a nontechnical process diagram. A separate, optional architecture view explains inputs, processing, outputs, services and data destinations. It is available from the introduction and both modes without changing the run. Use consistent named stages across modes. Show who acts next, what happened and what remains unresolved, including when the workflow stops early.
+- **Requirement:** A presenter unfamiliar with the domain can explain the problem, people, constraints and proposed workflow. A business section compares the current and proposed processes visually. A separate technical section explains how the solution works, with an architecture diagram that connects components and labels the data exchanged. It is available from the introduction and both modes without changing the run. Use consistent named stages across modes. Show who acts next, what happened and what remains unresolved, including when the workflow stops early.
+- **Completion:** The final human step leads to a distinct end screen, not just a status change. Recap the business outcome, the actual AI and rule contributions and what people still decide. Use labelled service diagrams during processing and in the recap, with authorised Azure icons. Offer a way to inspect the result or start another scenario. Never mistake an unresolved stop or an intermediate handoff for completion.
 - **Why:** A short customer meeting should not require specialist knowledge or a second slide deck. A business audience needs the process first; a technical audience can inspect how it works.
-- **How we check:** Choose a scenario and find its purpose, terminology and relevant sources before starting. At each step identify the role, the operation and the next action without obsolete controls or invented progress. Verify the final summary distinguishes business outcome, technical work and remaining human decisions, including an unresolved case. Test keyboard access, text alternatives, focus return, and unchanged case and step after using the architecture view. Check one single-role and one dual-role flow.
+- **How we check:** Have a first-time presenter explain the process change and trace one input through the architecture. At each step identify the role, the operation and the next action without obsolete controls or invented progress. Contrast the final screen with an unresolved stop. Verify the recap matches the run, and inspect the result before starting another case. Test keyboard access, text alternatives, focus return and unchanged state after using the architecture view. Check single- and dual-role flows.
 - **Notes:** Guide a role switch only when the scenario connects the roles. The presenter decides when to switch. A comparison may show shared evidence and labelled scripted references, never private work, unrelated records or restricted sources. Describe completed processing in the past tense; do not imply live activity.
 - **Status:** Agreed ([shared presentation work](https://github.com/MSFT-CH-CAI-Dev-Projects/azure-ai-hub-swiss-hospitals-insurers/issues/57))
 - **Enforced in:** `.github/copilot-instructions.md`, `.github/instructions/frontend.instructions.md`, `.github/instructions/use-cases.instructions.md`, `.github/skills/frontend-design/SKILL.md`, `.github/skills/implement-use-case/SKILL.md`, `use-cases/_template.md`, `docs/implementation/_template.md`
