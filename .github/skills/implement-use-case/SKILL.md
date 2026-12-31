@@ -115,11 +115,20 @@ If the product owner has delegated routine merges for the current work, continue
 1. Have a separate review agent or human review the PR diff against the linked task, spec and plan. Address findings, rerun affected checks and get material revisions reviewed again. Record the review outcome and evidence on the PR.
 2. Stop for an important decision or unresolved risk, such as a scope or architecture change, new access or data handling, unexpected cost, or a destructive operation. Explain the trade-off and recommend a course of action. Delegation does not replace readiness, plan or final verification sign-off.
 3. Before merging, verify the final commit, target branch, passing CI, resolved feedback and all required GitHub approvals. An AI assessment is not a formal GitHub approval. Never self-approve, impersonate a reviewer or bypass protections. If the commit changes, recheck it.
-4. Merge through the repository's normal process, confirm the change landed and the linked task closed, then continue in plan order. Merge permission does not authorise a deployment or a permission change.
+4. Merge through the repository's normal process, confirm the change landed and the linked task closed, then continue in plan order. Merge permission alone does not authorise deployment or access changes. For a user-facing review milestone, follow the separate owner instruction below.
+
+### Azure review handoff
+
+The owner reviews working software in the existing protected Azure hub. This applies to complete demo changes, shared UI and fixes after feedback. Unless the owner asks to wait or work locally only, perform the routine code-only rollout without asking for another deployment confirmation. Do not deploy a partial package, planning-only work or each intermediate merge.
+
+1. Verify a clean, approved `main` revision, passing CI, the applicable release checks and the intended existing environment. Use the owner's normal deployment context, not GitHub Actions. Keep [decision 0007](../../../docs/decisions/0007-ci-in-github-actions-manual-deployment.md) and the [protected rollout](../../../docs/azure-setup.md#deploy-the-protected-website). Stop for unexpected cost, provisioning, access changes, a target mismatch or a destructive action.
+2. Run `azd deploy hub --preview --no-prompt` and inspect the preview. If it matches, run `azd deploy hub --no-prompt`. Let the hooks build remotely, verify internal staging and promote. Never bypass a failed gate or manually open ingress.
+3. Verify the ready revision, deployed image digest, traffic, HTTPS and [sign-in challenge](../../../docs/azure-setup.md#verify-access-after-deployment). If blocked, report what is actually running and the blocker; do not present a local build or the previous revision as ready.
+4. Give the owner the verified external Container Apps URL or direct demo link in private chat and a short list of what to try. Do not publish the host or sign-in details in the repository or on GitHub. Local checks and screenshots support engineering review; the owner should not need a local server or an SSH tunnel. Deployment and signed-out checks do not establish signed-in acceptance.
 
 ## Stage 5: Verify and close ✋
 
-1. Run the demo in the agreed environment, using the commands in the Stack line, or deploy it with `azd`.
+1. Run the applicable checks, then complete the [Azure review handoff](#azure-review-handoff) before requesting presenter testing. Reuse an already verified deployment of the same build.
 2. Walk through the spec's scenario. Check each acceptance criterion and the hub requirements that apply, in German and one other language and from each perspective the spec supports. Before publication, verify both modes (HUB-020): navigate the completed example in all four languages with processing calls blocked, and confirm a live failure never substitutes the example.
 3. Check the presenter can explain who acts next, which service or rule ran, what remains unresolved and what was not submitted. Check architecture, example selection, session boundaries and perspective-specific visibility. Post a verification comment in the parent issue: a table of criterion, result and evidence (screenshots or test output). Distinguish offline, live and signed-in results.
 4. If a criterion fails, open a Task or Bug issue and fix it first. Don't weaken a criterion without the user's agreement.
