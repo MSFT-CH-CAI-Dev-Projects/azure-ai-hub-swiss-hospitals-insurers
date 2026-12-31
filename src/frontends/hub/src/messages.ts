@@ -44,6 +44,7 @@ const de = {
   edit: "Bearbeiten",
   reject: "Ablehnen",
   run: {
+    chooseCase: "Zur Fallauswahl",
     partial: "Einige Beispiele sind nicht verfügbar.",
     back: "Zur Einführung", list: "Zur Auswahl", resume: "Live fortsetzen", current: "Live · nur in diesem Tab",
     mode: "Demo-Modus", live: "Live starten", explore: "Abgeschlossenen Durchlauf ansehen", signOut: "Abmelden",
@@ -94,6 +95,7 @@ export const messages: Record<Language, typeof de> = {
     edit: "Modifier",
     reject: "Rejeter",
     run: {
+      chooseCase: "Choisir un cas",
       partial: "Certains exemples sont indisponibles.",
       back: "Retour à la présentation", list: "Retour à la sélection", resume: "Reprendre en direct", current: "En direct · dans cet onglet uniquement",
       mode: "Mode de démonstration", live: "Lancer en direct", explore: "Explorer un cas déjà traité", signOut: "Se déconnecter",
@@ -141,6 +143,7 @@ export const messages: Record<Language, typeof de> = {
     edit: "Modifica",
     reject: "Rifiuta",
     run: {
+      chooseCase: "Scegli un caso",
       partial: "Alcuni esempi non sono disponibili.",
       back: "Torna all’introduzione", list: "Torna alla selezione", resume: "Riprendi in diretta", current: "In diretta · solo in questa scheda",
       mode: "Modalità demo", live: "Avvia in diretta", explore: "Esplora un caso già elaborato", signOut: "Esci",
@@ -188,6 +191,7 @@ export const messages: Record<Language, typeof de> = {
     edit: "Edit",
     reject: "Reject",
     run: {
+      chooseCase: "Choose a case",
       partial: "Some examples are unavailable.",
       back: "Back to introduction", list: "Back to selection", resume: "Resume live", current: "Live · this tab only",
       mode: "Demo mode", live: "Run live", explore: "Explore a completed run", signOut: "Sign out",

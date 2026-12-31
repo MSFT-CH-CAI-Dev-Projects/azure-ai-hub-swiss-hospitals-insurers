@@ -5,7 +5,9 @@ import type { Guide } from "./Guide";
 
 export type Perspective = "hospital" | "insurer";
 export type DemoProps = { language: Language; perspective: Perspective };
-export type LiveProps = DemoProps & { onDenied: () => void; switchTo: (role: Perspective) => void };
+export type LiveProps = DemoProps & {
+  onDenied: () => void; switchTo: (role: Perspective) => void; selectionRequest: number;
+};
 export type Registration = {
   id: `uc-${string}`;
   services: readonly string[];
@@ -13,6 +15,7 @@ export type Registration = {
   copy: Record<Language, { title: string; summary: string }>;
   view: ComponentType<LiveProps>;
   completed: CompletedExample;
+  caseSelection?: boolean;
   unreviewedDocuments: boolean;
 };
 export type Demo = Registration & {
