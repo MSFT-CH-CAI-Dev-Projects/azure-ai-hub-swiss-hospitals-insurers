@@ -36,4 +36,6 @@ For each point note **observation → current behaviour and evidence → recomme
 
 Try a short meeting with only a completed example, a longer live run and a failure or unresolved outcome. Check that a presenter new to the domain can explain the problem, actions, sources and outcome. Check that switching views does not expose private working data. Report what was tested locally and what still needs a signed-in presenter.
 
+Follow the host repository's review policy for a working revision. In this hub, use the [Azure review handoff](../implement-use-case/SKILL.md#azure-review-handoff) before requesting another walkthrough. A mock-up review is not a deployment or acceptance of the implementation.
+
 After the pilot works, extract only proven generic components, tests and guidance. Document the version, required per-hub inputs, migration steps and smoke checks for existing hubs. A template change does not update existing repositories automatically. Never transfer private configuration, identities, domain fixtures or role-specific approval rules. Make cross-repository changes only within the owner's approved scope.

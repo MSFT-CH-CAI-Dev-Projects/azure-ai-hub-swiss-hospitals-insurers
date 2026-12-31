@@ -46,6 +46,7 @@ Change requests are GitHub issues of type Feature with the `change-request` labe
    - `docs/hub-requirements.md` and the instructions listed under its Enforced in, for a hub requirement;
    - `docs/` and `docs/diagrams/`, if the architecture changed.
 5. Verify each acceptance criterion and tick it in the issue. If one can't be met, stop and discuss it with the user. Don't quietly change the criterion.
+6. For a user-facing change, follow the [Azure review handoff](../implement-use-case/SKILL.md#azure-review-handoff) before inviting the owner to test the merged result. Do not substitute local startup instructions for the protected app link.
 
 ## 4. Close the request
 
