@@ -5,6 +5,7 @@ import { messages } from "../../src/messages";
 import { copy } from "../../src/uc001/copy";
 import { exampleCopy } from "../../src/uc001/exampleCopy";
 import { stages } from "../../src/uc001/stages";
+import { outcomes } from "../../src/uc001/outcomes";
 import { root } from "./cases";
 import { descriptor } from "./example";
 
@@ -53,6 +54,8 @@ for (const width of [390, 1366, 1440, 1920]) {
         await page.getByRole("group", { name: messages[lang].perspective }).getByRole("button")
           .nth(role === "hospital" ? 0 : 1).click();
         await expect(heading).toHaveText(e.after);
+        await expect(page.locator(".recorded-recap")).toContainText(outcomes[lang].recordedEnd);
+        await expect(page.getByRole("button", { name: outcomes[lang].finishReview })).toHaveCount(0);
         await expect(page.locator(".step-kind")).toContainText(role === "hospital" ? t.physician : t.examiner);
         await expect(page.locator("header").getByText(messages[lang].run.label)).toBeVisible();
         await expect(page.locator(".completed-case")).toContainText(`9 ${t.weeks}`);

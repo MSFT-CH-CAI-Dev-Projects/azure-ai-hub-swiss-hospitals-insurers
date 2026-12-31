@@ -120,7 +120,9 @@ function CompletedRun({ run, example, ...props }: Props & { run: Run; example: R
   );
 }
 
-export function RunModes({ mode, started, reset, ...props }: Props & { mode: Mode; started: boolean; reset: () => void }) {
+export function RunModes({ mode, started, reset, chooseCase, ...props }: Props & {
+  mode: Mode; started: boolean; reset: () => void; chooseCase: () => void;
+}) {
   const { language, choose } = props;
   const t = messages[language];
   const replay = mode === "list" || typeof mode === "object";
@@ -132,6 +134,7 @@ export function RunModes({ mode, started, reset, ...props }: Props & { mode: Mod
           <button type="button" onClick={() => choose("live")}>
             <Icon name="arrow" />{started ? t.run.resume : t.run.live}
           </button>
+          {started && props.demo.caseSelection && <button type="button" onClick={chooseCase}>{t.run.chooseCase}</button>}
           <button type="button" onClick={() => choose("list")}>
             <Icon name="stack" />{t.run.explore}
           </button>

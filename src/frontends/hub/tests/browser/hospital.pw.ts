@@ -208,6 +208,22 @@ test("resuming a case keeps the reviewed package even when metadata is unavailab
   expect(calls.filter(p => p.endsWith("/analyse"))).toEqual(["B/analyse"]);
 });
 
+test("A: dismissing a supported finding counts as reviewed, not resolved", async ({ page }) => {
+  await openWorkspace(page);
+  await analyse(page, "A");
+  await expect(page.getByText(stages.de.change)).toHaveCount(0);
+  await page.getByRole("button", { name: labels.reject }).click();
+  await page.getByRole("button", { name: `${t.previewGroup} (10)` }).click();
+  await page.getByRole("button", { name: `${t.acceptGroup} (10)` }).click();
+  await page.getByRole("button", { name: outcomes.de.finish }).click();
+  const outcome = page.locator(".outcome:visible");
+  await expect(outcome).toContainText("11 / 11 geprüft");
+  await expect(outcome).toContainText("10 geklärt · Offene Punkte: 1");
+  await expect(page.locator(".recap")).toHaveCount(0);
+  await page.getByRole("button", { name: /Arzneimittel und Dosis/ }).click();
+  await expect(page.getByRole("textbox")).toBeVisible();
+});
+
 test("A: open a second page with the keyboard, check every item and explicitly confirm", async ({ page }) => {
   await openWorkspace(page);
   await analyse(page, "A");

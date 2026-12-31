@@ -10,6 +10,7 @@ import { exampleCopy } from "./exampleCopy";
 import { guide, services } from "./guide";
 import { stages } from "./stages";
 import { outcomes } from "./outcomes";
+import { TechnicalRecap } from "./Recap";
 import { Values, Workspace } from "./Workspace";
 
 const steps = ["letter", "layout", "facts", "checks", "before", "study", "review", "after"] as const;
@@ -98,6 +99,11 @@ function Detail({ id, step, language, perspective }: DemoProps & { id: string; s
       {isDraft && perspective === "insurer" && draft.sheet && (
         <p>{draft.sheet.preview ? t.preview : t.confirmed} · {t.points}: {draft.sheet.openPoints.length}</p>
       )}
+      {id === "after" && <section className="recorded-recap">
+        <h3>{outcomes[language].recorded}</h3>
+        <p>{outcomes[language].recordedEnd}</p>
+        <TechnicalRecap language={language} study />
+      </section>}
       {draft.rows.map((entry, i) => {
         const original = run.snapshot.findings[i]!;
         const row: Finding = { ...original, ...entry, item: entry.findingId.split(":")[1]!, selectedSource: null };
@@ -122,7 +128,7 @@ function Detail({ id, step, language, perspective }: DemoProps & { id: string; s
 }
 
 export const costApproval: Registration = {
-  id: "uc-001", copy, unreviewedDocuments: true, view: Workspace,
+  id: "uc-001", copy, unreviewedDocuments: true, view: Workspace, caseSelection: true,
   services, guide,
   completed: {
     scenarios: { B: { de: copy.de.cases[1]!, fr: copy.fr.cases[1]!, it: copy.it.cases[1]!, en: copy.en.cases[1]! } },
