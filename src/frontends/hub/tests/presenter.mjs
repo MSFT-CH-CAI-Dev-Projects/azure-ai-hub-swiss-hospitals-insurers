@@ -4,6 +4,7 @@ import process from "node:process";
 import { chromium, expect } from "@playwright/test";
 import { messages } from "../src/messages.ts";
 import { copy } from "../src/uc001/copy.ts";
+import { corrections } from "../src/uc001/correctionCopy.ts";
 import { exampleCopy } from "../src/uc001/exampleCopy.ts";
 import { outcomes } from "../src/uc001/outcomes.ts";
 import { stages } from "../src/uc001/stages.ts";
@@ -31,7 +32,7 @@ const button = (name) => page.getByRole("button", { name, exact: true });
 const wait = (locator) => locator.waitFor({ timeout: 330_000 });
 async function checkTiming(surface, code) {
   const nineWeeks = new RegExp(`(?<![\\d.,])9\\s+${copy[code].weeks}$`);
-  await expect(surface.locator(".finding-values p, .outcome-summary summary")
+  await expect(surface.locator(".finding-values p, .outcome-summary summary, .recap-value p")
     .filter({ hasText: nineWeeks })).toBeVisible();
 }
 page.on("request", (request) => {
@@ -60,6 +61,7 @@ async function walkthrough() {
   await expect(page.getByRole("list", { name: messages.de.guide.flow })).toBeVisible();
   await button(messages.de.guide.architecture).click();
   await expect(page.getByRole("dialog")).toContainText("Document Intelligence");
+  await expect(page.locator(".components .exchange")).toHaveCount(4);
   await page.keyboard.press("Escape");
   await button(messages.de.run.explore).click();
   await expect(page.getByRole("navigation")).toHaveCount(0);
@@ -79,6 +81,9 @@ async function walkthrough() {
       await expect(page.locator(".completed-case details[open]")).toHaveCount(2);
       await nav.getByRole("button").last().click();
       await expect(heading).toHaveText(exampleCopy[code].after);
+      await expect(page.locator(".recorded-recap")).toContainText(outcomes[code].recordedEnd);
+      await expect(page.locator(".completed-case .origin.script")).toBeVisible();
+      await expect(button(outcomes[code].finishReview)).toHaveCount(0);
       await checkTiming(page.locator(".completed-case"), code);
       await button(exampleCopy[code].before).click();
     }
@@ -125,9 +130,18 @@ async function liveCases() {
   await button(shared.run.live).click();
   for (const id of ["B", "C", "D", "A"]) {
     phase = `live ${id}`;
-    if (id !== "B") await page.locator(".case-switch:visible summary").click();
-    await page.getByRole("button", { name: new RegExp(`Fall ${id}`) }).click();
+    if (id !== "B") await button(shared.run.chooseCase).click();
+    await page.locator(".case-rail:visible").getByRole("button", { name: new RegExp(`Fall ${id}`) }).click();
     await expect(page.locator(".stage:visible")).toContainText(stages.de.cues["ABCD".indexOf(id)]);
+    if (id === "B") {
+      const before = processing;
+      const practice = page.locator(".practice:visible");
+      await practice.locator("summary").click();
+      await practice.getByRole("spinbutton").fill("120");
+      await practice.getByRole("button", { name: corrections.de.save }).click();
+      await expect(practice.getByRole("status")).toHaveText(corrections.de.match);
+      expect(processing).toBe(before);
+    }
     const [analysis] = await Promise.all([
       page.waitForResponse(`${origin}/api/uc-001/cases/${id}/analyse`, { timeout: 225_000 }),
       button(t.analyse).click(),
@@ -142,15 +156,25 @@ async function liveCases() {
     await wait(page.locator(".case-detail:visible"));
     const items = page.getByRole("navigation").getByRole("button");
     await expect(items).toHaveCount(11);
+    await expect(page.locator(".case-rail:visible")).toHaveCount(0);
     if (id === "B") {
       await expect(items.nth(7)).toContainText(t.missing);
       await expect(items.nth(8)).toContainText(t.missing);
       await button(outcome.preview).click();
       await wait(page.getByRole("heading", { name: `${t.points} · 2` }));
       await expect(page.getByRole("textbox")).toHaveCount(0);
-      await expect(page.getByRole("checkbox")).toHaveCount(0);
+      await expect(button(outcome.finishReview)).toHaveCount(0);
       await button(outcome.back).click();
       await wait(items.nth(8));
+      await items.first().click();
+      const editor = page.locator(".correction:visible");
+      await editor.locator("summary").click();
+      await editor.getByLabel(corrections.de.drug).fill("Exempline B");
+      await editor.getByLabel(corrections.de.amount).fill("120");
+      await editor.getByLabel(corrections.de.interval).fill("3");
+      await editor.getByRole("button", { name: corrections.de.save }).click();
+      await expect(items.first()).toContainText(t.corrected, { timeout: 15_000 });
+      await expect(page.locator(".finding-values:visible strong")).toHaveText("Exempline B, 120 mg toutes les 3 semaines");
       await items.nth(8).click();
       await button(t.attach).click();
       await expect(items.nth(8)).toContainText(t.present, { timeout: 15_000 });
@@ -188,7 +212,7 @@ async function liveCases() {
       await perspective("de", "insurer");
     }
     if (id !== "D") {
-      const count = { A: 11, B: 9, C: 10 }[id];
+      const count = { A: 11, B: 8, C: 10 }[id];
       await button(`${t.previewGroup} (${count})`).click();
       await expect(page.getByRole("dialog").locator("summary")).toHaveCount(count);
       const [groupReview] = await Promise.all([
@@ -208,13 +232,22 @@ async function liveCases() {
     if (id === "D") {
       await expect(page.getByRole("heading", { name: `${t.points} · 1` })).toBeVisible();
       await expect(button(t.items[4])).toBeVisible();
-      await expect(page.getByRole("checkbox")).toHaveCount(0);
+      await expect(button(outcome.finishReview)).toHaveCount(0);
     } else {
       await expect(sheet).toContainText(t.confirmed);
       await expect(sheet).toContainText(t.none);
       await checkCorrection(sheet, id, "de");
       await expect(page.getByRole("textbox")).toHaveValue("");
-      await page.getByRole("checkbox", { name: t.read }).check();
+      const before = processing;
+      await button(outcome.finishReview).click();
+      const recap = page.locator(".recap:visible");
+      await expect(recap).toContainText(outcome.complete);
+      await expect(recap).toContainText(outcome.noSend);
+      await expect(recap.locator(".technical-recap img")).toHaveCount(3);
+      await checkCorrection(recap, id, "de");
+      if (id === "B") await expect(recap).toContainText("Exempline B, 120 mg toutes les 3 semaines");
+      expect(processing).toBe(before);
+      await button(outcome.see).click();
       await expect(sheet).toContainText(outcome.reviewed);
     }
     await language("fr");
