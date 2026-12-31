@@ -1,0 +1,436 @@
+<!doctype html>
+<html lang="de-CH">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Eine Rückfrage weniger? · UC-001 · Designentwurf</title>
+<style>
+@font-face{font-family:Selawik;src:url(../../src/frontends/hub/node_modules/@fontsource/selawik/files/selawik-latin-400-normal.woff2)}
+@font-face{font-family:Selawik;src:url(../../src/frontends/hub/node_modules/@fontsource/selawik/files/selawik-latin-600-normal.woff2);font-weight:600}
+:root{--ink:#14243a;--muted:#506076;--line:#d7e1ec;--blue:#0067b8;--tint:#edf6ff;--soft:#f4f7fa;--green:#00695c;--violet:#5c2d91;--accent:var(--green)}
+*{box-sizing:border-box}
+body{margin:0;font:17px/1.48 "Segoe UI",Selawik,sans-serif;color:var(--ink);font-variant-numeric:tabular-nums}
+body[data-role="insurer"]{--accent:var(--violet)}
+h1,h2,h3,p,ul,figure,blockquote{margin:0}
+h1,h2,h3,strong,b{font-weight:600}
+h1{font-size:clamp(38px,4.2vw,68px);line-height:1.06;letter-spacing:-.028em;text-wrap:balance}
+h2{font-size:24px;letter-spacing:-.012em;line-height:1.2}
+p{color:var(--muted);max-width:68ch}
+p+p{margin-top:12px}
+button,a,input{font:inherit}
+button,a{color:var(--blue);cursor:pointer;text-decoration:none;font-weight:600}
+button{border:0;background:none;padding:0}
+button:hover,a:hover{text-decoration:underline}
+:focus-visible{outline:3px solid var(--blue);outline-offset:4px}
+[hidden]{display:none!important}
+.wrap{max-width:1296px;width:90%;margin:auto}
+.bar,.row,.actions,.brand,.role,nav,.trail,.node,.rail{display:flex;align-items:center;gap:16px}
+.bar,.row{justify-content:space-between}
+.bar{min-height:64px;font-size:14px;flex-wrap:wrap;padding-block:10px}
+.brand{font-size:17px;font-weight:600;gap:10px}
+.cross{height:24px;width:24px;background:#da291c;display:grid;place-items:center}
+.cross:after,.cross:before{content:"";width:16px;height:4px;grid-area:1/1;background:white}
+.cross:after{transform:rotate(90deg)}
+.role{font-weight:600;color:var(--accent);gap:8px;margin-left:auto}
+.role svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.6}
+header{border-bottom:3px solid var(--accent)}
+nav{gap:24px;flex-wrap:wrap;font-size:14px}
+nav a{padding-block:15px 12px;color:var(--muted);border-bottom:3px solid transparent}
+nav a[aria-current]{border-color:var(--blue);color:var(--blue)}
+nav small{font-size:14px;margin-left:auto;color:var(--muted)}
+main{min-height:calc(100svh - 185px)}
+section{padding:clamp(24px,3vw,48px) 0}
+.kicker{font-size:14px;color:var(--muted);font-weight:600;display:flex;align-items:center;gap:10px;margin-bottom:16px}
+.kicker:before{content:"";width:32px;height:2px;background:#da291c}
+.lead{font-size:20px;max-width:68ch;margin-top:16px}
+.actions{gap:24px;flex-wrap:wrap;margin-top:24px}
+.primary{border-radius:32px;background:var(--blue);color:white;padding:12px 26px;display:inline-block}
+.primary:hover{background:var(--ink);text-decoration:none}
+.sub{font-size:14px;color:var(--muted)}
+.split{display:grid;grid-template-columns:1fr 1.1fr;gap:6%;align-items:center}
+.photo{height:clamp(220px,23vw,350px);width:100%;object-fit:cover;object-position:70%;border-radius:24px}
+.catalog{margin-top:36px;padding:20px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.catalog p{margin-top:6px}
+.rail{flex-wrap:wrap;font-size:14px;font-weight:600;color:var(--ink);gap:12px}
+.rail img{width:32px;height:32px;object-fit:contain}
+.rail span{display:flex;gap:8px;align-items:center}
+.arrow{color:var(--muted);font-weight:400}
+.tick{display:grid;place-items:center;color:white;border-radius:50%;width:36px;height:36px;font-size:17px}
+.journey{display:grid;grid-template-columns:145px 1fr 1fr 1fr;margin-top:24px;column-gap:32px}
+.journey>div{position:relative;padding:14px 0}
+.journey>div:nth-child(-n+4){padding:6px 0 10px;font-weight:600;color:var(--muted);font-size:14px}
+.journey>div:nth-child(n+5){border-top:1px solid var(--line)}
+.journey>div:nth-child(4n+1){font-weight:600}
+.journey>div:nth-child(n+9){border-color:#5686ad}
+.journey>div:nth-child(n+9) b{display:block;margin-bottom:4px}
+.journey .to:after{position:absolute;content:"→";right:-26px;top:12px;font-size:20px}
+.journey .return{color:#884300}
+.journey .return:before{content:"↶ ";font-size:20px}
+.journey .new{color:var(--green)}
+.journey p{font-size:16px}
+.tech,.review{font-size:16px}
+.tech h1,.review h1{font-size:clamp(34px,3.4vw,52px)}
+.map{display:grid;grid-template-columns:1fr .8fr 1.3fr 1fr 1.2fr;grid-template-rows:auto auto;align-items:center;gap:16px 0;padding:22px 24px;background:var(--soft);border-radius:20px;margin:24px 0}
+.node{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px;align-self:stretch;gap:12px;align-items:center}
+.node img{width:40px;height:40px;object-fit:contain}
+.node small,.route{display:block;font-size:14px;color:var(--muted)}
+.node small{margin-top:6px}
+.central{grid-column:3;grid-row:1/3;background:var(--ink);color:white;display:block;padding:20px}
+.central small{color:#e3ecf7}
+.central hr{border:none;border-top:1px solid #536b84;margin:12px 0}
+.central img{margin-bottom:12px}
+.route{padding:0 12px;text-align:center;line-height:1.25}
+.route i{display:block;position:relative;margin:8px 0;border-top:2px solid #516987}
+.route i:after{content:"";width:7px;height:7px;border:solid #516987;border-width:2px 2px 0 0;position:absolute;right:0;top:-5px;transform:rotate(45deg)}
+.route i.back{transform:rotate(180deg)}
+.note{display:grid;grid-template-columns:1fr 1fr;gap:40px}
+.note strong{color:var(--ink);display:block;margin-bottom:4px}
+.note p{margin:0}
+.review-grid{display:grid;grid-template-columns:1.03fr 1fr;gap:4%;margin-top:28px;align-items:start}
+.paper{border:1px solid var(--line);padding:28px;border-radius:12px}
+.paper blockquote{margin:22px 0;line-height:1.8;color:var(--ink)}
+mark{padding:3px;background:#fff0bd;color:var(--ink)}
+.source{padding:12px 0;font-size:14px;color:var(--muted);margin-top:16px;border-top:1px solid var(--line)}
+.item{display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px;padding-block:14px;border-bottom:1px solid var(--line)}
+.item h2{margin-top:4px}
+.marker{display:inline-flex;gap:6px;align-items:center;padding:5px 10px;font-size:14px;font-weight:600;background:var(--tint);border-radius:6px;color:#164575}
+.marker.manual{background:#e3f5ee;color:#13594b}
+.marker.rule{background:var(--soft);color:#374960}
+.marker:before{content:"";width:10px;height:10px;border:1.5px solid currentColor;border-radius:3px}
+.marker.manual:before{border-radius:50%}
+.marker.rule:before{border-radius:0;transform:rotate(45deg);width:8px;height:8px;margin-right:2px}
+.correction{margin-top:18px;background:var(--soft);padding:18px 20px;border-radius:12px}
+.correction label{display:block;font-weight:600;margin-bottom:8px}
+.correction input{width:112px;padding:9px;border:1px solid var(--muted);border-radius:6px}
+.correction .primary{border-radius:8px;padding:10px 18px}
+.correction p{margin-top:8px;font-size:14px}
+.trail{gap:20px;justify-content:space-between;margin:30px 0 24px;background:var(--soft);border-radius:18px;padding:24px 28px}
+.trail div{flex:1}
+.trail img{width:46px;height:46px;object-fit:contain;margin-bottom:8px}
+.trail strong{display:block;margin-bottom:6px}
+.trail .arrow{font-size:24px}
+.tick{background:var(--green);flex:none}
+.banner{display:flex;align-items:center;gap:14px;margin-bottom:20px;font-size:20px;font-weight:600}
+.result-title span{display:block;color:var(--muted)}
+.end-grid{display:grid;grid-template-columns:1fr 1fr;gap:6%;margin-top:32px}
+.end-grid h2{margin-bottom:16px}
+.end-grid p{max-width:55ch}
+.recap{display:grid;grid-template-columns:42px 1fr;gap:12px 16px;align-items:center}
+.recap img{width:40px;height:40px;object-fit:contain}
+.recap p{margin:0}
+.recap b{color:var(--ink)}
+.recap .wire{height:14px;width:1px;background:#8cabc8;margin:auto}
+.end-rule{margin-top:24px;padding-top:18px;border-top:1px solid var(--line);display:flex;align-items:center;gap:24px;justify-content:space-between}
+.end-rule .actions{margin:0;flex-shrink:0}
+footer{color:var(--muted);font-size:14px;border-top:1px solid var(--line);padding:16px 0}
+summary{cursor:pointer;color:var(--blue)}
+.correction .actions{margin-top:12px}
+.correction select{font:inherit;color:var(--ink);max-width:100%;padding:6px;border:1px solid var(--muted);border-radius:6px}
+.correction label{font-size:16px}
+dialog{width:min(650px,92vw);border:1px solid var(--line);border-radius:18px;padding:28px;color:var(--ink)}
+dialog::backdrop{background:#13274355}
+dialog p{margin:16px 0}
+dialog a{display:block;padding:12px 0;border-top:1px solid var(--line)}
+@media(min-width:1041px) and (max-height:940px){
+  section{padding:24px 0}
+  .lead{margin-top:12px;font-size:18px;max-width:84ch}
+  .review-grid,.end-grid,.journey{margin-top:20px}
+  .map{margin-block:18px;padding:16px}
+  .actions{margin-top:18px}
+  .item{padding-block:10px}
+  .paper{padding:22px}
+  .correction{padding:12px 16px;margin-top:12px}
+  .central{padding:16px}
+  .central img{margin-bottom:4px}
+  .central hr{margin:8px 0}
+}
+@media(min-width:1041px) and (max-height:820px){
+  .bar{min-height:48px}
+  nav a{padding-block:10px 7px}
+  section{padding-block:16px}
+  .kicker,.banner{margin-bottom:10px}
+  .tech h1,.review h1{font-size:36px}
+  .map{gap:8px 0;margin-block:12px}
+  .node{padding:12px}
+  .note{font-size:15px}
+  .review-grid{margin-top:12px}
+  .item{padding-block:8px}
+  .actions{margin-top:14px}
+  footer{padding:10px 0}
+  main{min-height:calc(100svh - 135px)}
+}
+@media(max-width:1040px){
+  .map{grid-template-columns:1fr;gap:10px}
+  .central{grid-column:auto;grid-row:auto}
+  .route{display:flex;justify-content:center;align-items:center;gap:20px;flex-wrap:wrap}
+  .route i{width:26px}
+  .map .node{align-self:stretch}
+  nav small{margin:0}
+  .split,.review-grid,.end-grid{grid-template-columns:1fr;gap:24px}
+  .journey{grid-template-columns:1fr;gap:0}
+  .journey>div:nth-child(-n+4),.journey .to:after{display:none}
+  .journey>div:nth-child(4n+1){font-size:20px}
+  .journey>div:nth-child(n+5){padding:10px 0}
+}
+@media(max-width:760px){
+  .note{grid-template-columns:1fr;gap:16px}
+  .trail>.arrow{display:none}
+  .trail,.end-rule,.row{flex-direction:column;align-items:flex-start}
+  nav{gap:6px 16px}
+  nav a{padding-block:6px}
+  .role{margin:0}
+  .item{grid-template-columns:1fr;justify-items:start}
+  .bar{gap:8px 16px}
+  .end-rule .actions{flex-shrink:1}
+  .paper{padding:16px}
+  body{overflow-wrap:anywhere}
+}
+</style>
+<body>
+<header><div class="wrap bar">
+  <div class="brand"><span class="cross"></span>Azure AI Demo Hub</div>
+  <span class="role"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="symbol" d="M3 21h18M5 21V4h14v17M12 7v7M8.5 10.5h7"/></svg><span id="role"></span></span>
+  <span>Synthetische Demodaten</span>
+</div></header>
+<nav class="wrap" aria-label="Ansichten im Designentwurf">
+  <a href="#katalog">Übersicht</a><a href="#prozess">Geschäftsprozess</a>
+  <a href="#technik">Technische Lösung</a><a href="#analyse">Analyse</a>
+  <a href="#korrektur">Korrektur</a><a href="#ergebnis">Fallübersicht</a><a href="#abschluss">Abschluss</a>
+  <small>Designentwurf · nicht live</small>
+</nav>
+<main class="wrap" tabindex="-1">
+  <section id="katalog" hidden>
+    <div class="split"><div>
+      <div class="kicker">Schweizer Gesundheitswesen</div>
+      <h1>KI für Spitäler und Versicherer</h1>
+      <p class="lead">Vom Arztbrief zur nachvollziehbaren Fallübersicht: Entdecken Sie, wie Teams mit Azure AI Unterlagen prüfen.</p>
+    </div><img class="photo" alt="Fiktives Spital vor einer Schweizer Bergkulisse" src="../../docs/assets/readme-hero.jpg"></div>
+    <div class="catalog row">
+      <div><h2><a href="#prozess">Kostengutsprache für Arzneimittel →</a></h2>
+      <p>Unterlagen vor dem Versand prüfen und Rückfragen gezielt vorbereiten.</p>
+      <p class="sub">Spital · Versicherung</p></div>
+      <figure class="rail" aria-label="Datenfluss der Demo">
+        <span><img data-icon="di" alt="">Document Intelligence</span>
+        <b class="arrow">→</b><span><img data-icon="app" alt="">Container Apps</span>
+        <b class="arrow">↔</b><span><img data-icon="ai" alt="">Microsoft Foundry</span>
+      </figure>
+    </div>
+  </section>
+  <section id="prozess" hidden>
+    <div class="kicker">Kostengutsprache für Arzneimittel · Fall B</div>
+    <h1>Die Studie ist zitiert.<br>Aber ist sie auch dabei?</h1>
+    <p class="lead">Für ein Arzneimittel ausserhalb der üblichen Vergütungsregeln braucht das Spital vor der Behandlung eine Kostengutsprache. Fehlen Belege, muss der Versicherer nachfragen.</p>
+    <figure class="journey" aria-label="Vergleich: Rückfrage nach dem Versand und Prüfung vor dem Versand">
+      <div>Ablauf</div><div>01 · Spital</div><div>02 · Prüfung der Unterlagen</div><div>03 · Versicherung</div>
+      <div>Heute</div>
+      <div class="to">Gesuch einreichen<p>Die Ärztin verweist im französischen Brief auf eine Studie.</p></div>
+      <div class="to">Lücken beim Eingang erkennen<p>Die Studie fehlt. Wann soll der Erfolg beurteilt werden?</p></div>
+      <div class="return">Rückfrage ans Spital<p>Belege nachfordern, auf die Antwort warten und erneut prüfen.</p></div>
+      <div class="new">Mit der Demo</div>
+      <div class="to"><b>Brief vorab prüfen</b><p>Die Checkliste verknüpft die Angaben mit den Originalstellen und zeigt beide Lücken.</p></div>
+      <div class="to"><b>Ärztlich ergänzen</b><p>Die Ärztin legt die Studie bei und gibt den Zeitpunkt der ersten Erfolgskontrolle an.</p></div>
+      <div><b>Entwurf nachvollziehen</b><p>Der vertrauensärztliche Dienst prüft die Quellen. Kein Versand, kein Leistungsentscheid.</p></div>
+    </figure>
+    <div class="actions"><a class="primary" href="#analyse">Fall B erkunden →</a><a href="#technik">Technische Lösung ansehen</a></div>
+  </section>
+  <section id="technik" class="tech" hidden>
+    <div class="kicker">Technische Lösung · Azure Switzerland North</div>
+    <h1>Wo werden die Daten verarbeitet?</h1>
+    <p class="lead">Der Hub ruft die KI-Dienste über eine verwaltete Identität auf. Nur belegte Vorschläge fliessen als extrahierte Fakten in die Fallübersicht ein.</p>
+    <figure class="map" aria-label="Komponenten und Datenflüsse im Live-Modus">
+      <div class="node"><div><b>Microsoft Entra ID</b><small>Nur freigegebene Personen im eigenen Mandanten</small></div></div>
+      <div class="route">Anmeldung<i></i>Rolle: Presenter</div>
+      <div class="node central"><img data-icon="app" alt=""><div><b>Azure Container Apps</b><small>React · FastAPI</small><hr><small>1 · Zugriff prüfen<br>2 · PDFs bereitstellen<br>3 · Quellen abgleichen<br>4 · Regeln anwenden<br>5 · Entwurf erstellen</small></div></div>
+      <div class="route">Vorbereitete PDFs<i></i><i class="back"></i>Text, Seiten, Markierungen</div>
+      <div class="node"><img data-icon="di" alt=""><div><b>Azure AI Document Intelligence</b><small>Layout · Texterkennung</small></div></div>
+      <div class="node"><div><b>Browser</b><small>Fall, Sprache und Ansicht.<br>Private Notizen bleiben im Tab.</small></div></div>
+      <div class="route">Fallauswahl<i></i><i class="back"></i>Entwurf und Quellen</div>
+      <div class="route">Textstellen oder geprüfte Werte<i></i><i class="back"></i>Vorschläge oder Formulierungen</div>
+      <div class="node"><img data-icon="ai" alt=""><div><b>Microsoft Foundry</b><small>Azure OpenAI · GPT-5.1<br>Extraktion und sprachliche Aufbereitung</small></div></div>
+    </figure>
+    <div class="note">
+      <p><strong>Eigener Weg für die nachgereichte Studie</strong>Browser → FastAPI → Abgleich von Titel und Jahr. Diese PDF wird nur im Arbeitsspeicher gelesen, nicht an die KI-Dienste gesendet.</p>
+      <p><strong>Was bei der Wiedergabe entfällt</strong>Die Anwendung liefert geprüfte Ergebnisse aus dem Paket. Kein erneuter Modellaufruf, keine neue Texterkennung. Der Zugriff bleibt geschützt.</p>
+    </div>
+    <div class="actions"><a href="#analyse" class="primary">Zur Analyse →</a><a href="#prozess">Geschäftsprozess</a></div>
+  </section>
+  <section id="analyse" hidden>
+    <div class="kicker">Fall B · Französischer Arztbrief · Entwurf der Warteansicht</div>
+    <h1>Unterlagen prüfen</h1>
+    <p class="lead">Der Brief nennt die Dosis alle drei Wochen. Das sagt noch nichts darüber aus, wann sich der Behandlungserfolg zum ersten Mal beurteilen lässt.</p>
+    <figure class="trail" aria-label="Verarbeitungsweg, kein Live-Fortschritt">
+      <div><img data-icon="di" alt=""><strong>Document Intelligence</strong><p>Liest den französischen Arztbrief und ordnet den Text den Seiten zu.</p></div>
+      <span class="arrow">→</span>
+      <div><img data-icon="ai" alt=""><strong>Microsoft Foundry</strong><p>GPT-5.1 schlägt einzelne Werte vor und verweist auf die Textstellen.</p></div>
+      <span class="arrow">→</span>
+      <div><img data-icon="app" alt=""><strong>Azure Container Apps</strong><p>Der Hub prüft Quellen und Beilagen. Eine fehlende Studie bleibt als Lücke sichtbar.</p></div>
+    </figure>
+    <p>Die Ärztin prüft anschliessend die Hinweise anhand der Originale. Die Grafik erklärt den Ablauf, nicht den aktuellen Fortschritt.</p>
+    <div class="actions"><a href="#korrektur" class="primary">Lesefehler durchspielen →</a><a href="#technik">Architektur erkunden</a></div>
+  </section>
+  <section id="korrektur" class="review" hidden>
+    <div class="kicker">Spital · Ärztliche Prüfung · Separates Fehlerbeispiel</div>
+    <h1>Was steht wirklich im Arztbrief?</h1>
+    <p class="lead">Simulierter Lesefehler: Im geprüften Durchlauf von Fall B ist die Dosis korrekt.</p>
+    <div class="review-grid">
+      <div class="paper">
+        <div class="row"><h2>Arztbrief</h2><span class="sub">Französisch · Seite 1</span></div>
+        <blockquote lang="fr">«Je sollicite, avant le début du traitement, la prise en charge d’Exempline B, <mark>120 mg</mark> toutes les 3 semaines.»</blockquote>
+        <a href="../../data/synthetic/uc-001/B/physician_letter.pdf#page=1" target="_blank" rel="noreferrer">Original-PDF öffnen ↗</a>
+        <div class="source">Quelle · Unveränderter Auszug aus dem fiktiven Brief</div>
+        <details><summary>Wie kam der Vorschlag zustande?</summary><p>Document Intelligence liest die Zeichen. GPT-5.1 ordnet dem Feld «Dosis» einen Wert zu. Ein Fehler kann bei beiden Schritten entstehen. Die Regelprüfung ersetzt nicht den Blick ins Original.</p></details>
+      </div>
+      <div>
+        <div class="item"><div>Arzneimittel<h2>Exempline B</h2></div><span class="marker">KI · extrahiert</span></div>
+        <div class="item"><div>Dosis · ursprünglicher Vorschlag<h2>12 mg</h2></div><span class="marker">KI · simuliert</span></div>
+        <div class="item"><span id="status">Abweichung zum Original</span><span class="marker rule">Regelprüfung</span></div>
+        <form class="correction" id="form">
+          <label for="basis">Grund der Änderung</label>
+          <select id="basis"><option value="source">Lesefehler · Arztbrief, Seite 1</option><option value="human">Mündliche Änderung · Beleg fehlt</option></select>
+          <label for="dose" style="margin-top:8px">Ärztliche Eingabe in mg</label>
+          <div class="actions" style="margin-top:8px">
+            <input id="dose" type="number" min="1" required autocomplete="off" placeholder="mg">
+            <button class="primary">Korrektur übernehmen</button>
+          </div>
+          <p id="help" role="status">Nur fiktive Werte · kein Versand, keine Speicherung</p>
+        </form>
+        <div id="fixed" hidden>
+          <div class="item"><h2 id="value"></h2><span class="marker manual" id="origin"></span></div>
+          <p class="source" id="effect" role="status"></p>
+          <button type="button" id="edit">Eingabe ändern</button>
+        </div>
+      </div>
+    </div>
+    <div class="actions"><a href="#ergebnis">Zum geprüften Fall B · Versicherungsansicht →</a></div>
+  </section>
+  <section id="ergebnis" class="review" hidden>
+    <div class="kicker">Fall B · Beispiel einer Prüfung durch den vertrauensärztlichen Dienst</div>
+    <h1>Was hat das Spital ergänzt?</h1>
+    <p class="lead">Geprüftes Fallbeispiel · 11 von 11 Punkten geklärt. Die separate Fehlersimulation verändert diesen Durchlauf nicht.</p>
+    <div class="review-grid">
+      <div>
+        <div class="item"><div>Arzneimittel<h2>Exempline B</h2></div><button class="marker" data-proof="drug" aria-label="Herkunft des Arzneimittels: KI · extrahiert">KI · extrahiert ›</button></div>
+        <div class="item"><div>Dosis und Intervall<h2>120 mg alle 3 Wochen</h2></div><button class="marker" data-proof="dose" aria-label="Herkunft der Dosis: KI · extrahiert">KI · extrahiert ›</button></div>
+        <div class="item"><div>Erste Erfolgskontrolle<h2>Nach 9 Wochen</h2></div><button class="marker manual" data-proof="weeks">Ärztlich ergänzt ›</button></div>
+        <div class="item"><div>Nachgereichte Studie<h2>Titel und Jahr stimmen überein</h2></div><button class="marker rule" data-proof="study">Regelprüfung ›</button></div>
+      </div>
+      <div class="paper">
+        <div aria-live="polite">
+          <h2 id="origin-title">Belege zum Vergleich</h2>
+          <blockquote id="excerpt" lang="fr">Je me réfère à la publication de Beispiel et al., 2025 : «Exempline B et le sous-type Démo-B».</blockquote>
+          <p id="explanation">Wählen Sie die Herkunft neben einem Wert, um Quelle und Verarbeitung zu sehen.</p>
+        </div>
+        <div class="actions"><a href="../../data/synthetic/uc-001/B/physician_letter.pdf#page=1" target="_blank" rel="noreferrer">Arztbrief · Seite 1 ↗</a><a href="../../data/synthetic/uc-001/B/available/study.pdf#page=1" target="_blank" rel="noreferrer">Studie · Seite 1 ↗</a></div>
+        <p class="source">Die neun Wochen sind eine beispielhafte ärztliche Ergänzung. Sie stehen nicht im Original. Die KI-Angaben sind vor Verwendung zu prüfen.</p>
+      </div>
+    </div>
+    <div class="actions"><a class="primary" href="#abschluss">Fallübersicht geprüft · Demo abschliessen →</a></div>
+  </section>
+  <section id="abschluss" hidden>
+    <div class="banner"><span class="tick" aria-hidden="true">✓</span>Demo abgeschlossen · Fall B</div>
+    <h1 class="result-title">Fallübersicht geprüft.<span>Der Entscheid bleibt beim Menschen.</span></h1>
+    <div class="end-grid">
+      <div>
+        <h2>Was sich im Fall geändert hat</h2>
+        <p>Im Arztbrief fehlten die zitierte Studie und der Zeitpunkt der ersten Erfolgskontrolle. Das Spital konnte beide Punkte vor dem Versand klären.</p>
+        <div class="item"><span>Studie nachgereicht</span><span class="marker rule">Titel und Jahr geprüft</span></div>
+        <div class="item"><span>Erfolgskontrolle nach 9 Wochen</span><span class="marker manual">Ärztlich ergänzt</span></div>
+        <p class="source">Der vertrauensärztliche Dienst hat den Entwurf mit den Belegen verglichen.</p>
+      </div>
+      <div>
+        <h2>Wie Azure unterstützt hat</h2>
+        <figure class="recap" aria-label="Technischer Ablauf des Fallbeispiels">
+          <img data-icon="di" alt=""><p><b>Document Intelligence</b> las den französischen Brief und lieferte die Fundstellen.</p>
+          <div class="wire"></div><span></span>
+          <img data-icon="ai" alt=""><p><b>Microsoft Foundry</b> lieferte mit GPT-5.1 Vorschläge für die Angaben und ihre Formulierung.</p>
+          <div class="wire"></div><span></span>
+          <img data-icon="app" alt=""><p><b>Der Hub in Azure Container Apps</b> prüfte die Belege nach festen Regeln und erstellte den Entwurf.</p>
+        </figure>
+      </div>
+    </div>
+    <div class="end-rule">
+      <p><strong>Nichts wurde versendet.</strong> Die Beurteilung des Nutzens und die Entscheidung über die Kostenübernahme liegen ausserhalb der Demo.</p>
+      <div class="actions"><a href="#ergebnis">Ergebnis ansehen</a><button type="button" class="primary" id="again">Neuen Fall starten →</button></div>
+    </div>
+  </section>
+</main>
+<dialog id="restart" aria-labelledby="restart-title">
+  <div class="row"><h2 id="restart-title">Neuen Fall starten</h2><button type="button" id="close">Schliessen</button></div>
+  <p>Im Entwurf ist Fall B verfügbar. Die beispielhafte Korrektur wird beim Neustart verworfen.</p>
+  <a href="#prozess" id="new-case">Fall B · Französischer Arztbrief →</a>
+  <a href="#katalog" id="home">Zur Demoübersicht</a>
+</dialog>
+<footer><div class="wrap">Designentwurf · Keine Live-Verarbeitung · Fiktive Unterlagen, mit KI erstellt und nicht ärztlich geprüft · Nicht für den klinischen Einsatz</div></footer>
+<script>
+const icons = {
+  di: "../../src/frontends/hub/src/architecture/00819-icon-service-Form-Recognizers.svg",
+  ai: "035746832-icon-service-AI-Foundry.svg",
+  app: "02989-icon-service-Container-Apps-Environments.svg"
+};
+for (const image of document.querySelectorAll("[data-icon]")) image.src = icons[image.dataset.icon];
+const find = id => document.getElementById(id);
+const source = "Exempline B, 120 mg toutes les 3 semaines.";
+const evidence = {
+  drug: ["Arzneimittel · Arztbrief, Seite 1", source, "Document Intelligence las den Brief. GPT-5.1 ordnete den Namen dem Feld «Arzneimittel» zu. Die Ärztin bestätigte den Vorschlag."],
+  dose: ["Dosis · Arztbrief, Seite 1", source, "Document Intelligence las die Textstelle. GPT-5.1 schlug Dosis und Intervall vor. Die Regelprüfung glich Zahl und Einheit ab. Die Ärztin bestätigte die Angabe."],
+  weeks: ["Erfolgskontrolle · Spital", "", "Die Ärztin ergänzte diesen Zeitpunkt im Beispieldurchlauf. Er stammt nicht aus der KI-Extraktion und nicht aus dem Dosisintervall."],
+  study: ["Studienzitat · Arztbrief, Seite 1", find("excerpt").textContent, "Die KI erkannte das Zitat im Brief. Nach dem Beilegen der Studie verglich der Hub Titel und Jahr mit dem Zitat. Das ist keine Bewertung der Studie."],
+};
+for (const button of document.querySelectorAll("[data-proof]")) button.onclick = () => {
+  const [title, quote, explanation] = evidence[button.dataset.proof];
+  find("origin-title").textContent = title;
+  find("excerpt").hidden = !quote;
+  find("excerpt").textContent = quote;
+  find("explanation").textContent = explanation;
+};
+function display() {
+  const pages = [...document.querySelectorAll("main > section")];
+  const current = pages.find(page => page.id === location.hash.slice(1)) || find("prozess");
+  for (const page of pages) page.hidden = page !== current;
+  for (const link of document.querySelectorAll("nav a")) {
+    if (link.hash === "#" + current.id) link.setAttribute("aria-current", "page");
+    else link.removeAttribute("aria-current");
+  }
+  const insurer = ["ergebnis","abschluss"].includes(current.id);
+  document.body.dataset.role = insurer ? "insurer" : "hospital";
+  find("role").textContent = insurer ? "Versicherungsansicht" : "Spitalansicht";
+  find("role").parentElement.hidden = current.id === "katalog";
+  find("symbol").setAttribute("d", insurer ? "M12 2 4 5v6c0 5 4 9 8 11 4-2 8-6 8-11V5L12 2ZM8.5 11.5l2.5 2.5 4.5-5" : "M3 21h18M5 21V4h14v17M12 7v7M8.5 10.5h7");
+  const heading = current.querySelector("h1");
+  heading.tabIndex = -1;
+  if (location.hash) heading.focus({preventScroll:true,focusVisible:false});
+  window.scrollTo(0,0);
+}
+find("form").onsubmit = event => {
+  event.preventDefault();
+  const confirmed = find("basis").value === "source" && find("dose").valueAsNumber === 120;
+  find("form").hidden = true;
+  find("fixed").hidden = false;
+  find("value").textContent = find("dose").valueAsNumber + " mg";
+  find("origin").textContent = confirmed ? "Ärztlich korrigiert" : "Ärztliche Angabe · Beleg offen";
+  find("status").textContent = confirmed ? "Korrektur stimmt mit Seite 1 überein" : "Abklärung nötig · nicht versandbereit";
+  find("effect").textContent = confirmed ? "Für den korrigierten Entwurf gilt jetzt dieser Wert. Der ursprüngliche Vorschlag und Seite 1 bleiben sichtbar." : "Eingabe übernommen, nicht als Dokumenteninhalt bestätigt. Vor der Freigabe ist ein passender Beleg nötig.";
+  find("fixed").tabIndex = -1;
+  find("fixed").focus();
+};
+find("edit").onclick = () => {
+  find("form").hidden = false;
+  find("fixed").hidden = true;
+  find("status").textContent = "Korrektur in Bearbeitung";
+  find("dose").focus();
+};
+find("again").onclick = () => find("restart").showModal();
+find("close").onclick = find("home").onclick = () => find("restart").close();
+find("new-case").onclick = () => {
+  find("restart").close();
+  find("form").reset();
+  find("form").hidden = false;
+  find("fixed").hidden = true;
+  find("status").textContent = "Abweichung zum Original";
+  find("help").textContent = "Nur fiktive Werte · kein Versand, keine Speicherung";
+};
+window.addEventListener("hashchange",display);
+display();
+</script>
+</body>
+</html>

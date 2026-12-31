@@ -63,7 +63,7 @@ The [foundation](hub-foundation.md#architecture) supplies hosting, sign-in, the 
 - **Message:** A missing attachment or two conflicting observations can delay review. People resolve the gaps; the demo neither submits nor decides.
 - **Primary action:** Choose live work or a reviewed example, then follow one named step at a time. Use the [worked examples](../../use-cases/uc-001-cost-approval.md#worked-example) for case cues, not the test keys.
 
-The catalog names Azure AI Document Intelligence and Azure OpenAI in Microsoft Foundry. Use text for branding. The introduction shows the people, documents, likely query and proposed checks as a short business flow. The optional architecture diagram and text alternative explain what runs where. Use only authorised, unmodified service icons next to names in technical diagrams. Preserve the selected case, step, inputs and focus on return.
+The catalog diagram names Document Intelligence, Container Apps and Microsoft Foundry. Use text for branding. Compare today's query loop with checking before sending. The technical view connects the browser and Entra to the hub, Layout and GPT-5.1, with the exchanged data labelled. Use authorised, unmodified icons beside service names in diagrams. Preserve the selected case, inputs, step and focus on return.
 
 | Stage in both modes | Live operation | Recorded B step IDs |
 | --- | --- | --- |
@@ -188,6 +188,10 @@ Switching language or perspective calls **only** `/present`, never Layout or fac
 
 **Role boundary:** In a live insurer draft show attributed changes and open points, not per-item acceptance or dismissal history, times or reasons. The preview is inspection only. Bind the examiner's review mark to the confirmed draft revision in tab memory. Withdraw it on loss of readiness, changed evidence or decisions. Never carry it into a different case or replay.
 
+**Working corrections:** Validate medicine, milligrams and interval or the complete diagnosis against the unique labelled form row or corresponding French sentence on page 1. Use the packaged source, never an answer key. Recheck attachment conflicts on both existing routes. Return the original-language human value and citation separately from the unchanged extraction. Never give manual values to a model. Verbal values remain in the physician's tab only: send only the unresolved disposition. Allow withdrawal, discard changed reviews after reanalysis, and clear all edits on reset. Preserve specialised study, timing and ECOG controls. B's optional labelled correction exercise is local and separate from all run state.
+
+**Presentation:** Label source text, machine reading, AI extraction and wording, rule checks and human changes separately. Offer case selection from the introduction and stopping points, not during review. Build the final recap in code from the confirmed revision. Invalidate it with the review mark. The eighth recorded step summarises the actual scripted changes in the past tense without claiming an examiner action.
+
 ## Evaluation
 
 - **CI:** Run the service layer offline with sanitised Layout samples and synthetic model responses, including intentionally bad references. No Azure access.
@@ -234,6 +238,17 @@ Deliver in order. P1 and P2 are separate hub changes to the existing catalog and
 | <a name="p5"></a>P5 | UC-001: physician review | Test the action table in the UI and API and [grouped review](#present-the-same-evidence-in-either-view) on mixed, stale, changed and failed requests. Both private fields warn against real data, disable spellcheck and autocomplete, stay local and clear on reset. Reasons cannot resolve items. | [#61](https://github.com/MSFT-CH-CAI-Dev-Projects/azure-ai-hub-swiss-hospitals-insurers/issues/61) |
 | <a name="p6"></a>P6 | UC-001: outcome and role guidance | Demonstrate A's confirmation, B's inspection-only preview and confirmed draft, C's attributed choice and D's explicit stop and return. Invalidate the examiner mark with the draft. Compare scripted B stages without revealing private work. Nothing is sent or decided. | [#62](https://github.com/MSFT-CH-CAI-Dev-Projects/azure-ai-hub-swiss-hospitals-insurers/issues/62) |
 
+### Second presentation revision
+
+The owner accepted the [visual direction](../../workshops/2026-12-31-feedbackv2/README.md) on 31 December. The existing sources, four cases, reviewed example, Azure services and privacy boundaries are unchanged. Recheck U8 on the new candidate.
+
+| Package | Done when | Issue |
+| --- | --- | --- |
+| <a name="v2-scope"></a>Scope | HUB-003/004/010/021 and UC-001 distinguish origin, correction and completion. Persistence remains deferred. | [#73](https://github.com/MSFT-CH-CAI-Dev-Projects/azure-ai-hub-swiss-hospitals-insurers/issues/73) |
+| <a name="v2-guide"></a>Shared presentation | Compare the two business processes, trace the labelled component connections, and inspect field origins in both modes. Check all four languages, accessible diagrams, case preparation and honest waiting states. | [#74](https://github.com/MSFT-CH-CAI-Dev-Projects/azure-ai-hub-swiss-hospitals-insurers/issues/74) |
+| <a name="v2-corrections"></a>Physician corrections | Confirm a misread against the original, reject unsupported evidence on both routes, leave verbal changes open, and verify individual changes survive view switches but not reset. | [#75](https://github.com/MSFT-CH-CAI-Dev-Projects/azure-ai-hub-swiss-hospitals-insurers/issues/75) |
+| <a name="v2-completion"></a>Completion | Distinguish reviewed, resolved and outstanding findings. Only the final examiner action opens the recap. Inspect results or choose a new case without losing other cases. No mid-review selector. | [#76](https://github.com/MSFT-CH-CAI-Dev-Projects/azure-ai-hub-swiss-hospitals-insurers/issues/76) |
+
 ## Verification
 
 Walk through the [scenario and acceptance criteria](../../use-cases/uc-001-cost-approval.md#demo-scope) in German and French, from both perspectives. Test the full UI in all four languages at 1366 × 768 and 1920 × 1080. Record the model version, findings, source checks and sanitised screenshots in the parent issue, not browser traces or user identifiers.
@@ -252,6 +267,7 @@ Walk through the [scenario and acceptance criteria](../../use-cases/uc-001-cost-
 | 10. Walkthrough | Have a newcomer explain the business problem and architecture separately. Follow cues to the original pages and match all eight B steps to the live stages. Open and close the diagram during wait, review and replay. Check focus, warnings, error recovery and no extra calls. |
 | 11. Review | From clean state expect 11 eligible rows in A, 9 in B and 10 each in C and D. Exclude earlier decisions, B's matched study and unclear evidence. Check invalid actions fail on both routes, failure changes nothing, B's gaps are independent, both C quotes survive and D cannot be confirmed. |
 | 12. Outcome | Finish D with open points and resume; repeat with an unclear item. Check A's separate confirmation. B's preview cannot be marked reviewed; confirm it, mark the draft reviewed, then change the evidence and check both marks clear. Neither private note crosses roles, requests or examples. No examiner edits to findings or coverage decision. |
+| 13. Customer presentation | Exercise the [second revision](#second-presentation-revision) with B's original French wording, an isolated correction exercise, a verbal update and the genuine reviewed replay. Compare the hospital handoff, unresolved stop and examiner recap on laptop and projector. |
 
 Repeat the [foundation checks](hub-foundation.md#verification) for the catalog, access to PDFs and APIs, keyboard navigation, WCAG 2.2 AA, screen fit, logs, region, cost and identity. Include the fixture README, notices, real source links, review actions, both modes and guided presentation in the evidence for HUB-001 to HUB-006, HUB-010, HUB-018, HUB-020 and HUB-021. Verify the revised release with a signed-in presenter. Mark requirements Implemented only after verification and sign-off.
 

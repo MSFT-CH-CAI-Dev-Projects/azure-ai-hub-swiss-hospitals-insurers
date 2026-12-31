@@ -16,7 +16,7 @@ In Switzerland, compulsory health insurance pays only for medicines that are on 
 | **AI step** | Reads the initial documents and proposes facts with source pages. Fixed rules check the evidence and flag gaps or conflicts. |
 | **Output** | Hospital: a checklist with findings for the physician to verify. Insurer: a source-linked case sheet for the medical examiner. |
 | **Person decides** | The treating physician confirms the request. The medical examiner assesses the benefit. Authorised insurer staff decide on coverage. The AI never assesses benefit, recommends approval or rejection, or sets a price. |
-| **What we build** | Run four synthetic cases live or explore a completed run of the French letter. Follow the physician's checks and corrections, then inspect the examiner's draft with sources and open points. Nothing is sent. Both views support German, French, Italian and English. |
+| **What we build** | Run four synthetic cases live or explore the completed French letter. Trace AI suggestions, rules and physician corrections to the examiner's draft. End with a recap, not a submission or decision. Both views support German, French, Italian and English. |
 
 ### Auf einen Blick (Deutsch)
 
@@ -28,7 +28,7 @@ In der Schweiz vergütet die obligatorische Krankenpflegeversicherung (OKP) nur 
 | **KI-Schritt** | Liest die ursprünglichen Unterlagen und schlägt Angaben mit Quellseiten vor. Feste Regeln prüfen die Belege und markieren Lücken oder Widersprüche. |
 | **Ergebnis** | Spital: eine Checkliste mit Hinweisen, die die behandelnde Ärztin oder der behandelnde Arzt prüft. Versicherer: eine quellenverknüpfte Fallübersicht für die Vertrauensärztin oder den Vertrauensarzt. |
 | **Entscheidung durch Menschen** | Die behandelnde Ärztin oder der behandelnde Arzt bestätigt das Gesuch. Die Vertrauensärztin oder der Vertrauensarzt beurteilt den Nutzen. Berechtigte Mitarbeitende des Versicherers entscheiden über die Kostengutsprache. Die KI beurteilt nie den Nutzen, empfiehlt weder Zusage noch Ablehnung und legt keinen Preis fest. |
-| **Was wir bauen** | Vier synthetische Fälle live durchspielen oder einen abgeschlossenen Durchlauf mit dem französischen Arztbrief ansehen. Die Demo zeigt die ärztliche Prüfung und die Korrekturen im Spital, dann den Entwurf der Fallübersicht für den vertrauensärztlichen Dienst mit Quellen und offenen Punkten. Nichts wird versendet. Beide Ansichten sind auf Deutsch, Französisch, Italienisch und Englisch verfügbar. |
+| **Was wir bauen** | Vier synthetische Fälle live durchspielen oder den abgeschlossenen Durchlauf mit dem französischen Arztbrief ansehen. KI-Vorschläge, Regelprüfungen und ärztliche Korrekturen bis zur Fallübersicht für den vertrauensärztlichen Dienst nachvollziehen. Die Demo endet mit einem Rückblick, ohne Versand oder Entscheid. Beide Ansichten sind auf Deutsch, Französisch, Italienisch und Englisch verfügbar. |
 
 ## Key terms
 
@@ -41,6 +41,7 @@ This table covers the terms this spec uses. For the broader glossary and the rol
 | Completed run | A read-only walkthrough of a previously processed synthetic case. The physician's actions are scripted examples, not a presenter's saved work. |
 | Ready, not sent (bereit, nicht versendet) | The physician has confirmed review in the demo. This is neither submission nor cost approval. |
 | Dismiss a finding (Ablehnen) | Disagree with a suggestion, not reject the request. The finding remains unresolved. |
+| Physician correction (ärztliche Korrektur) | An attributed change to a working value, distinct from the AI proposal and the original evidence. |
 | Request (Gesuch, Kostengutsprachegesuch) | The package the physician sends to the insurer: the standard form, or a letter, plus attachments (Beilagen). |
 | Physician letter (Arztbrief; French: lettre médicale) | A free-text letter from the physician. In the demo, Case B is a request written as such a letter instead of the standard form. |
 | Romandie (Westschweiz, Suisse romande) | The French-speaking part of Switzerland. Case B comes from a fictional hospital there. |
@@ -221,6 +222,7 @@ flowchart TB
         I1["8 Open the same evidence and flag a preview if unconfirmed - Rule"]
         I2["9 Localise verified facts for the draft case sheet - AI"]
         I3["10 Medical examiner reads the sheet and the sources - Person"]
+        End["Demo complete: business and technical recap - Rule"]
         I4["11 Benefit assessment, advice, decision - Person, outside the demo"]
     end
     Mode["Choose how to present"] -->|"Run live"| H1
@@ -230,12 +232,15 @@ flowchart TB
     H6 -->|"All items resolved and reviewed"| H7
     H7 -->|"Presenter switches views"| I1
     H5 -.->|"Optional preview before correction"| I1
-    I1 --> I2 --> I3 -.-> I4
+    I1 --> I2 --> I3
+    I3 -->|"Confirmed draft reviewed"| End
+    I3 -.->|"Preview: return to hospital"| H6
+    End -.-> I4
     classDef ai fill:#dbeafe,stroke:#1d4ed8,color:#0f172a
     classDef rule fill:#f1f5f9,stroke:#64748b,color:#0f172a
     classDef person fill:#dcfce7,stroke:#15803d,color:#0f172a
     class H2,H3,Localise,I2 ai
-    class H4,H5,I1 rule
+    class H4,H5,I1,End rule
     class H1,H6,H7,Stop,I3,I4 person
 ```
 
@@ -306,11 +311,13 @@ The [implementation plan](../docs/implementation/uc-001-cost-approval.md#archite
 | Finding | Physician action |
 | --- | --- |
 | Present and supported | Accept individually. Only untouched findings already present in the original analysis qualify for group acceptance. Preview the exact items, count and sources first. |
-| Missing | Never accept an absence. Enter the time to first assessment in weeks as a human addition, or attach B's study and verify the match individually. Otherwise leave the gap open. |
-| Unclear or unsupported | Leave open for a person to investigate. No acceptance or replacement fact. If B's added file is unreadable, try another synthetic study. |
+| Missing | Never accept an absence. Correct a missed field as described below, enter the time to first assessment in weeks as a human addition or attach B's study and verify the match individually. Otherwise leave the gap open. |
+| Unclear or unsupported | Never accept directly. Correct a misread against the original as described below or leave it open. If B's added file is unreadable, try another synthetic study. |
 | Conflict | Choose one of the documented ECOG observations, retaining both sources. For a mismatched study, replace the attachment. Otherwise leave open. No blanket acceptance. |
 
 The physician can also correct an existing first-assessment time, revisit an earlier choice, or dismiss any suggestion and optionally explain the disagreement privately. Dismissal leaves an open point. A group action never changes a prior decision or resolves an exception.
+
+**Correct an extraction.** For the requested medicine, dose and interval or diagnosis, in any finding state, enter the corrected value against page 1 of the original request or letter, even when the AI missed it. Keep the original displayed suggestion, source and human change distinct. If no proposal passed verification, say so rather than presenting unverified text. Only a correction supported by the original field and consistent with the attachments can resolve the item. A verbal change is a separate physician entry pending evidence, not a quote. It never clears a gap. Corrections are individual and require fresh confirmation. The examiner can see documented changes, not private explanations or unverified edits.
 
 When any gap, conflict, uncertainty or dismissal remains, **Finish with open points** shows what is missing, what remains unreviewed and where to resume. It never marks anything ready. Only after all 11 items are resolved and reviewed can the physician confirm **Ready, not sent**. This means complete against the demo checklist, not legally complete or eligible for reimbursement.
 
@@ -371,6 +378,8 @@ Not assessed by the demo: benefit, benefit category, price, eligibility, decisio
 
 **Case B, incomplete.** The free-text French letter from a fictional hospital in Romandie cites "Beispiel et al., 2025" on page 1 but lacks the study. The dosing interval is not the time to first assessment. Preview the insurer's draft with both points open, then return to the hospital. Select the supplied study or upload its synthetic PDF. A matching citation resolves only the study gap. The physician enters the assessment time separately. Compare the draft after review with the original gaps. The quotes stay in French.
 
+**Correction example.** From B's preparation screen, practise correcting a simulated 12 mg reading to the printed 120 mg. This isolated, explicitly fictional exercise makes no service calls and cannot affect live work or the reviewed example. In actual review, inspect the first page and correct the working value against the source. An undocumented change remains open. After the confirmed sheet is reviewed, the final screen recaps the study and timing changes and the contribution of each service. The presenter can inspect the result or start another case.
+
 **Case B in a short meeting.** Choose "Explore a completed run", then select the dated Case B example. Start at the original insurer preview, jump back to the two open items and follow the citation to the French letter. Inspect the text read from the page, the extracted facts and the checklist. Compare the original draft with the result after the scripted addition of the study and the physician's nine-week entry. The nine weeks are not in the letter. No live processing or coverage decision takes place.
 
 **Case C, conflict.** ECOG describes everyday functioning. Compare the request (page 1, ECOG 1) with the course sheet (page 1, ECOG 2), both dated 30.11.2026. The study is not a source for either observation. The physician selects a documented value or leaves the conflict unresolved. Both quotes remain visible.
@@ -403,6 +412,7 @@ Not assessed by the demo: benefit, benefit category, price, eligibility, decisio
   - Before analysis, A–D explain what to inspect and link to relevant pages. C explains ECOG and opens both dated sources. During processing and review, show the current operation and next action instead of earlier choices. Opening or closing the technical explanation does not disturb the case.
   - Preview the eligible findings, sources and count before group acceptance. Exclude unresolved, previously reviewed or changed items, including B's newly matched study. The [review actions](#output) never allow accepting missing or unclear evidence. A dismissal or explanation cannot fill a gap.
   - Only explicit physician confirmation of a fully reviewed and resolved checklist shows "ready, not sent", a summary of checks and changes and a cue to switch. B's hypothetical preview cannot be marked reviewed. In D, "Finish with open points" shows the missing history and a way back. Hospital explanations and examiner notes stay private to their respective views and never appear in a completed example.
+  - Identify the origin of each value and trace the new working value and original source across roles and languages. A verbal change blocks readiness. Reviewed and resolved counts are distinct. Only a confirmed draft reviewed by the examiner can end the live demo. Case selection does not interrupt review.
 
 ## Synthetic data to prepare
 
@@ -430,6 +440,7 @@ Fixtures go in `data/synthetic/uc-001/`. All names, numbers, studies, and medici
 - [Parent issue #9](https://github.com/MSFT-CH-CAI-Dev-Projects/azure-ai-hub-swiss-hospitals-insurers/issues/9)
 - Workshop: [2026-12-18-swiss-healthcare-ai-use-cases](../workshops/2026-12-18-swiss-healthcare-ai-use-cases/README.md)
 - Workshop: [Presenter feedback, items 15–20](../workshops/2026-12-30-demo-feedback/uc-001-feedback.md)
+- Workshop: [Second presentation revision](../workshops/2026-12-31-feedbackv2/README.md)
 - Workshop source: [KI-Anwendungsfaelle-Gesundheitswesen-Public.pdf](../workshops/2026-12-18-swiss-healthcare-ai-use-cases/KI-Anwendungsfaelle-Gesundheitswesen-Public.pdf)
 
 ### Process and rules
