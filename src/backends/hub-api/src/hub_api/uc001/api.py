@@ -144,7 +144,9 @@ def router(root: Path) -> APIRouter:
         else:
             raise HTTPException(415, "PDF_REQUIRED")
         try:
-            citation = await run_in_threadpool(read_study, data)
+            citation = await run_in_threadpool(
+                read_study, data, packages["B"].originals["physician_letter.pdf"]["1"]
+            )
         except StudyError as exc:
             raise HTTPException(
                 413 if str(exc) == "STUDY_TOO_LARGE" else 422, str(exc)
@@ -225,6 +227,7 @@ def router(root: Path) -> APIRouter:
             "reviewState",
             "humanValue",
             "selectedSource",
+            "amendment",
         )
         return {"updates": [{k: row[k] for k in fields} for row in rows]}
 

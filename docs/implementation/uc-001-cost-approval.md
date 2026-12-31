@@ -190,6 +190,10 @@ Switching language or perspective calls **only** `/present`, never Layout or fac
 
 **Working corrections:** Validate medicine, milligrams and interval or the complete diagnosis against the unique labelled form row or corresponding French sentence on page 1. Use the packaged source, never an answer key. Recheck attachment conflicts on both existing routes. Return the original-language human value and citation separately from the unchanged extraction. Never give manual values to a model. Verbal values remain in the physician's tab only: send only the unresolved disposition. Allow withdrawal, discard changed reviews after reanalysis, and clear all edits on reset. Preserve specialised study, timing and ECOG controls. B's optional labelled correction exercise is local and separate from all run state.
 
+`correct` with `edit` takes either `drug` (1–100 characters), `mg` (1–99999) and `interval` (1–520 weeks), or `diagnosis` (1–300 characters). These are input bounds, not medical guidance. Compare whole fields, normalising Unicode, whitespace and apostrophes. Reject mismatches without echoing the submitted value. `pending` takes no value. Only a validated `amendment` carries the original document, page and quote.
+
+Compare relevant labelled attachment fields independently of the extraction. The in-memory study reader checks the supplied French study's regimen against B's original request before returning a usable citation. A different or unrecognisable regimen leaves the reference open. A partial dose remains visible for repair but cannot pass review as a complete regimen.
+
 **Presentation:** Label source text, machine reading, AI extraction and wording, rule checks and human changes separately. Offer case selection from the introduction and stopping points, not during review. Build the final recap in code from the confirmed revision. Invalidate it with the review mark. The eighth recorded step summarises the actual scripted changes in the past tense without claiming an examiner action.
 
 ## Evaluation
@@ -246,7 +250,7 @@ The owner accepted the [visual direction](../../workshops/2026-12-31-feedbackv2/
 | --- | --- | --- |
 | <a name="v2-scope"></a>Scope | HUB-003/004/010/021 and UC-001 distinguish origin, correction and completion. Persistence remains deferred. | [#73](https://github.com/MSFT-CH-CAI-Dev-Projects/azure-ai-hub-swiss-hospitals-insurers/issues/73) |
 | <a name="v2-guide"></a>Shared presentation | Compare the two business processes, trace the labelled component connections, and inspect field origins in both modes. Check all four languages, accessible diagrams, case preparation and honest waiting states. | [#74](https://github.com/MSFT-CH-CAI-Dev-Projects/azure-ai-hub-swiss-hospitals-insurers/issues/74) |
-| <a name="v2-corrections"></a>Physician corrections | Confirm a misread against the original, reject unsupported evidence on both routes, leave verbal changes open, and verify individual changes survive view switches but not reset. | [#75](https://github.com/MSFT-CH-CAI-Dev-Projects/azure-ai-hub-swiss-hospitals-insurers/issues/75) |
+| <a name="v2-corrections"></a>Physician corrections | Correct a live value against its original field, reject unsupported evidence on both routes, leave verbal changes open and verify view switches and reset. Separately practise 12 to 120 mg in B without service calls or changes to any run. | [#75](https://github.com/MSFT-CH-CAI-Dev-Projects/azure-ai-hub-swiss-hospitals-insurers/issues/75) |
 | <a name="v2-completion"></a>Completion | Distinguish reviewed, resolved and outstanding findings. Only the final examiner action opens the recap. Inspect results or choose a new case without losing other cases. No mid-review selector. | [#76](https://github.com/MSFT-CH-CAI-Dev-Projects/azure-ai-hub-swiss-hospitals-insurers/issues/76) |
 
 ## Verification

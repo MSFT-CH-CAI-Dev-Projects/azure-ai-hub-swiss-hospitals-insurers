@@ -4,6 +4,7 @@ import hmac
 import json
 import re
 import secrets
+import unicodedata
 from collections import Counter
 from typing import Literal
 
@@ -44,11 +45,22 @@ class Context(Contract):
     perspective: Perspective
 
 
+class Medication(Contract):
+    drug: str = Field(min_length=1, max_length=100)
+    mg: int = Field(gt=0, le=99999)
+    interval: int = Field(gt=0, le=520)
+
+
+class Diagnosis(Contract):
+    diagnosis: str = Field(min_length=1, max_length=300)
+
+
 class Review(Contract):
     findingId: str
-    action: Literal["accept", "correct", "dismiss"]
+    action: Literal["accept", "correct", "dismiss", "pending"]
     source: str | None = None
     weeks: int | None = Field(default=None, gt=0, le=520)
+    edit: Medication | Diagnosis | None = None
 
 
 class Citation(Contract):
@@ -135,6 +147,12 @@ def recheck(package: Package, snapshot: SignedSnapshot) -> list[Finding]:
             ):
                 unclear = True
         status, reason = outcome(rule, valid, unclear)
+        for fact in valid:
+            if fact.field == "diagnosis":
+                try:
+                    choices("diagnosis", str(fact.value), "de")
+                except ExtractionError:
+                    status, reason = "unclear", "incomplete_diagnosis"
         if unclear and item.reasonCode == "course_unreadable":
             reason = "course_unreadable"
         results.append(
@@ -173,15 +191,109 @@ def apply_study(item: Finding, study: Citation | None) -> Finding:
     return item.model_copy(update={"status": status, "reasonCode": reason})
 
 
-def review_item(item: Finding, review: Review | None) -> dict:
+def normal(text: str) -> str:
+    return " ".join(unicodedata.normalize("NFC", text).replace("’", "'").split())
+
+
+def check_edit(package: Package, item: Finding, edit: Medication | Diagnosis) -> dict:
+    letter = "physician_letter.pdf" in package.documents
+    document = "physician_letter.pdf" if letter else "request_form.pdf"
+    page = package.originals[document]["1"]
+    if isinstance(edit, Medication) and item.findingId.endswith(":drug_and_dose"):
+        interval = (
+            f"toutes les {edit.interval} semaines"
+            if letter
+            else f"alle {edit.interval} Wochen"
+        )
+        fields = {"drug": edit.drug, "dose": f"{edit.mg} mg {interval}"}
+        value = f"{edit.drug}, {fields['dose']}"
+        pattern = (
+            r"la prise en charge d[’']([^,\n]+, \d+ mg toutes les \d+\s+semaines)\."
+            if letter
+            else r"^Arzneimittel und Dosis\n([^\n]+)$"
+        )
+    elif isinstance(edit, Diagnosis) and item.findingId.endswith(":diagnosis"):
+        fields = {"diagnosis": edit.diagnosis}
+        value = edit.diagnosis
+        pattern = (
+            r"^Il s[’']agit d[’'](?:un |une )?([^.\n]+)\."
+            if letter
+            else r"^Diagnose\n([^\n]+)$"
+        )
+    else:
+        raise InvalidReview("INVALID_CORRECTION")
+    matches = re.findall(pattern, page, re.MULTILINE)
+    if len(matches) != 1 or normal(matches[0]) != normal(value):
+        raise InvalidReview("SOURCE_MISMATCH")
+    labels = (
+        ("Geplantes Schema", "Prüfschema")
+        if isinstance(edit, Medication)
+        else ("Diagnose",)
+    )
+    verified_rows = set()
+    for key in package.documents:
+        if key == document:
+            continue
+        for number, attachment in package.originals[key].items():
+            for label in labels:
+                for match in re.finditer(
+                    rf"^{label}\n([^\n]+)$", attachment, re.MULTILINE
+                ):
+                    if normal(match[1]) != normal(value):
+                        raise InvalidReview("SOURCE_MISMATCH")
+                    verified_rows.add((key, int(number), match.start(1), match.end(1)))
+    for fact in item.evidence:
+        # A truncated extraction is not a conflicting source if its own
+        # complete, independently checked attachment row matches the edit.
+        if any(
+            (fact.document, fact.page) == (key, page_number)
+            and start <= fact.offset
+            and fact.offset + len(fact.quote) <= end
+            for key, page_number, start, end in verified_rows
+        ):
+            continue
+        if (
+            fact.document != document
+            and fact.field in fields
+            and normal(str(fact.value)) != normal(fields[fact.field])
+        ):
+            raise InvalidReview("SOURCE_MISMATCH")
+    return {"document": document, "page": 1, "quote": matches[0]}
+
+
+def review_item(item: Finding, review: Review | None, package: Package) -> dict:
     result = {
         **item.model_dump(),
         "item": item.findingId.split(":")[1],
         "reviewState": "open",
         "humanValue": None,
         "selectedSource": None,
+        "amendment": None,
     }
     if not review:
+        return result
+    if review.edit is not None or review.action == "pending":
+        if (
+            review.weeks is not None
+            or review.source is not None
+            or result["item"] not in {"diagnosis", "drug_and_dose"}
+        ):
+            raise InvalidReview("INVALID_CORRECTION")
+        if review.action == "pending" and review.edit is None:
+            result.update(
+                status="unclear",
+                reasonCode="documentation_needed",
+                reviewState="pending",
+            )
+        elif review.action == "correct" and review.edit is not None:
+            result.update(
+                amendment=check_edit(package, item, review.edit),
+                status="present",
+                reasonCode="physician_transcription",
+                reviewState="corrected",
+            )
+        else:
+            raise InvalidReview("INVALID_CORRECTION")
         return result
     if review.weeks is not None:
         if (
@@ -271,15 +383,20 @@ async def translate(
         for fact in row["evidence"]:
             key = (row["findingId"], fact["value"])
             if fact["field"] in TRANSLATE and key not in expected:
+                try:
+                    wording = choices(fact["field"], fact["value"], request.language)
+                except ExtractionError:
+                    if fact["field"] not in {"dose", "diagnosis"}:
+                        raise
+                    # Keep an incomplete source literal visible for individual repair.
+                    continue
                 expected[key] = len(expected)
                 values.append(
                     {
                         "id": expected[key],
                         "field": fact["field"],
                         "value": fact["value"],
-                        "choices": choices(
-                            fact["field"], fact["value"], request.language
-                        ),
+                        "choices": wording,
                     }
                 )
         sections.append(
@@ -347,7 +464,7 @@ def reviewed_rows(package: Package, request: Presentation) -> list[dict]:
     for finding in findings:
         if finding.findingId == "B:publication" and "study" in request.model_fields_set:
             finding = apply_study(finding, request.study)
-        rows.append(review_item(finding, reviews.get(finding.findingId)))
+        rows.append(review_item(finding, reviews.get(finding.findingId), package))
     if request.confirmed and any(
         row["status"] != "present"
         or row["reviewState"] not in {"accepted", "corrected"}

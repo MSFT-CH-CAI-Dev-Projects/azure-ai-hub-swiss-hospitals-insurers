@@ -1,6 +1,7 @@
 import type { Language } from "../messages";
 
 const de = {
+  pending: "Beleg ausstehend", sourceMismatch: "Die Korrektur stimmt nicht mit dem Originalfeld oder den Beilagen überein. Prüfen Sie die Quelle oder erfassen Sie eine unbelegte Änderung.",
   previewGroup: "Unauffällige Angaben prüfen", acceptGroup: "Gruppe annehmen",
   groupHint: "Nur unveränderte Angaben mit Belegen. Ausnahmen und bisherige Entscheidungen bleiben unberührt. Die Freigabe erfolgt separat.",
   disagreement: "Grund für die Ablehnung des Hinweises (optional)", stillOpen: "Der Prüfpunkt bleibt offen. Eine Notiz ist kein Beleg.",
@@ -40,6 +41,7 @@ export type Copy = typeof de;
 export const copy: Record<Language, Copy> = {
   de,
   fr: {
+    pending: "Justificatif requis", sourceMismatch: "La correction diffère de l’original ou des annexes. Vérifiez la source ou indiquez une modification non documentée.",
     previewGroup: "Vérifier les données sans anomalie", acceptGroup: "Accepter le groupe",
     groupHint: "Uniquement les données inchangées et étayées. Les exceptions et les décisions précédentes restent intactes. La confirmation est distincte.",
     disagreement: "Motif du désaccord avec la suggestion (facultatif)", stillOpen: "Le point reste ouvert. Une note ne constitue pas une preuve.",
@@ -73,6 +75,7 @@ export const copy: Record<Language, Copy> = {
     ready: "Marquer comme prêt", done: "Vérifié · prêt, non envoyé", next: "Prochain point à vérifier",
   },
   it: {
+    pending: "Prova in sospeso", sourceMismatch: "La correzione è diversa dall’originale o dagli allegati. Verificare la fonte o registrare una modifica non documentata.",
     previewGroup: "Verifica i dati senza anomalie", acceptGroup: "Accetta il gruppo",
     groupHint: "Solo dati invariati e documentati. Le eccezioni e le scelte precedenti restano invariate. La conferma è separata.",
     disagreement: "Motivo del disaccordo con il suggerimento (facoltativo)", stillOpen: "Il punto resta aperto. Una nota non è una prova.",
@@ -106,6 +109,7 @@ export const copy: Record<Language, Copy> = {
     ready: "Segna come pronto", done: "Verificato · pronto, non inviato", next: "Prossimo punto da verificare",
   },
   en: {
+    pending: "Evidence needed", sourceMismatch: "The correction differs from the original field or attachments. Check the source or record an undocumented change.",
     previewGroup: "Review supported findings", acceptGroup: "Accept group",
     groupHint: "Only unchanged findings with evidence. Exceptions and earlier decisions stay untouched. Confirm readiness separately.",
     disagreement: "Reason for disagreeing with the suggestion (optional)", stillOpen: "This item remains open. A note is not evidence.",
