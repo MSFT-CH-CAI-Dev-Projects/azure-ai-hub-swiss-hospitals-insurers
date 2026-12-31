@@ -2,6 +2,7 @@ import type { DemoProps, Perspective, Registration } from "../catalog";
 import type { CompletedStep } from "../completed";
 import { swissDate } from "../format";
 import { languages, type Language } from "../messages";
+import { Origin } from "../Origin";
 import type { Case, Finding, Study, View } from "./api";
 import { copy } from "./copy";
 import { Evidence } from "./Evidence";
@@ -77,8 +78,12 @@ function Detail({ id, step, language, perspective }: DemoProps & { id: string; s
   const e = exampleCopy[language];
   const attachment = { study: run.study };
   if (id === "letter") return <Evidence group={group} language={language} />;
-  if (id === "layout") return <p className="ocr-text" lang="fr">{run.layout.content}</p>;
+  if (id === "layout") return <>
+    <Origin language={language} kind="read" />
+    <p className="ocr-text" lang="fr">{run.layout.content}</p>
+  </>;
   if (id === "study") return <>
+    <Origin language={language} kind="rule" />
     <blockquote lang="fr">{run.study.quote}</blockquote>
     <Evidence group={group} language={language} attachment={attachment} />
   </>;
@@ -99,11 +104,14 @@ function Detail({ id, step, language, perspective }: DemoProps & { id: string; s
         if (id === "review" && i !== 7 && i !== 8) return null;
         if (factsOnly && !row.evidence.length) return null;
         const changed = corrected && before.rows[i]!.status !== row.status;
+        if (changed && row.item === "publication" && row.status === "present") row.reasonCode = "citation_matched";
         return (
           <details key={entry.findingId} open={changed || row.status === "missing"}>
             <summary>{t.items[i]}{!factsOnly && ` · ${t[row.status]}`}{corrected && ` · ${t[row.reviewState]}`}</summary>
             {changed && <p>{e.original}: {t[before.rows[i]!.status]} → {e.after}: {t[row.status]}</p>}
-            {factsOnly ? <p>{entry.formValue}</p> : id !== "checks" && <Values row={row} language={language} />}
+            {id === "checks" ? <Origin language={language} kind="rule" /> :
+              factsOnly ? <div className="value-line"><p>{entry.formValue}</p><Origin language={language} kind="ai" /></div>
+                : <Values row={row} language={language} recorded />}
             <Evidence row={row} group={group} language={language} attachment={corrected ? attachment : undefined} />
           </details>
         );

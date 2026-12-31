@@ -11,6 +11,8 @@
 !src/frontends/hub/src/**/*.css
 !src/frontends/hub/src/architecture/00819-icon-service-Form-Recognizers.svg
 !src/frontends/hub/src/architecture/03438-icon-service-Azure-OpenAI.svg
+!src/frontends/hub/src/architecture/02989-icon-service-Container-Apps-Environments.svg
+!src/frontends/hub/src/architecture/035746832-icon-service-AI-Foundry.svg
 !src/backends/hub-api/pyproject.toml
 !src/backends/hub-api/uv.lock
 !src/backends/hub-api/src/hub_api/**/*.py
