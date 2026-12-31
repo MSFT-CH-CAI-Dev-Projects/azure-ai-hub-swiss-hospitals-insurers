@@ -7,6 +7,8 @@ import { swissDate, swissTime } from "../format";
 import { messages, type Language } from "../messages";
 import { casesUrl, eligibleRows, pdfUrl, request, RequestError, type Case, type Finding, type Review } from "./api";
 import { copy, type Copy } from "./copy";
+import { Correction, Practice } from "./Correction";
+import { corrections } from "./correctionCopy";
 import { Evidence } from "./Evidence";
 import { stages } from "./stages";
 import { outcomes } from "./outcomes";
@@ -26,7 +28,8 @@ export function Values({ row, language, review, recorded = false }: {
   row: Finding; language: Language; review?: Review; recorded?: boolean;
 }) {
   const t = copy[language];
-  const explanation = reason(row, t);
+  const edit = corrections[language];
+  const explanation = row.reviewState === "pending" ? edit.pending : reason(row, t);
   const weeks = row.evidence.find((fact) => fact.field === "weeks");
   const formValue = weeks && row.formValue === String(weeks.value) ? `${row.formValue} ${t.weeks}` : row.formValue;
   const g = guides[language];
@@ -40,7 +43,17 @@ export function Values({ row, language, review, recorded = false }: {
   }
   return (
     <div className="finding-values">
-      {formValue && extracted(formValue, t.original)}
+      {row.amendment && <div className="value-line">
+        <p><span>{edit.current}</span><strong lang={row.amendment.document === "physician_letter.pdf" ? "fr" : "de"}>{row.amendment.quote}</strong></p>
+        <Origin kind="human" language={language} />
+      </div>}
+      {review?.verbal && <div className="value-line">
+        <p><span>{edit.verbal}</span>{"diagnosis" in review.verbal ? review.verbal.diagnosis :
+          `${review.verbal.drug} · ${review.verbal.mg} mg · ${edit.interval}: ${review.verbal.interval}`}</p>
+        <Origin kind="human" language={language} />
+      </div>}
+      {formValue && extracted(formValue, row.amendment || row.reviewState === "pending" ? edit.original : t.original)}
+      {!formValue && (row.amendment || row.reviewState === "pending") && <p>{edit.noValue}</p>}
       {row.otherValue && extracted(row.otherValue, t.attached)}
       {explanation && <div className="value-line"><p>{explanation}</p><Origin kind="rule" language={language} /></div>}
       {row.status === "conflict" && !explanation && <div className="value-line">
@@ -61,8 +74,8 @@ export function Values({ row, language, review, recorded = false }: {
   );
 }
 
-function Actions({ row, language, change, originalStatus }: {
-  row: Finding; language: Language; change: Change; originalStatus: Finding["status"];
+function Actions({ row, language, change, originalStatus, review }: {
+  row: Finding; language: Language; change: Change; originalStatus: Finding["status"]; review?: Review;
 }) {
   const t = copy[language];
   const labels = messages[language];
@@ -72,6 +85,8 @@ function Actions({ row, language, change, originalStatus }: {
       row.evidence.some((fact) => fact.field === "ecog" && fact.document === key));
   return (
     <>
+      {(row.item === "drug_and_dose" || row.item === "diagnosis") &&
+        <Correction {...{ row, review, language, change }} />}
       {row.item === "first_assessment" && (row.status === "present" || row.status === "missing") && (
         <form onSubmit={(event) => {
           event.preventDefault();
@@ -95,7 +110,9 @@ function Actions({ row, language, change, originalStatus }: {
         </div>
       )}
       <div className="review-actions">
-        {conflict ? <>
+        {row.amendment || row.reviewState === "pending" ?
+          <button type="button" onClick={() => change({ withdraw: findingId })}>{corrections[language].withdraw}</button>
+        : conflict ? <>
           <button type="button" onClick={() => change({ review: { findingId, action: "accept", source: "request_form.pdf" } })}>{t.keep}</button>
           <button type="button" onClick={() => change({ review: { findingId, action: "correct", source: "course_sheet.pdf" } })}>{t.useReport}</button>
         </> : row.status === "present" && row.evidence.length > 0 &&
@@ -163,7 +180,7 @@ function Outcome({ rows, group, language, live, resume, switchTo }: {
   useEffect(() => { heading.current?.focus(); }, []);
   const { confirmed, attachment } = live.state!;
   const open = rows.filter(unresolved);
-  const changes = rows.filter(row => row.humanValue !== null || row.reasonCode === "citation_matched");
+  const changes = rows.filter(row => row.amendment || row.humanValue !== null || row.reasonCode === "citation_matched");
   const remaining = rows.filter(row => row.reviewState === "open").length;
   return (
     <section className="outcome">
@@ -187,9 +204,10 @@ function Outcome({ rows, group, language, live, resume, switchTo }: {
           {changes.length > 0 && <h3>{text.changes}</h3>}
           {changes.map(row => (
             <details key={row.findingId}>
-              <summary>{t.items[rows.indexOf(row)]} · {row.selectedSource
+              <summary>{t.items[rows.indexOf(row)]} · {row.amendment ? row.amendment.quote : row.selectedSource
                 ? `ECOG ${row.humanValue} · ${t.files[row.selectedSource]}`
                 : row.humanValue !== null ? `${row.humanValue} ${t.weeks}` : text.study}</summary>
+              <Origin kind={row.reasonCode === "citation_matched" ? "rule" : "human"} language={language} />
               <Evidence {...{ row, group, language, attachment }} />
             </details>
           ))}
@@ -270,7 +288,8 @@ function Hospital({ group, language, live, selection, select, switchTo }: {
           </div>
           <Evidence row={row} group={group} language={language} attachment={state.attachment} />
           <fieldset disabled={!!pending}>
-            <Actions key={`${row.findingId}:${row.humanValue}:${row.reviewState}`} row={row} language={language}
+            <Actions key={`${row.findingId}:${row.humanValue}:${row.reviewState}:${review?.time.getTime()}`}
+              row={row} language={language} review={review}
               originalStatus={state.snapshot.findings[index]!.status} change={(action) => {
               check(false);
               select(index);
@@ -413,6 +432,7 @@ function CasePane({ group, language, perspective, onDenied, picker, index, switc
         <button type="button" className="action" onClick={state && !live.stale ? live.retry : live.analyse}>
           {live.stale ? t.rerun : error ? shared.retry : t.analyse}
         </button>
+        {preparing && group.caseId === "B" && perspective === "hospital" && <Practice language={language} />}
         {preparing && <Flow nodes={guides[language].architecture.slice(0, 3)} label={shared.guide.services} />}
       </>}
       {view && !waiting && <>

@@ -294,6 +294,14 @@ def test_study_uses_the_selected_bytes_not_the_filename(version):
         assert actual.quote == expected["evidence"]["quote"]
 
 
+def test_study_with_matching_title_but_different_regimen_is_not_usable():
+    page = json.loads((FIXTURES / "pages.json").read_bytes())["B"][
+        "physician_letter.pdf"
+    ]["1"]
+    assert read_study(STUDY.read_bytes(), page) is not None
+    assert read_study(STUDY.read_bytes(), page.replace("120 mg", "140 mg")) is None
+
+
 def test_study_page_is_one_based_and_ambiguous_or_image_only_is_unreadable():
     scan = FIXTURES / "D/course_sheet.pdf"
     assert read_study(scan.read_bytes()) is None

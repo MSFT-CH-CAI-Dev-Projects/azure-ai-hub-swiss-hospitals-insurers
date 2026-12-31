@@ -44,6 +44,7 @@ export function Evidence({ row, group, language, attachment }: {
   const t = copy[language];
   const study = row?.item === "publication" ? attachment?.study : null;
   const evidence = [...(row?.evidence ?? [])];
+  if (row?.amendment) evidence.unshift({ ...row.amendment, field: "correction", value: row.amendment.quote });
   const label = (page: Page) => `${t.files[page.document]} · ${t.page} ${page.page}`;
   const pages = row?.checkedPages ?? group.documents.flatMap((doc) =>
     Array.from({ length: doc.pageCount }, (_, i) => ({ document: doc.key, page: i + 1 })));

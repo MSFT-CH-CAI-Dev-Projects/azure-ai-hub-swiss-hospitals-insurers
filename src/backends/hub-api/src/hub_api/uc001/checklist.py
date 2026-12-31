@@ -347,6 +347,14 @@ def missing_observations(
 def outcome(rule: Rule, facts: list[Fact], uncertain: bool) -> tuple[str, str]:
     if uncertain:
         return "unclear", "unverified_evidence"
+    if any(
+        f.field == "dose"
+        and not re.fullmatch(
+            r"\d+ mg (?:alle \d+ Wochen|toutes les \d+ semaines)", str(f.value)
+        )
+        for f in facts
+    ):
+        return "unclear", "incomplete_dose"
     for field in rule.compare:
         if len({f.value for f in facts if f.field == field}) > 1:
             return "conflict", "different_values"

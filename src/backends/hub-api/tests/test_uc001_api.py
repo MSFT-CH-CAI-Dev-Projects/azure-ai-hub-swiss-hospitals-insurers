@@ -379,6 +379,102 @@ def test_insurer_preview_requires_all_items_reviewed_and_confirmation(client):
     assert client.post(endpoint, json=request).status_code == 422
 
 
+@pytest.mark.parametrize(
+    "case,edit,expected",
+    [
+        (
+            "A",
+            {"drug": "Examplimab", "mg": 200, "interval": 3},
+            "Examplimab, 200 mg alle 3 Wochen",
+        ),
+        (
+            "B",
+            {"drug": "Exempline B", "mg": 120, "interval": 3},
+            "Exempline B, 120 mg toutes les 3 semaines",
+        ),
+        (
+            "B",
+            {"diagnosis": "carcinome fictif de sous-type De\u0301mo-B"},
+            "carcinome fictif de sous-type Démo-B",
+        ),
+    ],
+)
+def test_correction_uses_original_field_even_when_extraction_missed_it(
+    client, model, case, edit, expected
+):
+    index = 3 if "diagnosis" in edit else 0
+    facts = [
+        f for f in proposed(case)[1] if f.field not in {"drug", "dose", "diagnosis"}
+    ]
+    snapshot = presentation.seal(evaluate(case, facts)).model_dump(mode="json")
+    original = snapshot["findings"][index]
+    request = {
+        **CONTEXT,
+        "snapshot": snapshot,
+        "perspective": "hospital",
+        "reviews": [
+            {"findingId": original["findingId"], "action": "correct", "edit": edit}
+        ],
+    }
+    row = client.post(f"{CASES}/{case}/review", json=request).json()["updates"][index]
+    assert row["reviewState"] == "corrected" and row["status"] == "present"
+    assert " ".join(row["amendment"]["quote"].split()) == expected
+    assert row["amendment"]["page"] == 1
+    model.assert_not_awaited()
+    draft = client.post(
+        f"{CASES}/{case}/present", json={**request, "perspective": "insurer"}
+    ).json()
+    revised = draft["findings"][index]
+    assert revised["amendment"] == row["amendment"]
+    assert revised["evidence"] == original["evidence"] == []
+    assert original["findingId"] not in draft["sheet"]["openPoints"]
+    assert expected not in model.await_args.args[-1]
+
+
+@pytest.mark.parametrize("route", ["review", "present"])
+def test_reject_unsupported_corrections_and_keep_verbal_changes_open(
+    client, model, route
+):
+    request = {**body("B"), "perspective": "hospital"}
+    base = {"findingId": "B:drug_and_dose", "action": "correct"}
+    drug = {"drug": "Exempline B", "mg": 120, "interval": 3}
+    endpoint = f"{CASES}/B/{route}"
+    for review in [
+        {**base, "edit": {**drug, "mg": 12}},
+        {**base, "edit": {**drug, "interval": 9}},
+        {**base, "edit": {**drug, "drug": "Exempline"}},
+        {**base, "edit": drug, "weeks": 9},
+        {**base, "edit": drug, "action": "pending"},
+        {**base, "edit": drug, "findingId": "B:publication"},
+        {**base, "edit": {"diagnosis": "Exempline B"}, "findingId": "B:diagnosis"},
+    ]:
+        response = client.post(endpoint, json={**request, "reviews": [review]})
+        assert response.status_code == 422 and "Exempline" not in response.text
+    model.assert_not_awaited()
+    request["reviews"] = [{**base, "action": "pending"}]
+    result = client.post(endpoint, json=request).json()
+    row = result["updates" if route == "review" else "findings"][0]
+    assert row["reviewState"] == "pending" and row["status"] == "unclear"
+    assert row["amendment"] is None
+
+
+def test_verbal_change_blocks_confirmation_even_if_every_other_item_is_reviewed(client):
+    request = body("A")
+    request["reviews"] = [
+        {"findingId": row["findingId"], "action": "accept"}
+        for row in request["snapshot"]["findings"]
+    ]
+    request["reviews"][0]["action"] = "pending"
+    preview = client.post(CASES + "/A/present", json=request).json()
+    assert preview["sheet"]["openPoints"] == ["A:drug_and_dose"]
+    assert (
+        client.post(
+            CASES + "/A/present", json={**request, "confirmed": True}
+        ).status_code
+        == 422
+    )
+
+
 def test_hospital_review_checks_the_package_without_translation(client, model):
     endpoint = CASES + "/B/review"
     request = body("B")
@@ -395,6 +491,67 @@ def test_hospital_review_checks_the_package_without_translation(client, model):
     request["snapshot"]["findings"][8]["status"] = "present"
     assert client.post(endpoint, json=request).status_code == 409
     model.assert_not_awaited()
+
+
+@pytest.mark.parametrize(
+    "field,partial,edit,index",
+    [
+        ("dose", "200 mg", {"drug": "Examplimab", "mg": 200, "interval": 3}, 0),
+        (
+            "diagnosis",
+            "Metastasiertes Karzinom",
+            {"diagnosis": "Metastasiertes Karzinom, fiktiver Subtyp Demo-A"},
+            3,
+        ),
+    ],
+)
+def test_truncated_attachment_does_not_overrule_matching_originals(
+    client, field, partial, edit, index
+):
+    facts = [
+        fact.model_copy(update={"value": partial})
+        if fact.field == field and fact.document == "course_sheet.pdf"
+        else fact
+        for fact in proposed("A")[1]
+    ]
+    request = {**body("A"), "perspective": "hospital"}
+    request["snapshot"] = presentation.seal(evaluate("A", facts)).model_dump(
+        mode="json"
+    )
+    original = request["snapshot"]["findings"][index]
+    assert any(f["value"] == partial for f in original["evidence"])
+    request["reviews"] = [
+        {"findingId": original["findingId"], "action": "correct", "edit": edit}
+    ]
+    for route, rows in (("review", "updates"), ("present", "findings")):
+        result = client.post(CASES + "/A/" + route, json=request).json()[rows][index]
+        assert result["status"] == "present" and result["amendment"]
+        if route == "present":
+            assert result["evidence"] == original["evidence"]
+
+
+def test_partial_dose_remains_visible_and_can_be_repaired(client):
+    facts = [
+        fact.model_copy(update={"value": "120 mg"}) if fact.field == "dose" else fact
+        for fact in proposed("B")[1]
+    ]
+    request = body("B")
+    request["snapshot"] = presentation.seal(evaluate("B", facts)).model_dump(
+        mode="json"
+    )
+    endpoint = CASES + "/B/present"
+    before = client.post(endpoint, json=request).json()["findings"][0]
+    assert before["status"] == "unclear" and "120 mg" in before["formValue"]
+    request["reviews"] = [
+        {
+            "findingId": "B:drug_and_dose",
+            "action": "correct",
+            "edit": {"drug": "Exempline B", "mg": 120, "interval": 3},
+        }
+    ]
+    after = client.post(endpoint, json=request).json()["findings"][0]
+    assert after["status"] == "present" and after["evidence"] == before["evidence"]
+    assert "3 semaines" in " ".join(after["amendment"]["quote"].split())
 
 
 @pytest.mark.parametrize("route", ["review", "present"])

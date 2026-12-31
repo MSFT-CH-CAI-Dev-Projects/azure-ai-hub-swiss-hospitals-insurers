@@ -8,15 +8,20 @@ export type Case = {
   documents: { key: DocumentKey; pageCount: number; language: string }[];
   availableAttachments: { key: DocumentKey }[];
 };
-export type Decision = { findingId: string; action: "accept" | "correct" | "dismiss"; weeks?: number; source?: DocumentKey };
-export type Review = { decision: Decision; time: Date; reason?: string };
+export type Edit = { drug: string; mg: number; interval: number } | { diagnosis: string };
+export type Decision = {
+  findingId: string; action: "accept" | "correct" | "dismiss" | "pending";
+  weeks?: number; source?: DocumentKey; edit?: Edit;
+};
+export type Review = { decision: Decision; time: Date; reason?: string; verbal?: Edit };
 export type Study = { title: string; year: number; page: number; quote: string };
 export type Attachment = { study: Study | null; file?: File };
 export type Update = {
   findingId: string;
   status: "present" | "missing" | "unclear" | "conflict";
   reasonCode: string;
-  reviewState: "accepted" | "corrected" | "dismissed" | "open";
+  reviewState: "accepted" | "corrected" | "dismissed" | "open" | "pending";
+  amendment?: (Page & { quote: string }) | null;
   humanValue: number | null;
   selectedSource: DocumentKey | null;
 };
@@ -61,7 +66,7 @@ export const pdfUrl = (id: string, key: DocumentKey) =>
   `${casesUrl}/${encodeURIComponent(id)}/documents/${encodeURIComponent(key)}`;
 
 export class RequestError extends Error {
-  constructor(public code: "stale" | "invalidPdf" | "failed" | "forbidden", public warning = false) {
+  constructor(public code: "stale" | "invalidPdf" | "failed" | "forbidden" | "sourceMismatch", public warning = false) {
     super(code);
   }
 }
@@ -85,6 +90,7 @@ export async function request<T>(url: string, signal: AbortSignal, body?: object
   const data = await response.json();
   signal.throwIfAborted();
   if (!response.ok) {
+    if (response.status === 422 && data.detail === "SOURCE_MISMATCH") throw new RequestError("sourceMismatch");
     if (response.status === 409 && data.detail === "STALE_SNAPSHOT") throw new RequestError("stale");
     if (url.endsWith("/study") && [413, 422].includes(response.status)) throw new RequestError("invalidPdf");
     throw new RequestError("failed", data.deletionWarning === true);

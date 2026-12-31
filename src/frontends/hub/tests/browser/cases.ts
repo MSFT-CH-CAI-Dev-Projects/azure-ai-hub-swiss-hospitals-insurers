@@ -11,7 +11,9 @@ type Answer = {
   reasonCode?: string; values: Record<string, unknown>;
 };
 
-export async function openWorkspace(page: Page, options: { changeDiagnosisOnRerun?: boolean; unreadable?: boolean } = {}) {
+export async function openWorkspace(page: Page, options: {
+  changeDiagnosisOnRerun?: boolean; unreadable?: boolean; missedDose?: boolean;
+} = {}) {
   const calls: string[] = [];
   await page.route("**/api/demos", (route) => route.fulfill({
     json: [{ id: "uc-001", perspectives: ["hospital", "insurer"] }],
@@ -26,6 +28,10 @@ export async function openWorkspace(page: Page, options: { changeDiagnosisOnReru
       contentType: "application/pdf",
     });
     const data = JSON.parse(readFileSync(`${root}/expected/${id}.json`, "utf8"));
+    if (options.missedDose && id === "B") {
+      data.findings.drug_and_dose.status = "unclear";
+      data.findings.drug_and_dose.evidence = [];
+    }
     if (options.unreadable && id === "D") {
       data.findings.therapy_history.status = "unclear";
       data.findings.therapy_history.reasonCode = "course_unreadable";
@@ -57,21 +63,26 @@ export async function openWorkspace(page: Page, options: { changeDiagnosisOnReru
     } } });
     expect(body.snapshot.caseId).toBe(id);
     expect(body).not.toHaveProperty("notes");
+    if (body.reviews.some((r: Decision) => r.edit && "mg" in r.edit && r.edit.mg !== 120)) {
+      return route.fulfill({ status: 422, json: { detail: "SOURCE_MISMATCH" } });
+    }
     if (body.study) expect(Object.keys(body.study).sort()).toEqual(["title", "year"]);
     const findings = Object.entries<Answer>(data.findings).map(([item, answer]) => {
       const findingId = `${id}:${item}`;
-      const edit = body.reviews.find((d: Decision) => d.findingId === findingId);
+      const edit: Decision | undefined = body.reviews.find((d: Decision) => d.findingId === findingId);
       if (edit) expect(edit).not.toHaveProperty("time");
       const evidence = evidenceFor(item, answer);
       const humanValue = edit?.weeks ?? evidence.find((x) => x.document === edit?.source)?.ecog ?? null;
-      const resolved = humanValue !== null || (item === "publication" && body.study);
+      const resolved = humanValue !== null || !!edit?.edit || (item === "publication" && body.study);
       return {
         findingId, item, evidence, humanValue, selectedSource: edit?.source ?? null,
-        status: resolved ? "present" : answer.status,
+        amendment: edit?.edit ? { document: group.documents[0]!.key, page: 1,
+          quote: "diagnosis" in edit.edit ? edit.edit.diagnosis : `${edit.edit.drug}, ${edit.edit.mg} mg toutes les ${edit.edit.interval} semaines` } : null,
+        status: edit?.action === "pending" ? "unclear" : resolved ? "present" : answer.status,
         reasonCode: item === "publication" && body.study ? "citation_matched" : answer.reasonCode ?? "verified",
         formValue: evidence[0]?.quote ?? null, otherValue: evidence[1]?.quote ?? null,
         checkedPages,
-        reviewState: !edit ? "open" : edit.action === "correct" ? "corrected" :
+        reviewState: !edit ? "open" : edit.action === "pending" ? "pending" : edit.action === "correct" ? "corrected" :
           edit.action === "accept" ? "accepted" : "dismissed",
       };
     });

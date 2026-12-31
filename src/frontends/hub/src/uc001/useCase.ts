@@ -2,10 +2,11 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { DemoProps } from "../catalog";
 import {
   casesUrl, checkView, eligibleRows, payload, request, RequestError, type Attachment, type Decision, type LiveCase,
-  type Study, type Update, type View,
+  type Edit, type Study, type Update, type View,
 } from "./api";
 
-type Action = { review: Decision } | { group: string[] } | { attach: true; file?: File } | { confirm: boolean };
+export type Action = { review: Decision; verbal?: Edit } | { withdraw: string } | { group: string[] } |
+  { attach: true; file?: File } | { confirm: boolean };
 type Job = "analysing" | "presenting" | "checking" | "study";
 
 export function useCase(caseId: string, { language, perspective }: DemoProps) {
@@ -124,11 +125,14 @@ export function useCase(caseId: string, { language, perspective }: DemoProps) {
         next.reviews = [...state.reviews, ...eligible.map(({ findingId }) => ({
           decision: { findingId, action: "accept" as const }, time,
         }))];
+      } else if ("withdraw" in action) {
+        next.individualOnly = new Set([...state.individualOnly, action.withdraw]);
+        next.reviews = state.reviews.filter(r => r.decision.findingId !== action.withdraw);
       } else if ("review" in action) {
         const decision = action.review;
         next.reviews = [
           ...state.reviews.filter((r) => r.decision.findingId !== decision.findingId),
-          { decision, time: new Date() },
+          { decision, time: new Date(), verbal: action.verbal },
         ];
       } else if ("attach" in action) {
         const { file } = action;
