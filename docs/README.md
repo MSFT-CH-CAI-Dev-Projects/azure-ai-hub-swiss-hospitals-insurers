@@ -45,7 +45,7 @@ Run the [infrastructure checks](../infra/README.md#local-checks) from the root t
 
 Build the frontend first using the commands above. From `src/backends/hub-api/`, run `uv run --locked python dev.py --presenter` and open [the hub](http://127.0.0.1:8000/). Select [UC-001](http://127.0.0.1:8000/demos/uc-001) and explore the completed example without Azure calls. Switch between German, French, Italian and English in the header. For a billable live run, use the authorised evaluator's [Document Intelligence](azure-setup.md#uc-001-document-intelligence) and [model settings](azure-setup.md#uc-001-extraction) with `AZURE_TOKEN_CREDENTIALS=AzureCliCredential`. Rebuild after frontend changes.
 
-The Playwright suite starts its own loopback server on port 4173. It exercises a populated catalog and both perspectives with [test-only registrations](../src/frontends/hub/tests/browser/fixture.tsx). These are not included in the deployed image.
+The Playwright suite starts its own loopback server on port 4173. If that port is occupied, select a free port with `HUB_TEST_PORT=44173 npm run test:browser` rather than reusing another server. The suite exercises the UC-001 registration and [test-only workspaces](../src/frontends/hub/tests/browser/fixture.tsx) with offline responses. Test workspaces are not included in the deployed image. For the separate signed-in walkthrough see [UC-001 evaluation](azure-setup.md#uc-001-evaluation).
 
 The [development entry point](../src/backends/hub-api/dev.py) binds only to `127.0.0.1`. Without `--presenter` it returns 401. With the flag it uses one fixed fictional presenter, ignores incoming identity headers and grants no Azure permissions. Do not forward the port or expose it through a tunnel. Stop with Ctrl+C.
 
