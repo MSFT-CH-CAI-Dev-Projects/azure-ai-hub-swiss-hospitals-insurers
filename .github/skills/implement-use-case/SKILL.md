@@ -61,7 +61,7 @@ Check the spec against this list and show the user a table with one row per chec
 | Open questions | Each is answered in the spec, or the user accepts a stated assumption for the demo. None of them could change what the demo shows. |
 | Acceptance criteria | Each can be observed with synthetic inputs. Include source links, visible perspective, synthetic data notice, selected language, "Run live" and "Explore a completed run" (HUB-020). |
 | Synthetic cases | "Synthetic data to prepare" lists every case, including a handover or no finding, and names a completed example with inputs, processing steps, sources and results. |
-| Presenter walkthrough | The demo explains the business problem without service jargon, identifies the people and their visible data, and gives a next action or clear stopping point for each case. The technical explanation matches the real processing path (HUB-021). |
+| Presenter walkthrough | The process comparison, technical diagram and sample end screen let a newcomer explain the problem, responsible roles, origin of each value, actual processing and remaining decisions. An unresolved stop looks different from completion (HUB-003, HUB-004, HUB-021). |
 | Azure | A quick Microsoft Learn check finds no blocker for the candidate building blocks, or the user accepts the gap. The detailed check happens in stage 2. |
 | Hub dependencies | The hub requirements the demo depends on are Agreed or Implemented, and the decisions are Accepted, for example sign-in and region. |
 | Critique | No point makes the demo misleading. Each point is handled in the spec or noted as a risk for the plan. |

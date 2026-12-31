@@ -1,6 +1,6 @@
-# Persistent demo state
+# Saving runs across sessions
 
-**Revisit:** When presenters ask to keep their work across sessions or devices. Not planned for now.
+**Revisit:** Only after the first hub version and all catalogued use cases are implemented. Until then, live work stays in the current tab. Reviewed examples are not saved presenter sessions.
 
 ## Idea
 

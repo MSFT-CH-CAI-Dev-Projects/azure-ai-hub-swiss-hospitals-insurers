@@ -2,10 +2,11 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { DemoProps } from "../catalog";
 import {
   casesUrl, checkView, eligibleRows, payload, request, RequestError, type Attachment, type Decision, type LiveCase,
-  type Study, type Update, type View,
+  type Edit, type Study, type Update, type View,
 } from "./api";
 
-type Action = { review: Decision } | { group: string[] } | { attach: true; file?: File } | { confirm: boolean };
+export type Action = { review: Decision; verbal?: Edit } | { withdraw: string } | { group: string[] } |
+  { attach: true; file?: File } | { confirm: boolean };
 type Job = "analysing" | "presenting" | "checking" | "study";
 
 export function useCase(caseId: string, { language, perspective }: DemoProps) {
@@ -15,6 +16,7 @@ export function useCase(caseId: string, { language, perspective }: DemoProps) {
   const [error, setError] = useState<RequestError>();
   const [stale, markStale] = useState(false);
   const [stopped, stop] = useState(false);
+  const [inspecting, inspect] = useState(false);
   const [failedView, setFailedView] = useState<string>();
   const current = useRef<{ job: Job; controller: AbortController } | null>(null);
   const selectedStudy = useRef<Attachment | undefined>(undefined);
@@ -92,15 +94,17 @@ export function useCase(caseId: string, { language, perspective }: DemoProps) {
 
   const view = state?.view?.language === language && state.view.perspective === perspective
     ? state.view : undefined;
+  const canRecap = perspective === "insurer" && state?.confirmed && state.examinerReviewed && !stale && !pending;
+  const finished = canRecap && !inspecting;
   useEffect(() => {
-    if (!state || view || pending || stale || error?.code === "forbidden" || failedView === contextKey) return;
+    if (!state || finished || view || pending || stale || error?.code === "forbidden" || failedView === contextKey) return;
     void run("presenting", async (signal) => {
       const context = { language, perspective };
       const translated = await request<View>(`${path}/present`, signal, payload(state, context));
       checkView(translated, state, context);
       return { ...state, view: translated };
     });
-  }, [state, view, language, perspective, path, pending, failedView, contextKey, stale]);
+  }, [state, view, language, perspective, path, pending, failedView, contextKey, stale, finished]);
 
   function explain(findingId: string, reason: string) {
     if (pending || stale || perspective !== "hospital") return;
@@ -124,11 +128,14 @@ export function useCase(caseId: string, { language, perspective }: DemoProps) {
         next.reviews = [...state.reviews, ...eligible.map(({ findingId }) => ({
           decision: { findingId, action: "accept" as const }, time,
         }))];
+      } else if ("withdraw" in action) {
+        next.individualOnly = new Set([...state.individualOnly, action.withdraw]);
+        next.reviews = state.reviews.filter(r => r.decision.findingId !== action.withdraw);
       } else if ("review" in action) {
         const decision = action.review;
         next.reviews = [
           ...state.reviews.filter((r) => r.decision.findingId !== decision.findingId),
-          { decision, time: new Date() },
+          { decision, time: new Date(), verbal: action.verbal },
         ];
       } else if ("attach" in action) {
         const { file } = action;
@@ -163,10 +170,14 @@ export function useCase(caseId: string, { language, perspective }: DemoProps) {
   function markReviewed(checked: boolean) {
     if (state?.confirmed && !pending && !stale && view?.sheet?.preview === false) {
       setState({ ...state, examinerReviewed: checked });
+      inspect(false);
     }
   }
 
-  return { state, view: stale ? undefined : view, pending, started,
+  return { state, view: stale ? undefined : view, pending, started, finished, canRecap, inspect,
     error: view && failedView && error?.code === "failed" && !stale ? undefined : error,
-    change, explain, markReviewed, analyse, stale, stopped, stop, retry: () => setFailedView(undefined) };
+    change, explain, markReviewed, analyse, stale, stopped, stop, retry: () => {
+      if (failedView) setError(undefined);
+      setFailedView(undefined);
+    } };
 }

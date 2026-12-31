@@ -1,4 +1,4 @@
-import { Activity, useCallback, useEffect, useRef, useState } from "react";
+import { Activity, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import hero from "../../../../docs/assets/readme-hero.jpg";
 import { loadCatalog, type CatalogState, type Demo, type Perspective, type Registration } from "./catalog";
 import { Icon, LanguageSwitch, PerspectiveControl } from "./components";
@@ -31,7 +31,7 @@ function Catalog({ demos, language, open }: {
   const t = messages[language];
   return (
     <ul className="catalog-list">
-      {demos.map(({ id, copy, perspectives, services }) => (
+      {demos.map(({ id, copy, perspectives, services, guide }) => (
         <li key={id}>
           <button type="button" className="entry" onClick={() => open(`/demos/${id}`)}>
             <span className="entry-copy">
@@ -47,7 +47,15 @@ function Catalog({ demos, language, open }: {
           </button>
           {services.length > 0 && (
             <div className="entry-services">
-              <span>{services.slice(0, 3).join(" · ")}</span>
+              <figure className="service-line" aria-label={t.guide.services}>
+                {services.slice(0, 3).map((name, i) => {
+                  const icon = guide[language].architecture.find(node => node.label === name)?.icon;
+                  return <span key={name}>
+                    {i > 0 && <span aria-hidden="true">↔</span>}
+                    {icon && <img src={icon} alt="" />}{name}
+                  </span>;
+                })}
+              </figure>
               {services.length > 3 && (
                 <details>
                   <summary>+{services.length - 3} {t.moreServices}</summary>
@@ -104,6 +112,7 @@ export function Hub({ registry }: { registry: readonly Registration[] }) {
   const [roles, setRoles] = useState<Record<string, Perspective>>({});
   const [mode, setMode] = useState<Mode>("choose");
   const [started, setStarted] = useState<string[]>([]);
+  const [selection, setSelection] = useState<Record<string, number>>({});
   const [denied, setDenied] = useState(false);
   const onDenied = useCallback(() => {
     setStarted([]);
@@ -152,7 +161,7 @@ export function Hub({ registry }: { registry: readonly Registration[] }) {
     };
   }, [started]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (initial.current) {
       initial.current = false;
       window.history.replaceState(null, "");
@@ -205,7 +214,10 @@ export function Hub({ registry }: { registry: readonly Registration[] }) {
                 {demo.unreviewedDocuments && <p className="disclosure">{t.unreviewed}</p>}
                 <RunModes key={demo.id} demo={demo} language={language} perspective={perspective}
                   mode={mode === "live" && !hasLive ? "choose" : mode} choose={choose} started={hasLive}
-                  onDenied={onDenied} reset={() => {
+                  onDenied={onDenied} chooseCase={() => {
+                    setSelection({ ...selection, [demo.id]: (selection[demo.id] ?? 0) + 1 });
+                    choose("live");
+                  }} reset={() => {
                     setStarted(started.filter(id => id !== demo.id));
                     window.history.back();
                   }} />
@@ -220,6 +232,7 @@ export function Hub({ registry }: { registry: readonly Registration[] }) {
           {state.status === "ready" && state.demos.filter(item => started.includes(item.id)).map(item => (
             <Activity key={item.id} mode={demo === item && mode === "live" ? "visible" : "hidden"}>
               <item.view language={language} perspective={roles[item.id] ?? item.perspectives[0]} onDenied={onDenied}
+                selectionRequest={selection[item.id] ?? 0}
                 switchTo={role => {
                   if (item.perspectives.includes(role)) setRoles({ ...roles, [item.id]: role });
                 }} />

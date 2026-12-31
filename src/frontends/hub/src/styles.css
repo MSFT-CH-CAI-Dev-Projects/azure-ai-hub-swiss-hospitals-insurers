@@ -285,7 +285,7 @@ footer {
 .flow li > div { margin-bottom: var(--space-2); }
 .flow strong, .stage strong { font-weight: var(--weight-semibold); }
 .flow img { width: var(--space-6); height: var(--space-6); }
-.flow .icon, .architecture-panel button { margin-left: auto; }
+.flow .icon, .architecture-panel button:first-of-type { margin-left: auto; }
 .stage { margin-block: var(--space-4); }
 .stage strong, .architecture-panel h2 { font-size: var(--ui-title); }
 .stage p, .architecture-panel > p { color: var(--ink-secondary); margin-top: var(--space-2); }
@@ -299,20 +299,20 @@ html:has(.architecture-panel[open]) { overflow: hidden; }
 }
 .panel-heading .run-label { margin-top: var(--space-2); }
 .architecture-panel {
-  margin: 0 0 0 auto;
-  width: min(var(--measure-text), 100%);
-  height: 100svh;
-  max-height: none;
+  margin: auto;
+  width: min(var(--measure-wide), 96%);
+  max-height: 96svh;
   max-width: none;
   border: none;
+  border-radius: var(--radius-card);
   padding: 0 var(--space-5) var(--space-5);
   overscroll-behavior: contain;
   color: var(--ink);
   background: var(--surface);
 }
 .architecture-panel::backdrop { background: color-mix(in srgb, var(--ink) 35%, transparent); }
-.architecture-panel .flow { display: flex; flex-direction: column; }
-.architecture-panel .icon { transform: rotate(90deg); }
+.architecture-panel .panel-heading > div { flex-wrap: wrap; }
+.architecture-panel .panel-heading { z-index: 1; }
 .architecture-panel button { min-height: var(--control-height); color: var(--azure-text); }
 .mode-actions, .mode-actions button {
   display: flex;

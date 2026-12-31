@@ -4,10 +4,79 @@ import { messages } from "../../src/messages";
 import { copy } from "../../src/uc001/copy";
 import { stages } from "../../src/uc001/stages";
 import { outcomes } from "../../src/uc001/outcomes";
+import { corrections } from "../../src/uc001/correctionCopy";
 import { analyse, openWorkspace, root } from "./cases";
 
 const t = copy.de;
 const labels = messages.de;
+
+test("a separate correction exercise never enters the real request", async ({ page }) => {
+  const calls = await openWorkspace(page);
+  await page.getByRole("button", { name: /Fall B/ }).click();
+  for (const lang of ["de", "fr", "it", "en"] as const) {
+    await page.getByRole("button", { name: new RegExp(`^${lang.toUpperCase()} ·`) }).click();
+    await expect(page.locator(".practice:visible summary")).toHaveText(corrections[lang].practice);
+  }
+  await page.locator(".practice:visible summary").press("Enter");
+  await page.getByRole("spinbutton").fill("120");
+  await page.getByRole("button", { name: corrections.en.save }).click();
+  await expect(page.getByRole("status")).toContainText(corrections.en.match);
+  expect(calls).toEqual([]);
+  await page.getByRole("button", { name: copy.en.analyse }).click();
+  await expect(page.locator(".case-index:visible > p")).toContainText("0 / 11");
+  await expect(page.locator(".practice")).toHaveCount(0);
+});
+
+test("the physician repairs a missed dose against the original; verbal changes stay private", async ({ page }, info) => {
+  const requests: string[] = [];
+  page.on("request", req => requests.push(req.postData() ?? ""));
+  await openWorkspace(page, { missedDose: true });
+  await analyse(page, "B");
+  const form = page.locator(".correction:visible");
+  await form.locator("summary").press("Enter");
+  await form.getByLabel(corrections.de.drug).fill("Exempline B");
+  await form.getByLabel(corrections.de.amount).fill("12");
+  await form.getByLabel(corrections.de.interval).fill("3");
+  await form.getByRole("button").click();
+  await expect(page.getByRole("alert")).toContainText(t.sourceMismatch);
+  await form.getByLabel(corrections.de.amount).fill("120");
+  await form.getByRole("button").click();
+  const working = page.locator(".finding-values:visible");
+  await expect(working).toContainText("120 mg toutes les 3 semaines");
+  await expect(working).toContainText(corrections.de.noValue);
+  await page.locator(".evidence:visible blockquote button").first().click();
+  await expect(page.locator("dialog iframe")).toHaveAttribute("src", /physician_letter.pdf#page=1/);
+  await page.keyboard.press("Escape");
+  for (const lang of ["de", "fr"] as const) {
+    await page.getByRole("button", { name: new RegExp(`^${lang.toUpperCase()} ·`) }).click();
+    for (const role of ["hospital", "insurer"] as const) {
+      await page.locator(".perspectives button").nth(role === "hospital" ? 0 : 1).click();
+      await expect(page.locator(".finding-values:visible strong").first()).toContainText("120 mg");
+      await page.evaluate(() => window.scrollTo(0, 0));
+      await page.screenshot({path: info.outputPath(`${lang}-${role}-correction.png`),fullPage:true});
+    }
+  }
+  await page.getByRole("button", { name: messages.fr.hospital }).click();
+  await form.locator("summary").click();
+  await form.getByRole("combobox").selectOption("verbal");
+  await form.getByLabel(corrections.fr.drug).fill("Private synthetic change");
+  await form.getByLabel(corrections.fr.amount).fill("100");
+  await form.getByLabel(corrections.fr.interval).fill("3");
+  await form.getByRole("button").click();
+  await expect(working).toContainText("Private synthetic change");
+  await form.locator("summary").click();
+  await form.getByRole("combobox").selectOption("source");
+  await expect(form.getByLabel(corrections.fr.drug)).not.toHaveValue("Private synthetic change");
+  await expect(form.getByLabel(corrections.fr.amount)).toHaveValue("");
+  await page.getByRole("button", { name: messages.fr.insurer }).click();
+  await expect(page.locator(".insurer:visible")).toContainText(corrections.fr.pending);
+  await expect(page.locator(".insurer:visible")).not.toContainText("Private synthetic change");
+  expect(requests.join("")).not.toContain("Private synthetic change");
+  await page.getByRole("button", { name: messages.fr.hospital }).click();
+  await page.getByRole("button", { name: corrections.fr.withdraw }).click();
+  await expect(working).not.toContainText("Private synthetic change");
+  await expect(page.locator(".case-index:visible > p")).toContainText("0 / 11");
+});
 
 test("changed evidence needs fresh individual review after a stale run", async ({ page }) => {
   await openWorkspace(page, { changeDiagnosisOnRerun: true });
@@ -114,12 +183,16 @@ test("case cues precede analysis and the real waiting state hides earlier choice
   const pause = new Promise<void>(resolve => { finish = resolve; });
   await page.route("**/C/analyse", async route => { await pause; await route.fallback(); });
   await page.getByRole("button", { name: copy.en.analyse }).click();
-  await expect(page.getByRole("status")).toContainText(stages.en.analyse);
+  await expect(page.getByRole("status")).toContainText("Document Intelligence");
+  await expect(page.getByRole("status").locator("img")).toHaveCount(3);
   await expect(page.locator(".case-rail:visible, .evidence:visible")).toHaveCount(0);
   finish();
   await expect(page.locator(".case-detail:visible")).toBeVisible();
   await expect(page.locator(".case-rail:visible")).toHaveCount(0);
   await expect(page.locator(".stage:visible")).toContainText(stages.en.clarify);
+  await expect(page.locator(".finding-values:visible .origin.rule")).toBeVisible();
+  await page.locator(".finding-values:visible .origin-detail summary").first().press("Enter");
+  await expect(page.locator(".finding-values:visible .origin-detail[open]")).toContainText("numbered passages");
 });
 
 test("resuming a case keeps the reviewed package even when metadata is unavailable", async ({ page }) => {
@@ -133,6 +206,22 @@ test("resuming a case keeps the reviewed package even when metadata is unavailab
   await page.getByRole("button", { name: labels.run.resume }).click();
   await expect(page.locator(".review-log:visible")).toContainText(t.corrected);
   expect(calls.filter(p => p.endsWith("/analyse"))).toEqual(["B/analyse"]);
+});
+
+test("A: dismissing a supported finding counts as reviewed, not resolved", async ({ page }) => {
+  await openWorkspace(page);
+  await analyse(page, "A");
+  await expect(page.getByText(stages.de.change)).toHaveCount(0);
+  await page.getByRole("button", { name: labels.reject }).click();
+  await page.getByRole("button", { name: `${t.previewGroup} (10)` }).click();
+  await page.getByRole("button", { name: `${t.acceptGroup} (10)` }).click();
+  await page.getByRole("button", { name: outcomes.de.finish }).click();
+  const outcome = page.locator(".outcome:visible");
+  await expect(outcome).toContainText("11 / 11 geprüft");
+  await expect(outcome).toContainText("10 geklärt · Offene Punkte: 1");
+  await expect(page.locator(".recap")).toHaveCount(0);
+  await page.getByRole("button", { name: /Arzneimittel und Dosis/ }).click();
+  await expect(page.getByRole("textbox")).toBeVisible();
 });
 
 test("A: open a second page with the keyboard, check every item and explicitly confirm", async ({ page }) => {

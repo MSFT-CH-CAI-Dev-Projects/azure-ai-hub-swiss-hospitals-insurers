@@ -1,0 +1,53 @@
+import type { Language } from "../messages";
+
+const de = {
+  edit: "Korrigieren", basis: "Grund der Änderung", source: "Lesefehler im Original prüfen",
+  verbal: "Mündliche Änderung · Beleg fehlt", save: "Korrektur übernehmen", withdraw: "Änderung zurücknehmen",
+  drug: "Arzneimittel", amount: "Dosis (mg)", interval: "Intervall (Wochen)", diagnosis: "Diagnose im Wortlaut",
+  original: "Ursprünglicher KI-Vorschlag", current: "Korrigierter Wert im Entwurf",
+  hint: "Übertragen Sie den vollständigen Wert von Seite 1 in der Sprache des Originals.",
+  pending: "Nicht dokumentierte Änderung. Vor der Freigabe ist ein Beleg nötig.",
+  practice: "Lesefehler üben · getrennt vom Live-Fall", simulation: "Simulation · keine KI-Anfrage",
+  task: "In dieser Übung fehlt beim Lesen eine Null. Korrigieren Sie die Dosis anhand des Briefs. Die Übung verändert kein Gesuch.",
+  tryAgain: "Prüfen Sie die Zahl im Brief nochmals.", match: "Die Korrektur stimmt mit dem Brief überein.",
+  noValue: "Kein verifizierter KI-Vorschlag.",
+};
+export const corrections: Record<Language, typeof de> = {
+  de,
+  fr: {
+    edit: "Corriger", basis: "Motif de la modification", source: "Vérifier une erreur de lecture sur l’original",
+    verbal: "Modification orale · justificatif requis", save: "Appliquer la correction", withdraw: "Retirer la modification",
+    drug: "Médicament", amount: "Dose (mg)", interval: "Intervalle (semaines)", diagnosis: "Diagnostic exact",
+    original: "Proposition initiale de l’IA", current: "Valeur corrigée dans le brouillon",
+    hint: "Recopiez la valeur complète de la page 1 dans la langue de l’original.",
+    pending: "Modification non documentée. Un justificatif est requis avant confirmation.",
+    practice: "Exercice de correction · distinct du cas en direct", simulation: "Simulation · aucun appel à l’IA",
+    task: "Dans cet exercice, un zéro a été omis. Corrigez la dose selon la lettre. La demande reste inchangée.",
+    tryAgain: "Vérifiez le chiffre dans la lettre.", match: "La correction correspond à la lettre.",
+    noValue: "Aucune proposition de l’IA vérifiée.",
+  },
+  it: {
+    edit: "Correggi", basis: "Motivo della modifica", source: "Verificare un errore di lettura sull’originale",
+    verbal: "Modifica verbale · prova mancante", save: "Applica correzione", withdraw: "Ritira modifica",
+    drug: "Medicamento", amount: "Dose (mg)", interval: "Intervallo (settimane)", diagnosis: "Diagnosi testuale",
+    original: "Proposta iniziale dell’IA", current: "Valore corretto nella bozza",
+    hint: "Riportare il valore completo di pagina 1 nella lingua dell’originale.",
+    pending: "Modifica non documentata. Serve una prova prima della conferma.",
+    practice: "Esercizio di correzione · separato dal caso in diretta", simulation: "Simulazione · nessuna chiamata IA",
+    task: "In questo esercizio manca uno zero. Correggere la dose in base alla lettera. La richiesta non cambia.",
+    tryAgain: "Ricontrollare la cifra nella lettera.", match: "La correzione corrisponde alla lettera.",
+    noValue: "Nessuna proposta verificata dell’IA.",
+  },
+  en: {
+    edit: "Correct", basis: "Reason for change", source: "Check a misread against the original",
+    verbal: "Verbal change · evidence missing", save: "Apply correction", withdraw: "Withdraw change",
+    drug: "Medicine", amount: "Dose (mg)", interval: "Interval (weeks)", diagnosis: "Exact diagnosis",
+    original: "Original AI proposal", current: "Corrected value in draft",
+    hint: "Enter the full value from page 1 in the language of the original.",
+    pending: "Undocumented change. Evidence is needed before confirmation.",
+    practice: "Practise a correction · separate from the live case", simulation: "Simulation · no AI request",
+    task: "A zero was missed in this exercise. Correct the dose against the letter. This does not change the request.",
+    tryAgain: "Check the number in the letter again.", match: "The correction matches the letter.",
+    noValue: "No verified AI proposal.",
+  },
+};

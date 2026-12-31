@@ -91,11 +91,11 @@ One fictional case from start to finish, with concrete synthetic values: what co
 - **AI contribution:** What the AI does and what output the audience sees. State what AI must not do, for example decide, diagnose, or fill gaps by guessing.
 - **Human oversight and limitations:** Who must verify or decide in each perspective (for example, clinical coder or medical examiner)? What is out of scope?
 - **Demo acceptance criteria:** Observable behavior with synthetic inputs that makes the demo ready to show. Always include:
-  - AI findings link to their source, and missing information is marked rather than invented.
+  - Each AI-assisted value is identifiable where displayed and links to its source. Distinguish rule results, human corrections and missing evidence. Specify which edits change the working draft and which require further evidence.
   - Every demo screen shows the active perspective, that the data is synthetic, and that AI output needs review.
   - AI output follows the selected language (German, French, Italian, or English).
   - "Run live" processes the synthetic case. "Explore a completed run" shows a clearly labelled, read-only example without new processing. Name the case, the steps and the source links to inspect in each supported perspective (HUB-020).
-  - A presenter can identify the next action and explain the outcome, including the case where a person must take over. A separate architecture explanation never changes the open run.
+  - A presenter can identify the next action and distinguish a handoff or unresolved stop from the final business and technical recap. A separate architecture explanation never changes the open run.
 
 ## Synthetic data to prepare
 

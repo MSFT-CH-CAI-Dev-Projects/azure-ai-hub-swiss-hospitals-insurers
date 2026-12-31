@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { messages, type Language } from "../messages";
+import { Origin } from "../Origin";
 import { pdfUrl, type Attachment, type Case, type Finding, type Page } from "./api";
 import { copy } from "./copy";
 
@@ -43,6 +44,7 @@ export function Evidence({ row, group, language, attachment }: {
   const t = copy[language];
   const study = row?.item === "publication" ? attachment?.study : null;
   const evidence = [...(row?.evidence ?? [])];
+  if (row?.amendment) evidence.unshift({ ...row.amendment, field: "correction", value: row.amendment.quote });
   const label = (page: Page) => `${t.files[page.document]} · ${t.page} ${page.page}`;
   const pages = row?.checkedPages ?? group.documents.flatMap((doc) =>
     Array.from({ length: doc.pageCount }, (_, i) => ({ document: doc.key, page: i + 1 })));
@@ -54,6 +56,7 @@ export function Evidence({ row, group, language, attachment }: {
       {quotes.map((fact) => (
         <blockquote key={`${label(fact)}:${fact.quote}`}>
           <button type="button" onClick={() => open(fact)}>{label(fact)}</button>
+          <Origin kind="source" language={language} />
           <p lang={group.documents.find((doc) => doc.key === fact.document)?.language ?? "fr"}>«{fact.quote}»</p>
         </blockquote>
       ))}
